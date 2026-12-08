@@ -103,6 +103,14 @@ Do not do these. Prepare what is needed, document it, and ask the owner:
 - Search lists return at most 50 rows per page (PostgREST caps responses at 1000).
 - E2E helpers (`e2e/helpers.ts`): service-role client from `supabase status`, `createUser`, and `signIn` through the real magic-link flow.
 
+## Tournament setup (M3)
+
+- Public pages: `/tournaments` (not Draft; RLS decides) and `/tournaments/[id]` (categories, entries, self sign-up/withdraw for the signed-in user's own player). Organiser screens: `/organiser` (list, create, admin "waiting for approval" list) and `/organiser/[id]` with Overview (lifecycle buttons, details, duplicate, delete), `rules`, `entries`, `scorers`. The layout allows only the owner and admins; the database stays the real enforcement.
+- All organiser server actions live in `src/app/[locale]/organiser/actions.ts` and redirect with `?result=<code>`; `resultFor()` (`src/lib/action-utils.ts`) turns a database error into a code (the `code:` prefix of the message, else `forbidden`/`duplicate`/`kidsLinked`/`error`). Every code shown to users needs an `Organiser.results.<code>` key (all four locales).
+- The rules editor (`rules/rules-editor.tsx`) is a client component that submits the whole category (points + rounds) as JSON to `saveRules`, validated with Zod and applied by `set_category_rules`. Target catalogue and defaults: `src/lib/targets.ts`.
+- Start/undo-Start/delete require a confirmation checkbox (the Start text says entries lock). Status labels: `Status.*`; generic category names: `Categories.*`.
+- E2E (`e2e/tournament.spec.ts`) uses one browser context per actor (organiser, admin, shooter).
+
 ## i18n
 
 - No hard-coded user-facing strings. Every new string is added to **all four locales** in the same PR.

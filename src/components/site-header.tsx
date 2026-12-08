@@ -15,6 +15,10 @@ export async function SiteHeader() {
             {t("appName")}
           </Link>
           <nav aria-label={tn("main")} className="flex flex-wrap gap-3 text-sm">
+            <Link href="/tournaments">{tn("tournaments")}</Link>
+            {(viewer?.isOrganiser || viewer?.isAdmin) && (
+              <Link href="/organiser">{tn("organiser")}</Link>
+            )}
             {viewer && <Link href="/profile">{tn("profile")}</Link>}
             {viewer?.isAdmin && <Link href="/admin/users">{tn("users")}</Link>}
             {viewer?.isAdmin && (
