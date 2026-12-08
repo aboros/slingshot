@@ -6,3 +6,4 @@ export * from "./scoring";
 export * from "./ranking";
 export * from "./shootoff";
 export * from "./wsa";
+export * from "./leaderboard";

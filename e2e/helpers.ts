@@ -69,3 +69,72 @@ export async function signIn(page: Page, email: string) {
   await page.goto(await latestLinkFor(email));
   await expect(page).toHaveURL(/\/en$/);
 }
+
+/** A Live Men tournament with two guest entries, `rounds` rounds (1 or 2) and the given scorers. Service role; test setup only. */
+export async function seedLiveTournament(
+  ownerId: string,
+  scorerIds: string[],
+  rounds: 1 | 2 = 1,
+) {
+  const suffix = crypto.randomUUID().slice(0, 8);
+  const { data: t, error } = await service
+    .from("tournaments")
+    .insert({
+      name: `Score Cup ${suffix}`,
+      event_date: "2026-12-20",
+      owner_id: ownerId,
+    })
+    .select("id")
+    .single();
+  if (error) throw error;
+  const { data: cat } = await service
+    .from("categories")
+    .insert({ tournament_id: t.id, kind: "men" })
+    .select("id")
+    .single();
+  await service.from("rounds").insert(
+    [
+      { round_number: 1, target_line: [8, 7, 6], multiplier: 1 },
+      { round_number: 2, target_line: [5, 4, 3], multiplier: 2 },
+    ]
+      .slice(0, rounds)
+      .map((r) => ({ category_id: cat!.id, ...r })),
+  );
+  await service.from("category_points").insert(
+    [3, 4, 5, 6, 7, 8].map((target_type, i) => ({
+      category_id: cat!.id,
+      target_type,
+      points: [15, 10, 8, 6, 4, 2][i],
+    })),
+  );
+  const names = [`Alpha ${suffix}`, `Bravo ${suffix}`];
+  const entries: string[] = [];
+  for (const n of names) {
+    const { data: p } = await service
+      .from("players")
+      .insert({ display_name: n })
+      .select("id")
+      .single();
+    const { data: e } = await service
+      .from("entries")
+      .insert({
+        tournament_id: t.id,
+        category_id: cat!.id,
+        player_id: p!.id,
+      })
+      .select("id")
+      .single();
+    entries.push(e!.id);
+  }
+  await service
+    .from("tournament_scorers")
+    .insert(scorerIds.map((user_id) => ({ tournament_id: t.id, user_id })));
+  for (const status of ["open", "live"]) {
+    const { error: e } = await service
+      .from("tournaments")
+      .update({ status })
+      .eq("id", t.id);
+    if (e) throw e;
+  }
+  return { id: t.id, names, entries };
+}

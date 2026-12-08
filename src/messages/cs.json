@@ -171,7 +171,8 @@
       "forbidden": "To nemůžeš udělat.",
       "duplicate": "V této kategorii už jsi přihlášen.",
       "kidsLinked": "Účty se nemohou přihlásit do kategorie Děti."
-    }
+    },
+    "leaderboard": "Výsledky"
   },
   "Rules": {
     "points": "Body za terč",
@@ -396,5 +397,27 @@
     "voided": "zneplatněno",
     "newer": "Novější",
     "older": "Starší"
+  },
+  "Leaderboard": {
+    "live": "Živě",
+    "reconnecting": "Obnovuje se spojení…",
+    "exitDisplay": "Ukončit režim zobrazení",
+    "empty": "Zatím není co zobrazit.",
+    "rank": "#",
+    "name": "Jméno",
+    "category": "Kategorie",
+    "points": "Body",
+    "rounds": "Kola",
+    "hitsShots": "Zásahy/výstřely",
+    "hitRate": "Úspěšnost",
+    "shootoffPoints": "Body z rozstřelu",
+    "modeLive": "Živě",
+    "modeAfter": "Po kole",
+    "afterRound": "Kolo",
+    "combined": "Společný seznam",
+    "displayMode": "Režim zobrazení",
+    "categories": "Kategorie",
+    "minRounds": "Minimum dokončených kol",
+    "wsaOnly": "Jen kola WSA"
   }
 }

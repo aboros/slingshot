@@ -71,7 +71,9 @@ Only an admin can change the owner. Only Draft tournaments can be deleted.
 
 `shots`, `forfeits` and `shootoff_shots` are in the `supabase_realtime` publication. `tests/rls/realtime.test.ts` verifies that an **anonymous** client with a `tournament_id` filter receives inserts and voids of a Live tournament in well under 2 s under RLS.
 
-**Finding for M5:** `SUBSCRIBED` can arrive slightly before the server streams changes for that subscription; a write in that gap is not delivered. The leaderboard must subscribe first, then load the current shots, and re-load on reconnect — not load-then-subscribe.
+**Finding for M5 (implemented in `leaderboard.tsx`):** `SUBSCRIBED` can arrive slightly before the server streams changes for that subscription; a write in that gap is not delivered. The leaderboard must subscribe first, then load the current shots, and re-load on reconnect — not load-then-subscribe.
+
+M5 added no migration: the shoot-off structure tables (`shootoffs`, `shootoff_entries`, `shootoff_rounds`) are not in the publication, so the leaderboard reloads them when a `shootoff_shots` insert arrives. `tests/rls/leaderboard-read.test.ts` checks every anonymous read the page does, that a Draft stays hidden, and that loading 300 shots (a 50-shooter tournament) takes well under 2 s.
 
 ## Legacy import function
 

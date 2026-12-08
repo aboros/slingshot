@@ -1,69 +1,7 @@
 import { expect, test } from "@playwright/test";
-import { createUser, service, signIn } from "./helpers";
+import { createUser, seedLiveTournament, service, signIn } from "./helpers";
 
 const baseURL = "http://localhost:3000";
-
-async function seedLiveTournament(ownerId: string, scorerIds: string[]) {
-  const suffix = crypto.randomUUID().slice(0, 8);
-  const { data: t, error } = await service
-    .from("tournaments")
-    .insert({
-      name: `Score Cup ${suffix}`,
-      event_date: "2026-12-20",
-      owner_id: ownerId,
-    })
-    .select("id")
-    .single();
-  if (error) throw error;
-  const { data: cat } = await service
-    .from("categories")
-    .insert({ tournament_id: t.id, kind: "men" })
-    .select("id")
-    .single();
-  await service.from("rounds").insert({
-    category_id: cat!.id,
-    round_number: 1,
-    target_line: [8, 7, 6],
-    multiplier: 1,
-  });
-  await service.from("category_points").insert(
-    [3, 4, 5, 6, 7, 8].map((target_type, i) => ({
-      category_id: cat!.id,
-      target_type,
-      points: [15, 10, 8, 6, 4, 2][i],
-    })),
-  );
-  const names = [`Alpha ${suffix}`, `Bravo ${suffix}`];
-  const entries: string[] = [];
-  for (const n of names) {
-    const { data: p } = await service
-      .from("players")
-      .insert({ display_name: n })
-      .select("id")
-      .single();
-    const { data: e } = await service
-      .from("entries")
-      .insert({
-        tournament_id: t.id,
-        category_id: cat!.id,
-        player_id: p!.id,
-      })
-      .select("id")
-      .single();
-    entries.push(e!.id);
-  }
-  await service
-    .from("tournament_scorers")
-    .insert(scorerIds.map((user_id) => ({ tournament_id: t.id, user_id })));
-  for (const status of ["open", "live"]) {
-    const { error: e } = await service
-      .from("tournaments")
-      .update({ status })
-      .eq("id", t.id);
-    if (e) throw e;
-  }
-  return { id: t.id, names, entries };
-}
 
 test("two devices score different shooters at once, a duplicate slot is rejected, and the organiser corrects", async ({
   browser,

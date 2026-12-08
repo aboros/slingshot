@@ -171,7 +171,8 @@
       "forbidden": "Nu poți face asta.",
       "duplicate": "Ești deja înscris la această categorie.",
       "kidsLinked": "Conturile nu se pot înscrie la categoria Copii."
-    }
+    },
+    "leaderboard": "Clasament"
   },
   "Rules": {
     "points": "Puncte pe țintă",
@@ -396,5 +397,27 @@
     "voided": "anulat",
     "newer": "Mai noi",
     "older": "Mai vechi"
+  },
+  "Leaderboard": {
+    "live": "Live",
+    "reconnecting": "Se reconectează…",
+    "exitDisplay": "Ieși din modul afișaj",
+    "empty": "Încă nu sunt rezultate de afișat.",
+    "rank": "#",
+    "name": "Nume",
+    "category": "Categorie",
+    "points": "Puncte",
+    "rounds": "Runde",
+    "hitsShots": "Lovituri/trageri",
+    "hitRate": "Procent de lovire",
+    "shootoffPoints": "Puncte de baraj",
+    "modeLive": "Live",
+    "modeAfter": "După runda",
+    "afterRound": "Runda",
+    "combined": "Listă combinată",
+    "displayMode": "Mod afișaj",
+    "categories": "Categorii",
+    "minRounds": "Minim runde terminate",
+    "wsaOnly": "Doar rundele WSA"
   }
 }

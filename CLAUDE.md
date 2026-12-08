@@ -120,6 +120,15 @@ Do not do these. Prepare what is needed, document it, and ask the owner:
 - Corrections are only possible while the tournament is Live; a Finished one needs an admin reopen first.
 - E2E (`e2e/scoring.spec.ts`) seeds a live tournament with the service client and uses one browser context per scorer.
 
+## Leaderboard (M5)
+
+- Public page `/tournaments/[id]/leaderboard` (not Draft; RLS decides). The server renders the first paint (`loadLiveData`); the client component then subscribes to Realtime (`shots`, `forfeits`, `shootoff_shots`), loads, and applies events that arrived during the load (idempotent by row id). It reloads on `SUBSCRIBED` (again 2.5 s later, closing the not-yet-streaming gap), on tab visibility and every 30 s. A new shoot-off is only announced by its first shot, which triggers a reload of the structure tables (they are not in the publication).
+- All ranking is local, through `categoryLeaderboard` in `src/rules/leaderboard.ts` ("after round N", WSA-only, minimum rounds; shoot-offs count only in the unrestricted live view; ranks are among the listed entries).
+- Display state lives in the URL (`src/lib/leaderboard-options.ts`: `view`, `mode=after&round`, `cats`, `minRounds`, `wsa`, `display`). Defaults are omitted.
+- Flags: `flag-icons` (SVG, so they render on Windows), imported only in the leaderboard component. Names come from `Intl.DisplayNames`.
+- Display mode: large type, auto-scroll (paused after interaction, off under `prefers-reduced-motion`), 3 s highlight of rows whose points changed.
+- E2E helper `seedLiveTournament` in `e2e/helpers.ts`.
+
 ## i18n
 
 - No hard-coded user-facing strings. Every new string is added to **all four locales** in the same PR.
