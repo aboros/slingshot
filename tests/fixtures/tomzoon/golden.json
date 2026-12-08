@@ -1,0 +1,312 @@
+{
+  "1": {
+    "category": "kids",
+    "points": 12,
+    "hits": 2,
+    "shots": 15,
+    "roundsFinished": 3,
+    "shootoffPoints": 0,
+    "rank": 4,
+    "roundPoints": [2, 10, 0]
+  },
+  "2": {
+    "category": "women",
+    "points": 239,
+    "hits": 14,
+    "shots": 45,
+    "roundsFinished": 9,
+    "shootoffPoints": 0,
+    "rank": 2,
+    "roundPoints": [14, 0, 15, 36, 60, 60, 54, 0, 0]
+  },
+  "3": {
+    "category": "men",
+    "points": 258,
+    "hits": 16,
+    "shots": 45,
+    "roundsFinished": 9,
+    "shootoffPoints": 0,
+    "rank": 16,
+    "roundPoints": [28, 30, 15, 28, 40, 30, 42, 0, 45]
+  },
+  "4": {
+    "category": "men",
+    "points": 142,
+    "hits": 9,
+    "shots": 45,
+    "roundsFinished": 9,
+    "shootoffPoints": 0,
+    "rank": 20,
+    "roundPoints": [12, 10, 15, 12, 0, 0, 18, 30, 45]
+  },
+  "5": {
+    "category": "men",
+    "points": 278,
+    "hits": 16,
+    "shots": 45,
+    "roundsFinished": 9,
+    "shootoffPoints": 0,
+    "rank": 12,
+    "roundPoints": [12, 20, 0, 12, 60, 60, 54, 60, 0]
+  },
+  "6": {
+    "category": "women",
+    "points": 137,
+    "hits": 6,
+    "shots": 45,
+    "roundsFinished": 9,
+    "shootoffPoints": 0,
+    "rank": 3,
+    "roundPoints": [14, 0, 0, 0, 0, 0, 18, 60, 45]
+  },
+  "7": {
+    "category": "men",
+    "points": 271,
+    "hits": 16,
+    "shots": 45,
+    "roundsFinished": 9,
+    "shootoffPoints": 0,
+    "rank": 14,
+    "roundPoints": [24, 30, 60, 32, 20, 30, 0, 30, 45]
+  },
+  "8": {
+    "category": "men",
+    "points": 29,
+    "hits": 4,
+    "shots": 45,
+    "roundsFinished": 9,
+    "shootoffPoints": 0,
+    "rank": 24,
+    "roundPoints": [2, 0, 15, 12, 0, 0, 0, 0, 0]
+  },
+  "9": {
+    "category": "men",
+    "points": 156,
+    "hits": 14,
+    "shots": 45,
+    "roundsFinished": 9,
+    "shootoffPoints": 0,
+    "rank": 19,
+    "roundPoints": [30, 30, 30, 28, 20, 0, 18, 0, 0]
+  },
+  "10": {
+    "category": "men",
+    "points": 276,
+    "hits": 17,
+    "shots": 45,
+    "roundsFinished": 9,
+    "shootoffPoints": 0,
+    "rank": 13,
+    "roundPoints": [28, 30, 0, 56, 60, 0, 12, 0, 90]
+  },
+  "11": {
+    "category": "men",
+    "points": 299,
+    "hits": 17,
+    "shots": 45,
+    "roundsFinished": 9,
+    "shootoffPoints": 0,
+    "rank": 11,
+    "roundPoints": [30, 20, 0, 36, 60, 30, 48, 30, 45]
+  },
+  "12": {
+    "category": "men",
+    "points": 243,
+    "hits": 13,
+    "shots": 45,
+    "roundsFinished": 9,
+    "shootoffPoints": 0,
+    "rank": 17,
+    "roundPoints": [12, 20, 0, 16, 0, 60, 0, 90, 45]
+  },
+  "13": {
+    "category": "men",
+    "points": 396,
+    "hits": 20,
+    "shots": 45,
+    "roundsFinished": 9,
+    "shootoffPoints": 0,
+    "rank": 6,
+    "roundPoints": [6, 30, 30, 28, 80, 90, 42, 90, 0]
+  },
+  "15": {
+    "category": "men",
+    "points": 321,
+    "hits": 23,
+    "shots": 45,
+    "roundsFinished": 9,
+    "shootoffPoints": 0,
+    "rank": 8,
+    "roundPoints": [30, 10, 75, 40, 40, 90, 36, 0, 0]
+  },
+  "16": {
+    "category": "kids",
+    "points": 47,
+    "hits": 4,
+    "shots": 15,
+    "roundsFinished": 3,
+    "shootoffPoints": 0,
+    "rank": 1,
+    "roundPoints": [2, 0, 45]
+  },
+  "17": {
+    "category": "men",
+    "points": 459,
+    "hits": 27,
+    "shots": 45,
+    "roundsFinished": 9,
+    "shootoffPoints": 0,
+    "rank": 3,
+    "roundPoints": [30, 40, 45, 60, 20, 30, 84, 60, 90]
+  },
+  "18": {
+    "category": "men",
+    "points": 120,
+    "hits": 11,
+    "shots": 45,
+    "roundsFinished": 9,
+    "shootoffPoints": 0,
+    "rank": 22,
+    "roundPoints": [12, 0, 60, 12, 0, 0, 6, 30, 0]
+  },
+  "19": {
+    "category": "women",
+    "points": 345,
+    "hits": 23,
+    "shots": 45,
+    "roundsFinished": 9,
+    "shootoffPoints": 0,
+    "rank": 1,
+    "roundPoints": [6, 40, 45, 44, 60, 30, 60, 60, 0]
+  },
+  "20": {
+    "category": "men",
+    "points": 114,
+    "hits": 8,
+    "shots": 45,
+    "roundsFinished": 9,
+    "shootoffPoints": 0,
+    "rank": 23,
+    "roundPoints": [12, 10, 15, 12, 20, 0, 0, 0, 45]
+  },
+  "21": {
+    "category": "men",
+    "points": 487,
+    "hits": 27,
+    "shots": 45,
+    "roundsFinished": 9,
+    "shootoffPoints": 0,
+    "rank": 2,
+    "roundPoints": [30, 30, 60, 28, 60, 60, 84, 90, 45]
+  },
+  "22": {
+    "category": "men",
+    "points": 168,
+    "hits": 14,
+    "shots": 45,
+    "roundsFinished": 9,
+    "shootoffPoints": 0,
+    "rank": 18,
+    "roundPoints": [30, 30, 30, 28, 20, 30, 0, 0, 0]
+  },
+  "23": {
+    "category": "men",
+    "points": 420,
+    "hits": 25,
+    "shots": 45,
+    "roundsFinished": 9,
+    "shootoffPoints": 0,
+    "rank": 4,
+    "roundPoints": [28, 40, 30, 60, 40, 60, 72, 90, 0]
+  },
+  "33": {
+    "category": "men",
+    "points": 343,
+    "hits": 21,
+    "shots": 45,
+    "roundsFinished": 9,
+    "shootoffPoints": 0,
+    "rank": 7,
+    "roundPoints": [30, 30, 30, 56, 20, 60, 42, 30, 45]
+  },
+  "34": {
+    "category": "men",
+    "points": 269,
+    "hits": 18,
+    "shots": 45,
+    "roundsFinished": 9,
+    "shootoffPoints": 0,
+    "rank": 15,
+    "roundPoints": [20, 10, 30, 60, 20, 0, 54, 30, 45]
+  },
+  "35": {
+    "category": "kids",
+    "points": 47,
+    "hits": 4,
+    "shots": 15,
+    "roundsFinished": 3,
+    "shootoffPoints": 0,
+    "rank": 1,
+    "roundPoints": [2, 0, 45]
+  },
+  "36": {
+    "category": "men",
+    "points": 398,
+    "hits": 21,
+    "shots": 45,
+    "roundsFinished": 9,
+    "shootoffPoints": 0,
+    "rank": 5,
+    "roundPoints": [20, 10, 30, 24, 20, 120, 54, 30, 90]
+  },
+  "37": {
+    "category": "men",
+    "points": 128,
+    "hits": 9,
+    "shots": 45,
+    "roundsFinished": 9,
+    "shootoffPoints": 0,
+    "rank": 21,
+    "roundPoints": [14, 0, 15, 16, 20, 0, 18, 0, 45]
+  },
+  "38": {
+    "category": "men",
+    "points": 532,
+    "hits": 28,
+    "shots": 45,
+    "roundsFinished": 9,
+    "shootoffPoints": 0,
+    "rank": 1,
+    "roundPoints": [30, 30, 45, 60, 40, 60, 72, 60, 135]
+  },
+  "39": {
+    "category": "men",
+    "points": 307,
+    "hits": 17,
+    "shots": 45,
+    "roundsFinished": 9,
+    "shootoffPoints": 0,
+    "rank": 10,
+    "roundPoints": [20, 10, 45, 0, 40, 60, 42, 90, 0]
+  },
+  "40": {
+    "category": "men",
+    "points": 317,
+    "hits": 18,
+    "shots": 45,
+    "roundsFinished": 9,
+    "shootoffPoints": 0,
+    "rank": 9,
+    "roundPoints": [14, 20, 30, 24, 40, 30, 84, 30, 45]
+  },
+  "41": {
+    "category": "kids",
+    "points": 37,
+    "hits": 5,
+    "shots": 15,
+    "roundsFinished": 3,
+    "shootoffPoints": 0,
+    "rank": 3,
+    "roundPoints": [12, 10, 15]
+  }
+}

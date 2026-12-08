@@ -598,7 +598,7 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
-      [_ in never]: never;
+      import_tournament: { Args: { payload: Json }; Returns: Json };
     };
     Enums: {
       generic_category: "men" | "women" | "kids";

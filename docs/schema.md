@@ -73,6 +73,10 @@ Only an admin can change the owner. Only Draft tournaments can be deleted.
 
 **Finding for M5:** `SUBSCRIBED` can arrive slightly before the server streams changes for that subscription; a write in that gap is not delivered. The leaderboard must subscribe first, then load the current shots, and re-load on reconnect — not load-then-subscribe.
 
+## Legacy import function
+
+`public.import_tournament(payload jsonb)` (migration `…_m1_import_function.sql`) creates players (by `legacy_id`, existing ones untouched), a tournament with categories, points, rounds, entries, shots and shoot-offs, and walks it draft → open → live → finished as the system actor (so audit rows say "system" and imported shots have `scored_by` null). One transaction; returns `exists` if `legacy_key` was imported before. `EXECUTE` is granted to `service_role` only.
+
 ## Decisions taken in M1 (all approved defaults)
 
 Shots writable only while Live; player visibility as above; players are created at first profile save (M2), not at sign-up; WSA calculation implemented as a pure function in M1; imported shots have no scoring user; `legacy_id` stored as the old number as text; adults linked to an account cannot enter Kids (refused, not silently unlinked).
