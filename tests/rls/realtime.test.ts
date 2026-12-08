@@ -37,12 +37,35 @@ describe("realtime for anonymous readers", () => {
       });
     });
 
-    // Finding for M5: the SUBSCRIBED status can arrive slightly before the
-    // server has started streaming changes for this subscription, and a write
-    // in that gap is not delivered. The leaderboard therefore has to subscribe
-    // first and load the current shots afterwards (and re-sync on reconnect),
-    // never load-then-subscribe. Here we just wait out the gap.
-    await new Promise((r) => setTimeout(r, 1000));
+    // Finding for M5: the SUBSCRIBED status can arrive before the server has
+    // started streaming changes for this subscription (seconds, on a cold
+    // stack), and a write in that gap is not delivered. The leaderboard must
+    // therefore subscribe first, then load the current shots, and re-sync on
+    // reconnect, never load-then-subscribe. Here we wait for readiness with
+    // probe shots in round 2 (inserted, then voided) until an event arrives.
+    for (let position = 1; position <= 3 && events.length === 0; position++) {
+      const probe = await s.scorer.client
+        .from("shots")
+        .insert(shot(s, position, true, 2))
+        .select("id")
+        .single();
+      expect(probe.error).toBeNull();
+      for (let waited = 0; waited < 2500 && events.length === 0; waited += 50) {
+        await new Promise((r) => setTimeout(r, 50));
+      }
+      if (events.length === 0) {
+        await s.scorer.client
+          .from("shots")
+          .update({ voided_at: new Date().toISOString() })
+          .eq("id", probe.data!.id);
+        await new Promise((r) => setTimeout(r, 2500));
+      }
+    }
+    expect(events.length, "Realtime never started streaming").toBeGreaterThan(
+      0,
+    );
+    await new Promise((r) => setTimeout(r, 500));
+    events.length = 0;
 
     const started = Date.now();
     const inserted = await s.scorer.client
@@ -70,5 +93,5 @@ describe("realtime for anonymous readers", () => {
       .toBe(true);
 
     await anon.removeChannel(channel);
-  }, 30000);
+  }, 60000);
 });
