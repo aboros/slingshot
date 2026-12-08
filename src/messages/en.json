@@ -1,0 +1,32 @@
+{
+  "Common": {
+    "appName": "SlingshotWorld",
+    "tagline": "Scoring and live results for competitive slingshot tournaments.",
+    "language": "Language"
+  },
+  "Nav": {
+    "signIn": "Sign in",
+    "signOut": "Sign out"
+  },
+  "Home": {
+    "signedInAs": "Signed in as {email}",
+    "roles": "Your roles",
+    "admin": "Admin",
+    "organiser": "Organiser",
+    "noRoles": "No special roles"
+  },
+  "Login": {
+    "title": "Sign in",
+    "description": "Enter your email and we will send you a sign-in link. No password needed.",
+    "emailLabel": "Email address",
+    "submit": "Send sign-in link",
+    "sending": "Sending…",
+    "adultsOnly": "Accounts are for adults only. Children have no accounts; organisers add them.",
+    "englishEmail": "The sign-in email is in English.",
+    "sentTitle": "Check your email",
+    "sentBody": "We sent a sign-in link to {email}. The link works once.",
+    "invalidEmail": "Enter a valid email address.",
+    "error": "The link could not be sent. Please try again later.",
+    "linkInvalid": "This sign-in link is invalid or has expired. Please request a new one."
+  }
+}

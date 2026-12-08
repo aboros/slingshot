@@ -1,0 +1,32 @@
+{
+  "Common": {
+    "appName": "SlingshotWorld",
+    "tagline": "Bodování a živé výsledky turnajů ve střelbě z praku.",
+    "language": "Jazyk"
+  },
+  "Nav": {
+    "signIn": "Přihlásit se",
+    "signOut": "Odhlásit se"
+  },
+  "Home": {
+    "signedInAs": "Přihlášen jako {email}",
+    "roles": "Vaše role",
+    "admin": "Administrátor",
+    "organiser": "Pořadatel",
+    "noRoles": "Žádná zvláštní role"
+  },
+  "Login": {
+    "title": "Přihlášení",
+    "description": "Zadejte svůj e-mail a pošleme vám přihlašovací odkaz. Heslo nepotřebujete.",
+    "emailLabel": "E-mailová adresa",
+    "submit": "Poslat přihlašovací odkaz",
+    "sending": "Odesílání…",
+    "adultsOnly": "Účty jsou jen pro dospělé. Děti účet nemají, přidávají je pořadatelé.",
+    "englishEmail": "Přihlašovací e-mail je v angličtině.",
+    "sentTitle": "Zkontrolujte e-mail",
+    "sentBody": "Poslali jsme přihlašovací odkaz na adresu {email}. Odkaz lze použít jen jednou.",
+    "invalidEmail": "Zadejte platnou e-mailovou adresu.",
+    "error": "Odkaz se nepodařilo odeslat. Zkuste to později.",
+    "linkInvalid": "Tento přihlašovací odkaz je neplatný nebo vypršel. Vyžádejte si nový."
+  }
+}

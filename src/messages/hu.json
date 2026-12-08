@@ -1,0 +1,32 @@
+{
+  "Common": {
+    "appName": "SlingshotWorld",
+    "tagline": "Gumicsúzli-versenyek pontozása és élő eredményei.",
+    "language": "Nyelv"
+  },
+  "Nav": {
+    "signIn": "Belépés",
+    "signOut": "Kilépés"
+  },
+  "Home": {
+    "signedInAs": "Bejelentkezve: {email}",
+    "roles": "Szerepköreid",
+    "admin": "Adminisztrátor",
+    "organiser": "Szervező",
+    "noRoles": "Nincs külön szerepköröd"
+  },
+  "Login": {
+    "title": "Belépés",
+    "description": "Add meg az e-mail-címedet, és küldünk egy belépési linket. Jelszóra nincs szükség.",
+    "emailLabel": "E-mail-cím",
+    "submit": "Belépési link küldése",
+    "sending": "Küldés…",
+    "adultsOnly": "A fiókok csak felnőtteknek szólnak. Gyerekeknek nincs fiókjuk, őket a szervezők adják hozzá.",
+    "englishEmail": "A belépési e-mail angol nyelvű.",
+    "sentTitle": "Nézd meg a postaládádat",
+    "sentBody": "Belépési linket küldtünk a következő címre: {email}. A link egyszer használható.",
+    "invalidEmail": "Adj meg érvényes e-mail-címet.",
+    "error": "A linket nem sikerült elküldeni. Próbáld újra később.",
+    "linkInvalid": "Ez a belépési link érvénytelen vagy lejárt. Kérj újat."
+  }
+}

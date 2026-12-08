@@ -1,0 +1,108 @@
+# SlingshotWorld 2
+
+Tournament scoring and live-results web app for competitive slingshot sports.
+Product requirements: [`docs/PRD.md`](docs/PRD.md). Working agreement and
+conventions: [`CLAUDE.md`](CLAUDE.md).
+
+Stack: Next.js (App Router) · TypeScript · Tailwind + shadcn/ui · next-intl ·
+Supabase (Postgres, Auth, Realtime, Storage) · Vitest · Playwright.
+
+## Local development
+
+Prerequisites: Node 24 (`.nvmrc`), pnpm, Docker (OrbStack works), Supabase CLI 3.x.
+
+```bash
+pnpm install
+supabase start          # local Postgres, Auth, mail inbox, ... (first run pulls images)
+cp .env.example .env.local
+supabase status -o json # copy PUBLISHABLE_KEY into NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
+pnpm dev                # http://localhost:3000
+```
+
+Open `http://localhost:3000` (use `localhost`, not `127.0.0.1`: it must match the
+Supabase `site_url`). Sign in with any email address. The magic-link email
+appears in the local inbox at <http://127.0.0.1:54324>.
+
+Database changes are SQL migrations in `supabase/migrations/` (create one with
+`supabase migration new <name>`), never edits in a dashboard. `pnpm db:reset`
+re-applies all migrations and `supabase/seed.sql` to the local database.
+
+### First admin
+
+Roles are flags on `public.profiles`. Nobody can grant themselves a role. To
+create the first admin, sign in once, then run this against the database (for
+local development, in Studio at <http://127.0.0.1:54323> or with `psql`):
+
+```sql
+update public.profiles
+set is_admin = true
+where id = (select id from auth.users where email = 'you@example.com');
+```
+
+On the hosted project, run it in the Supabase SQL editor (owner only). Later
+admins are promoted by an admin in the app (M2).
+
+### Tests
+
+| Command                                            | What it runs                                                           |
+| -------------------------------------------------- | ---------------------------------------------------------------------- |
+| `pnpm test`                                        | Unit tests (Vitest): rules module, locale key parity                   |
+| `pnpm test:rls`                                    | RLS tests against the local Supabase stack (needs `supabase start`)    |
+| `pnpm test:e2e`                                    | Playwright: language switch and magic-link sign-in via the local inbox |
+| `pnpm lint`, `pnpm typecheck`, `pnpm format:check` | Static checks                                                          |
+
+First Playwright run: `pnpm exec playwright install chromium`.
+
+## Owner setup (hosted environments)
+
+Nothing here is needed to develop locally. It is needed before the first
+deployment. Claude Code does not configure these dashboards.
+
+### Environment variables (Vercel, and `.env.local` for local runs)
+
+See `.env.example`, which documents every variable.
+
+| Variable                               | Value                          |
+| -------------------------------------- | ------------------------------ |
+| `NEXT_PUBLIC_SUPABASE_URL`             | Hosted project API URL         |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Hosted project publishable key |
+| `NEXT_PUBLIC_SITE_URL`                 | `https://csuzli.com`           |
+
+The service-role/secret key is never set in the web app.
+
+### Supabase hosted project: Authentication > URL Configuration
+
+- **Site URL:** `https://csuzli.com`
+- **Redirect URLs** (the app passes `https://csuzli.com/<locale>` as the redirect target):
+  - `https://csuzli.com/hu`, `https://csuzli.com/en`, `https://csuzli.com/ro`, `https://csuzli.com/cs`
+  - local development: `http://localhost:3000/hu`, `/en`, `/ro`, `/cs` (already in `supabase/config.jsonc`)
+
+### Supabase hosted project: email
+
+1. Configure the custom SMTP sender for your domain (Authentication > Emails > SMTP).
+2. Set **both** the "Magic link" and the "Confirm sign up" templates (a first-time
+   email address receives the second one) to the content of
+   [`supabase/templates/magic_link.html`](supabase/templates/magic_link.html).
+   The template must:
+   - be in English (PRD section 9);
+   - link to `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email&next={{ .RedirectTo }}`.
+     The app verifies that token on the server (`src/app/auth/confirm/route.ts`) and
+     only redirects to same-site paths.
+
+Note: some corporate email scanners open links before the user does, which uses
+up the one-time token. The user can simply request a new link.
+
+### Vercel and DNS
+
+Create the Vercel project from this repository, set the variables above, and add
+the `csuzli.com` domain and DNS records.
+
+### GitHub
+
+Make the `CI` workflow checks required on `main` (branch protection).
+
+## Authentication notes
+
+- Magic link (email) only. Sessions are cookie-based via `@supabase/ssr` and are
+  refreshed in `src/proxy.ts` so scorers stay signed in.
+- The sign-in screen states that accounts are for adults and that the email is in English.
