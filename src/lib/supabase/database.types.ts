@@ -599,6 +599,7 @@ export type Database = {
       };
       tournaments: {
         Row: {
+          approval_requested_at: string | null;
           created_at: string;
           event_date: string;
           id: string;
@@ -611,6 +612,7 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
+          approval_requested_at?: string | null;
           created_at?: string;
           event_date: string;
           id?: string;
@@ -622,6 +624,7 @@ export type Database = {
           venue?: string | null;
         };
         Update: {
+          approval_requested_at?: string | null;
           created_at?: string;
           event_date?: string;
           id?: string;
@@ -651,6 +654,14 @@ export type Database = {
       };
     };
     Functions: {
+      add_category: {
+        Args: {
+          p_kind?: Database["public"]["Enums"]["generic_category"];
+          p_name?: string;
+          p_tournament: string;
+        };
+        Returns: string;
+      };
       admin_link_player: {
         Args: { p_player: string; p_user: string };
         Returns: undefined;
@@ -667,6 +678,17 @@ export type Database = {
           player_id: string;
         }[];
       };
+      duplicate_tournament: {
+        Args: { p_date: string; p_name: string; p_source: string };
+        Returns: string;
+      };
+      find_user_by_email: {
+        Args: { p_email: string };
+        Returns: {
+          display_name: string;
+          id: string;
+        }[];
+      };
       import_tournament: { Args: { payload: Json }; Returns: Json };
       merge_conflicts: {
         Args: { p_source: string; p_target: string };
@@ -681,6 +703,10 @@ export type Database = {
         Args: { p_source: string; p_target: string };
         Returns: undefined;
       };
+      request_approval: {
+        Args: { p_requested?: boolean; p_tournament: string };
+        Returns: undefined;
+      };
       save_profile: {
         Args: {
           p_bio: string;
@@ -693,6 +719,17 @@ export type Database = {
           p_show_photo: boolean;
         };
         Returns: string;
+      };
+      set_category_rules: {
+        Args: { p_category: string; p_points: Json; p_rounds: Json };
+        Returns: undefined;
+      };
+      tournament_scorer_names: {
+        Args: { p_tournament: string };
+        Returns: {
+          display_name: string;
+          user_id: string;
+        }[];
       };
     };
     Enums: {

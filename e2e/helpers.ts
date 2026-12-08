@@ -40,7 +40,7 @@ export async function latestLinkFor(email: string): Promise<string> {
 /** Creates a confirmed user (optionally an admin) and returns its id. */
 export async function createUser(
   label: string,
-  roles: { admin?: boolean } = {},
+  roles: { admin?: boolean; organiser?: boolean } = {},
 ) {
   const email = `${label}-${crypto.randomUUID()}@example.test`;
   const { data, error } = await service.auth.admin.createUser({
@@ -48,10 +48,13 @@ export async function createUser(
     email_confirm: true,
   });
   if (error || !data.user) throw error ?? new Error("createUser failed");
-  if (roles.admin) {
+  if (roles.admin || roles.organiser) {
     await service
       .from("profiles")
-      .update({ is_admin: true })
+      .update({
+        is_admin: roles.admin ?? false,
+        is_organiser: roles.organiser ?? false,
+      })
       .eq("id", data.user.id);
   }
   return { id: data.user.id, email };

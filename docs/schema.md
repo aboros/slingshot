@@ -87,6 +87,16 @@ Migration `…_m2_profiles_players.sql`.
 - Admin-only functions (they check `private.is_admin()` themselves; callable by `authenticated`, refused otherwise): `admin_list_users` (with email, search, max 50 per call), `admin_link_player`, `merge_conflicts`, `merge_players`. Linking refuses children, already-linked players and users that already have a player. Merging moves entries, combines private notes, carries over `legacy_id` and `is_child`, and **refuses** anything that would lose data (same-category entry conflict, two legacy ids, over-long combined note, source with an account, child result linked to an account).
 - `players` is now audited (create, rename, link, clear `is_child`, merge, delete); these rows have no tournament, so only admins read them.
 
+## Tournament setup (M3)
+
+Migration `…_m3_tournament_setup.sql`. The functions run as the caller (security invoker), so RLS, the rules lock and the sanity caps from M1 apply unchanged.
+
+- `tournaments.approval_requested_at`: "approval requested" flag (no extra lifecycle state, PRD 5). `request_approval(tournament, requested)` sets or clears it (owner or admin, Draft only, needs at least one category with a round). It is cleared when the tournament leaves Draft. Admins list the requests oldest first.
+- `add_category(tournament, kind, name)`: a generic or custom category with the starting rules (old app's points, one round of 8-7-6-5-4 cm at x1).
+- `set_category_rules(category, points, rounds)`: replaces a category's points and rounds in one transaction (rounds are updated in place by number, extra ones deleted). Refused when the rules are locked (Live/Finished, admins excepted and logged), for invalid lines/multipliers, and for WSA outside Men/Women.
+- `duplicate_tournament(source, name, date)`: categories, points, rounds and WSA flags only; a new Draft owned by the caller; the caller must be able to see the source.
+- `find_user_by_email(email)`: exact match, organisers and admins only (scorer assignment). `tournament_scorer_names(tournament)`: names of assigned scorers for the tournament's manager.
+
 ## Decisions taken in M1 (all approved defaults)
 
 Shots writable only while Live; player visibility as above; players are created at first profile save (M2), not at sign-up; WSA calculation implemented as a pure function in M1; imported shots have no scoring user; `legacy_id` stored as the old number as text; adults linked to an account cannot enter Kids (refused, not silently unlinked).
