@@ -93,6 +93,16 @@ Do not do these. Prepare what is needed, document it, and ask the owner:
 - `tests/rls` files run one at a time (`fileParallelism: false`): the import floods Realtime and made the Realtime test flaky.
 - PostgREST returns at most 1000 rows per request: page or query per entry when reading many shots.
 
+## Users, players, profiles (M2)
+
+- Auth helpers in `src/lib/auth.ts` (`getViewer`, `requireViewer`, `requireAdmin`, `dbErrorCode`). Admin pages live under `src/app/[locale]/admin/` (layout calls `requireAdmin`; the database remains the real enforcement). Database errors that the UI translates carry a stable code before a colon (`player_is_child: ...`); `dbErrorCode()` extracts it and the message catalogue has an `errors.<code>` key.
+- Admin screens are plain server components with server actions and redirects carrying `?result=<code>`; only the profile form is a client component (photo upload straight to Storage after resizing in the browser).
+- Generated types treat function arguments as non-null: pass `""` for "not set" and have the SQL function `nullif` it.
+- Country names come from `Intl.DisplayNames`; `src/lib/countries.ts` holds the ISO codes. Flag icons (SVG) are not shown yet; they arrive with the leaderboard (M5).
+- UI helpers: `Textarea` and `NativeSelect` in `src/components/ui/`.
+- Search lists return at most 50 rows per page (PostgREST caps responses at 1000).
+- E2E helpers (`e2e/helpers.ts`): service-role client from `supabase status`, `createUser`, and `signIn` through the real magic-link flow.
+
 ## i18n
 
 - No hard-coded user-facing strings. Every new string is added to **all four locales** in the same PR.

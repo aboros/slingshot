@@ -147,6 +147,13 @@ export type Database = {
             referencedRelation: "players";
             referencedColumns: ["id"];
           },
+          {
+            foreignKeyName: "entries_player_id_fkey";
+            columns: ["player_id"];
+            isOneToOne: false;
+            referencedRelation: "public_profiles";
+            referencedColumns: ["player_id"];
+          },
         ];
       };
       forfeits: {
@@ -219,6 +226,13 @@ export type Database = {
             referencedRelation: "players";
             referencedColumns: ["id"];
           },
+          {
+            foreignKeyName: "player_private_notes_player_id_fkey";
+            columns: ["player_id"];
+            isOneToOne: true;
+            referencedRelation: "public_profiles";
+            referencedColumns: ["player_id"];
+          },
         ];
       };
       players: {
@@ -260,23 +274,50 @@ export type Database = {
       };
       profiles: {
         Row: {
+          bio: string | null;
+          country: string | null;
           created_at: string;
+          display_name: string | null;
           id: string;
           is_admin: boolean;
           is_organiser: boolean;
+          links: string[];
+          photo_path: string | null;
+          show_bio: boolean;
+          show_links: boolean;
+          show_photo: boolean;
+          updated_at: string;
         };
         ComputedFields: never;
         Insert: {
+          bio?: string | null;
+          country?: string | null;
           created_at?: string;
+          display_name?: string | null;
           id: string;
           is_admin?: boolean;
           is_organiser?: boolean;
+          links?: string[];
+          photo_path?: string | null;
+          show_bio?: boolean;
+          show_links?: boolean;
+          show_photo?: boolean;
+          updated_at?: string;
         };
         Update: {
+          bio?: string | null;
+          country?: string | null;
           created_at?: string;
+          display_name?: string | null;
           id?: string;
           is_admin?: boolean;
           is_organiser?: boolean;
+          links?: string[];
+          photo_path?: string | null;
+          show_bio?: boolean;
+          show_links?: boolean;
+          show_photo?: boolean;
+          updated_at?: string;
         };
         Relationships: [];
       };
@@ -595,10 +636,64 @@ export type Database = {
       };
     };
     Views: {
-      [_ in never]: never;
+      public_profiles: {
+        Row: {
+          bio: string | null;
+          country: string | null;
+          display_name: string | null;
+          links: string[] | null;
+          photo_path: string | null;
+          player_id: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Relationships: [];
+      };
     };
     Functions: {
+      admin_link_player: {
+        Args: { p_player: string; p_user: string };
+        Returns: undefined;
+      };
+      admin_list_users: {
+        Args: { p_limit?: number; p_offset?: number; p_search?: string };
+        Returns: {
+          created_at: string;
+          display_name: string;
+          email: string;
+          id: string;
+          is_admin: boolean;
+          is_organiser: boolean;
+          player_id: string;
+        }[];
+      };
       import_tournament: { Args: { payload: Json }; Returns: Json };
+      merge_conflicts: {
+        Args: { p_source: string; p_target: string };
+        Returns: {
+          category: string;
+          tournament_id: string;
+          tournament_name: string;
+          tournament_status: Database["public"]["Enums"]["tournament_status"];
+        }[];
+      };
+      merge_players: {
+        Args: { p_source: string; p_target: string };
+        Returns: undefined;
+      };
+      save_profile: {
+        Args: {
+          p_bio: string;
+          p_country: string;
+          p_display_name: string;
+          p_links: string[];
+          p_photo_path: string;
+          p_show_bio: boolean;
+          p_show_links: boolean;
+          p_show_photo: boolean;
+        };
+        Returns: string;
+      };
     };
     Enums: {
       generic_category: "men" | "women" | "kids";

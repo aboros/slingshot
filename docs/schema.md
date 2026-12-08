@@ -77,6 +77,16 @@ Only an admin can change the owner. Only Draft tournaments can be deleted.
 
 `public.import_tournament(payload jsonb)` (migration `…_m1_import_function.sql`) creates players (by `legacy_id`, existing ones untouched), a tournament with categories, points, rounds, entries, shots and shoot-offs, and walks it draft → open → live → finished as the system actor (so audit rows say "system" and imported shots have `scored_by` null). One transaction; returns `exists` if `legacy_key` was imported before. `EXECUTE` is granted to `service_role` only.
 
+## Profiles, avatars and admin functions (M2)
+
+Migration `…_m2_profiles_players.sql`.
+
+- `profiles` gains `display_name`, `country`, `bio`, `links` (≤5 `https://` URLs), `photo_path` and the opt-ins `show_photo/show_bio/show_links`. Profiles are written **only** through `public.save_profile(...)`, which also creates the user's player at the first save (linked by `user_id`) and keeps its display name and country in sync. Empty strings mean "not set". Users still cannot write role flags; an admin cannot remove their own admin role (`profiles_guard`).
+- `public.public_profiles` (view, readable by anyone): name and country; photo, bio and links only when opted in; never the email, never a child, nobody who has not saved a profile.
+- Storage bucket `avatars`: public read by URL (paths contain the user id and a random name), 2 MB, JPEG/PNG/WebP, write/delete only inside the user's own `<user id>/` folder.
+- Admin-only functions (they check `private.is_admin()` themselves; callable by `authenticated`, refused otherwise): `admin_list_users` (with email, search, max 50 per call), `admin_link_player`, `merge_conflicts`, `merge_players`. Linking refuses children, already-linked players and users that already have a player. Merging moves entries, combines private notes, carries over `legacy_id` and `is_child`, and **refuses** anything that would lose data (same-category entry conflict, two legacy ids, over-long combined note, source with an account, child result linked to an account).
+- `players` is now audited (create, rename, link, clear `is_child`, merge, delete); these rows have no tournament, so only admins read them.
+
 ## Decisions taken in M1 (all approved defaults)
 
 Shots writable only while Live; player visibility as above; players are created at first profile save (M2), not at sign-up; WSA calculation implemented as a pure function in M1; imported shots have no scoring user; `legacy_id` stored as the old number as text; adults linked to an account cannot enter Kids (refused, not silently unlinked).

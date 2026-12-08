@@ -1,26 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-// Local Supabase email inbox (Mailpit). Requires `supabase start`.
-const MAILPIT = "http://127.0.0.1:54324";
-
-async function latestLinkFor(email: string): Promise<string> {
-  for (let i = 0; i < 20; i++) {
-    const search = await fetch(
-      `${MAILPIT}/api/v1/search?query=${encodeURIComponent(`to:${email}`)}`,
-    );
-    const { messages } = (await search.json()) as {
-      messages: { ID: string }[];
-    };
-    if (messages.length > 0) {
-      const res = await fetch(`${MAILPIT}/api/v1/message/${messages[0].ID}`);
-      const { HTML } = (await res.json()) as { HTML: string };
-      const match = HTML.match(/href="([^"]*\/auth\/confirm[^"]*)"/);
-      if (match) return match[1].replaceAll("&amp;", "&");
-    }
-    await new Promise((r) => setTimeout(r, 500));
-  }
-  throw new Error(`No sign-in email arrived for ${email}`);
-}
+import { latestLinkFor } from "./helpers";
 
 test("language switcher changes the locale in the URL", async ({ page }) => {
   await page.goto("/en");
