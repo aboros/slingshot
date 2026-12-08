@@ -31,13 +31,13 @@ Package manager: **pnpm**. Node version is pinned in `.nvmrc` (24).
 | `pnpm lint` | ESLint (includes the purity rule for `src/rules/`) |
 | `pnpm typecheck` | `next typegen && tsc --noEmit` (typegen creates the global `PageProps`/`LayoutProps` types) |
 | `pnpm format` / `pnpm format:check` | Prettier |
-| `pnpm test` | Vitest unit tests (`src/**/*.test.ts`) |
+| `pnpm test` | Vitest unit tests (`src/**/*.test.ts`, `scripts/**/*.test.ts`) and the golden test (`tests/golden/`) |
 | `pnpm test:rls` | Vitest RLS/constraint tests (`tests/rls/`), needs the local Supabase stack running |
 | `pnpm test:e2e` | Playwright (`e2e/`); starts `pnpm dev` itself, needs the local Supabase stack |
 | `supabase start` / `stop` / `status -o json` | Local stack (CLI 3.x; config is `supabase/config.jsonc`). Mail inbox: `http://127.0.0.1:54324` |
 | `supabase migration new <name>` | Create a migration in `supabase/migrations/` |
 | `pnpm db:reset` | `supabase db reset`: re-apply migrations and `seed.sql` locally |
-| `supabase gen types` | Generate DB types (not used yet) |
+| `pnpm db:types` | Regenerate `src/lib/supabase/database.types.ts` from the local DB (run after every migration; CI fails if it is stale) |
 
 Before every PR run: `pnpm lint && pnpm format:check && pnpm typecheck && pnpm test && pnpm build`, and with the local stack up, `pnpm test:rls && CI=1 pnpm test:e2e`. `CI=1` makes Playwright test the production build (`pnpm build && pnpm start`) like CI does; dev mode differs (for example Next adds a `role="alert"` route announcer only in production). CI runs the same (`.github/workflows/ci.yml`).
 
@@ -75,6 +75,23 @@ Do not do these. Prepare what is needed, document it, and ask the owner:
 - shadcn was initialised with the CLI default preset (`base-nova`, Base UI primitives). Use `buttonVariants()` on a `Link` for link-styled buttons, not `render`, so the element stays a real link.
 - Fonts: Geist with `latin` and `latin-ext` (needed for hu/ro/cs).
 - `pnpm-workspace.yaml` `allowBuilds` lists dependency build scripts that are explicitly not run.
+
+## Database conventions (M1)
+
+- Schema overview and permission matrix: `docs/schema.md`. Migrations: `supabase/migrations/`.
+- Deny by default: default table privileges for `anon`/`authenticated` are revoked, so every new table needs explicit `GRANT`s, `ENABLE ROW LEVEL SECURITY` and policies in the same migration, plus tests in `tests/rls/` including negative cases.
+- Helper/trigger functions live in the `private` schema (not exposed by the API). Policies call `private.*` helpers (`is_admin`, `is_tournament_manager`, `can_score`, ...).
+- Policies on a table's own `SELECT` must use the row's columns, not a helper that re-reads the table, or `INSERT ... RETURNING` fails (see `tournaments_select`).
+- Append-only tables are never deleted from; corrections void rows. Who-did-it columns are plain uuids (no FK).
+- Realtime: subscribe first, then load, then re-sync on reconnect (see `docs/schema.md`).
+
+## Rules module and importer (M1)
+
+- `src/rules/` is pure (no React/Next/Supabase; lint-enforced). Plain data in, derived values out: `computeEntryStats`, `computeCategoryStats`, `rankEntries`, round completion, shoot-off helpers (`shootoffCandidates`, `isShootoffStale`, `remainingTies`), `wsaCounts`/`wsaRanking`. Voided rows are ignored everywhere. A shoot-off round counts only once every participant finished it (old behaviour); stale shoot-offs are ignored.
+- Legacy importer: `scripts/import-legacy/` (`convert.ts` pure conversion, `cli.ts`, `make-fixtures.ts`). It calls `public.import_tournament(jsonb)` (service role only; one transaction; idempotent on `tournaments.legacy_key`). Scripts import with explicit `.ts` extensions (Node type stripping; `allowImportingTsExtensions`).
+- Golden test: `tests/golden/tomzoon.test.ts` (rules vs the old app's numbers, by `legacy_id`); `tests/rls/import.test.ts` does the same through the database. Fixtures are anonymised; never add real names.
+- `tests/rls` files run one at a time (`fileParallelism: false`): the import floods Realtime and made the Realtime test flaky.
+- PostgREST returns at most 1000 rows per request: page or query per entry when reading many shots.
 
 ## i18n
 

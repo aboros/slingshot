@@ -10,7 +10,12 @@ export default defineConfig({
         resolve: { alias },
         test: {
           name: "unit",
-          include: ["src/**/*.test.ts", "src/**/*.test.tsx"],
+          include: [
+            "src/**/*.test.ts",
+            "src/**/*.test.tsx",
+            "scripts/**/*.test.ts",
+            "tests/golden/**/*.test.ts",
+          ],
           environment: "node",
         },
       },
@@ -22,6 +27,8 @@ export default defineConfig({
           include: ["tests/rls/**/*.test.ts"],
           environment: "node",
           testTimeout: 20000,
+          // The import test floods Realtime; run files one at a time.
+          fileParallelism: false,
         },
       },
     ],

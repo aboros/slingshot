@@ -53,6 +53,26 @@ admins are promoted by an admin in the app (M2).
 
 First Playwright run: `pnpm exec playwright install chromium`.
 
+## Importing the old app's data (admin, one time)
+
+The importer (`scripts/import-legacy/`, runs on Node 24 with no build step) converts the old app's exports into one tournament with status Finished. It is atomic (one database transaction) and idempotent (a tournament is identified by its file name, stored as `tournaments.legacy_key`; running it again does nothing).
+
+```bash
+# Check everything first; writes nothing and never prints names:
+node scripts/import-legacy/cli.ts --players jatekosok.json \
+  --tournament eredmenyek/2026-11-07_Tomzoon_kupa.json --owner <user uuid> --dry-run
+
+# Import (the service-role key comes from the shell, never from a file in the repo):
+SUPABASE_URL=... SUPABASE_SERVICE_ROLE_KEY=... node scripts/import-legacy/cli.ts \
+  --players jatekosok.json --tournament eredmenyek/2026-11-07_Tomzoon_kupa.json --owner <user uuid>
+```
+
+- `--owner` is the id of an existing user (the future organiser or an admin) who owns the tournament.
+- Children (old category C) are imported as guests flagged `is_child` with the placeholder name `Kid <legacy id>`. Pass `--children-map map.json` (`{"<legacy id>": "Public name"}`) to name them; otherwise rename them in the player screen before the tournament is shown publicly. The report lists them.
+- It **stops with a report, writing nothing**, if players of a category have different target lines for a round, if `periods` is not 1, or if the data is inconsistent.
+- The hosted project needs the migrations applied first (owner step, see below). Import functions are callable by the service role only.
+- Test fixtures are anonymised (`tests/fixtures/tomzoon/`); regenerate them with `scripts/import-legacy/make-fixtures.ts <old-app-clone>` (read-only clone kept outside this repo). Never commit the real exports.
+
 ## Owner setup (hosted environments)
 
 Nothing here is needed to develop locally. It is needed before the first
