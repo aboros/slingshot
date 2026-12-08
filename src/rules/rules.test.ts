@@ -5,9 +5,11 @@ import {
   isRoundFinished,
   isShootoffRoundComplete,
   isShootoffStale,
+  nextPosition,
   nextUnfinishedRound,
   rankEntries,
   remainingTies,
+  roundPoints,
   shootoffCandidates,
   wsaCounts,
   wsaRanking,
@@ -310,5 +312,31 @@ describe("WSA", () => {
     expect(res.men[0].tournaments).toBe(2); // tie on average -> more tournaments first
     expect(res.men.some((r) => r.playerId === "p3")).toBe(false);
     expect(res.women).toHaveLength(1);
+  });
+});
+
+describe("nextPosition and roundPoints", () => {
+  const r2 = rounds[1];
+  it("finds the lowest open position, ignoring voided shots", () => {
+    expect(nextPosition(r2, [])).toBe(1);
+    expect(nextPosition(r2, [shot("a", 2, 1, true)])).toBe(2);
+    expect(
+      nextPosition(r2, [
+        shot("a", 2, 1, true, "2026-01-01"),
+        shot("a", 2, 2, false),
+      ]),
+    ).toBe(1);
+    expect(
+      nextPosition(r2, [shot("a", 2, 1, true), shot("a", 2, 2, false)]),
+    ).toBeNull();
+  });
+  it("sums a round's points with the multiplier", () => {
+    expect(
+      roundPoints(
+        r2,
+        [shot("a", 2, 1, true), shot("a", 2, 2, true), shot("a", 1, 1, true)],
+        points,
+      ),
+    ).toBe((10 + 20) * 2);
   });
 });

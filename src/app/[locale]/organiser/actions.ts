@@ -346,3 +346,73 @@ export async function removeScorer(formData: FormData) {
     resultFor(error) ?? "scorerRemoved",
   );
 }
+
+// ---------------------------------------------------------------------------
+// Corrections (M4). Only the owning organiser and admins may correct; the
+// database refuses everyone else and anything outside a Live tournament.
+// ---------------------------------------------------------------------------
+
+const backToShots = (
+  locale: string,
+  id: string,
+  entry: string,
+  result: string,
+) =>
+  redirect({
+    href: {
+      pathname: `/organiser/${id}/shots`,
+      query: entry ? { entry, result } : { result },
+    },
+    locale,
+  });
+
+export async function correctShot(formData: FormData) {
+  const locale = localeOf(formData);
+  const id = str(formData, "id");
+  const entry = str(formData, "entry");
+  const hit = str(formData, "hit") === "true";
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("correct_shot", {
+    p_shot: str(formData, "shot"),
+    p_hit: hit,
+  });
+  return backToShots(locale, id, entry, resultFor(error) ?? "shotCorrected");
+}
+
+export async function voidShot(formData: FormData) {
+  const locale = localeOf(formData);
+  const id = str(formData, "id");
+  const entry = str(formData, "entry");
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("shots")
+    .update({ voided_at: new Date().toISOString() })
+    .eq("id", str(formData, "shot"));
+  return backToShots(locale, id, entry, resultFor(error) ?? "shotVoided");
+}
+
+export async function addForfeit(formData: FormData) {
+  const locale = localeOf(formData);
+  const id = str(formData, "id");
+  const entry = str(formData, "entry");
+  const round = Number(str(formData, "round"));
+  const supabase = await createClient();
+  const { error } = await supabase.from("forfeits").insert({
+    tournament_id: id,
+    entry_id: entry,
+    round_number: round,
+  });
+  return backToShots(locale, id, entry, resultFor(error) ?? "forfeitAdded");
+}
+
+export async function voidForfeit(formData: FormData) {
+  const locale = localeOf(formData);
+  const id = str(formData, "id");
+  const entry = str(formData, "entry");
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("forfeits")
+    .update({ voided_at: new Date().toISOString() })
+    .eq("id", str(formData, "forfeit"));
+  return backToShots(locale, id, entry, resultFor(error) ?? "forfeitVoided");
+}
