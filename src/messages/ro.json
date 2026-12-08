@@ -13,7 +13,8 @@
     "players": "Jucători",
     "tournaments": "Turnee",
     "organiser": "Organizator",
-    "score": "Punctare"
+    "score": "Punctare",
+    "wsa": "Clasament WSA"
   },
   "Home": {
     "signedInAs": "Autentificat ca {email}",
@@ -172,7 +173,11 @@
       "duplicate": "Ești deja înscris la această categorie.",
       "kidsLinked": "Conturile nu se pot înscrie la categoria Copii."
     },
-    "leaderboard": "Clasament"
+    "leaderboard": "Clasament",
+    "printResults": "Tipărește rezultatele",
+    "printDiplomas": "Tipărește diplomele",
+    "printShots": "Tipărește lovitură cu lovitură",
+    "finalResults": "Rezultate finale"
   },
   "Rules": {
     "points": "Puncte pe țintă",
@@ -419,5 +424,49 @@
     "categories": "Categorii",
     "minRounds": "Minim runde terminate",
     "wsaOnly": "Doar rundele WSA"
+  },
+  "Print": {
+    "print": "Tipărește",
+    "back": "Înapoi la turneu",
+    "resultsTitle": "Rezultate",
+    "notFinal": "Turneul nu s-a încheiat încă: acestea sunt rezultatele de până acum.",
+    "noDiplomas": "Încă nu sunt diplome: nimeni nu are rezultat.",
+    "diploma": "Diplomă",
+    "placed": "Locul {rank}",
+    "shotsTitle": "Lovitură cu lovitură",
+    "round": "Runda {n}",
+    "forfeited": "abandonată"
+  },
+  "Wsa": {
+    "title": "Clasament WSA",
+    "hint": "Contează doar rundele marcate WSA, în categoriile masculin și feminin încheiate. Scorul unui jucător este media procentelor de lovire pe turneu.",
+    "from": "De la",
+    "to": "Până la",
+    "apply": "Aplică",
+    "shortcuts": "Scurtături pentru perioadă",
+    "thisYear": "Anul acesta",
+    "lastYear": "Anul trecut",
+    "allTime": "Tot timpul",
+    "empty": "Niciun rezultat WSA în această perioadă.",
+    "rank": "#",
+    "name": "Nume",
+    "average": "Procent mediu de lovire",
+    "tournaments": "Turnee",
+    "shots": "Trageri",
+    "breakdown": "Pe turnee"
+  },
+  "Shooter": {
+    "history": "Rezultate",
+    "noHistory": "Încă nu sunt rezultate.",
+    "rankOf": "{rank} din {of}",
+    "pointsN": "{n} puncte"
+  },
+  "Errors": {
+    "notFoundTitle": "Pagina nu a fost găsită",
+    "notFoundText": "Această pagină nu există sau nu este publică.",
+    "toTournaments": "Mergi la turnee",
+    "errorTitle": "Ceva nu a mers bine",
+    "errorText": "Pagina nu a putut fi încărcată. Încearcă din nou.",
+    "retry": "Încearcă din nou"
   }
 }

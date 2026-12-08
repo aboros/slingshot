@@ -17,6 +17,9 @@ export type BoardConfig = {
     categoryId: string;
     name: string;
     country: string | null;
+    playerId: string;
+    /** Children have no public shooter page. */
+    isChild: boolean;
   }[];
 };
 
@@ -62,7 +65,9 @@ export async function loadBoardConfig(
     .in("category_id", ids);
   const { data: entries } = await supabase
     .from("entries")
-    .select("id, category_id, players(display_name, country)")
+    .select(
+      "id, category_id, player_id, players(display_name, country, is_child)",
+    )
     .eq("tournament_id", tournamentId)
     .limit(1000);
 
@@ -93,6 +98,8 @@ export async function loadBoardConfig(
         categoryId: e.category_id,
         name: e.players?.display_name ?? "",
         country: e.players?.country ?? null,
+        playerId: e.player_id,
+        isChild: e.players?.is_child ?? false,
       }))
       .sort((a, b) => a.name.localeCompare(b.name)),
   };

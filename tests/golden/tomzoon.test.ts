@@ -9,6 +9,9 @@ import {
   computeCategoryStats,
   computeEntryStats,
   rankEntries,
+  wsaCounts,
+  wsaRanking,
+  type WsaEntry,
   type RoundDef,
   type Shot,
 } from "../../src/rules/index";
@@ -114,5 +117,97 @@ describe("Tomzoon kupa import", () => {
     const kidShots = payload!.categories.find((c) => c.kind === "kids")!
       .entries[0].shots;
     expect(Math.max(...kidShots.map((s) => s.round))).toBeLessThanOrEqual(3);
+  });
+});
+
+// WSA (PRD 8.10): the old app's logic, re-implemented here straight from the
+// raw export (res strings on the WSA-flagged rounds, rate per tournament,
+// sort by rate, tournaments, shots, name), must match the rules module.
+describe("Tomzoon kupa WSA ranking", () => {
+  const tournament = load("tournament.json") as {
+    cfg: {
+      wsa: boolean[];
+      res: Record<string, string[]>;
+      roster: { id: number; pid: number; cat: string; name: string }[];
+    };
+  };
+  const old = new Map<string, { hits: number; shots: number }>();
+  for (const p of tournament.cfg.roster) {
+    if (p.cat !== "B" && p.cat !== "F") continue; // Men and Women only
+    let hits = 0;
+    let shots = 0;
+    tournament.cfg.wsa.forEach((on, r) => {
+      if (on !== true) return;
+      for (const ch of String(tournament.cfg.res[p.id]?.[r] ?? "")) {
+        if (ch === "H") hits++;
+        if (ch === "H" || ch === "M") shots++;
+      }
+    });
+    if (shots > 0) old.set(String(p.pid), { hits, shots });
+  }
+
+  const entries: WsaEntry[] = [];
+  for (const cat of payload!.categories) {
+    if (cat.kind !== "men" && cat.kind !== "women") continue;
+    const rounds: RoundDef[] = cat.rounds.map((r) => ({
+      number: r.n,
+      targetLine: r.line,
+      multiplier: r.multiplier as 1 | 2 | 3,
+      isWsa: r.is_wsa,
+    }));
+    for (const e of cat.entries) {
+      const c = wsaCounts(
+        rounds,
+        e.shots.map((s) => ({
+          entryId: e.legacy_id,
+          round: s.round,
+          position: s.position,
+          hit: s.hit,
+        })),
+        [],
+      );
+      entries.push({
+        playerId: e.legacy_id,
+        playerName: `P${e.legacy_id}`,
+        tournamentId: "tomzoon",
+        group: cat.kind,
+        ...c,
+      });
+    }
+  }
+
+  it("counts the same WSA hits and shots as the old app for every Men/Women shooter", () => {
+    const mine = new Map(
+      entries
+        .filter((e) => e.shots > 0)
+        .map((e) => [e.playerId, { hits: e.hits, shots: e.shots }]),
+    );
+    expect(old.size).toBeGreaterThan(0);
+    expect(Object.fromEntries(mine)).toEqual(Object.fromEntries(old));
+  });
+
+  it("ranks like the old app (rate, then shots, then name; ties share a rank)", () => {
+    const ranking = wsaRanking(entries);
+    for (const group of ["men", "women"] as const) {
+      const expected = entries
+        .filter((e) => e.group === group && e.shots > 0)
+        .map((e) => ({
+          id: e.playerId,
+          name: `P${e.playerId}`,
+          ...old.get(e.playerId)!,
+        }))
+        .map((e) => ({ ...e, avg: e.hits / e.shots }))
+        .sort(
+          (a, b) =>
+            b.avg - a.avg || b.shots - a.shots || a.name.localeCompare(b.name),
+        );
+      const want = expected.map((a) => ({
+        id: a.id,
+        rank: 1 + expected.filter((z) => z.avg > a.avg + 1e-9).length,
+      }));
+      expect(
+        ranking[group].map((r) => ({ id: r.playerId, rank: r.rank })),
+      ).toEqual(want);
+    }
   });
 });

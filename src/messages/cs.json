@@ -13,7 +13,8 @@
     "players": "Hráči",
     "tournaments": "Turnaje",
     "organiser": "Pořadatel",
-    "score": "Bodování"
+    "score": "Bodování",
+    "wsa": "Žebříček WSA"
   },
   "Home": {
     "signedInAs": "Přihlášen jako {email}",
@@ -172,7 +173,11 @@
       "duplicate": "V této kategorii už jsi přihlášen.",
       "kidsLinked": "Účty se nemohou přihlásit do kategorie Děti."
     },
-    "leaderboard": "Výsledky"
+    "leaderboard": "Výsledky",
+    "printResults": "Tisk výsledků",
+    "printDiplomas": "Tisk diplomů",
+    "printShots": "Tisk výstřel po výstřelu",
+    "finalResults": "Konečné výsledky"
   },
   "Rules": {
     "points": "Body za terč",
@@ -419,5 +424,49 @@
     "categories": "Kategorie",
     "minRounds": "Minimum dokončených kol",
     "wsaOnly": "Jen kola WSA"
+  },
+  "Print": {
+    "print": "Tisk",
+    "back": "Zpět na turnaj",
+    "resultsTitle": "Výsledky",
+    "notFinal": "Turnaj ještě neskončil: toto jsou dosavadní výsledky.",
+    "noDiplomas": "Zatím žádné diplomy: nikdo nemá výsledek.",
+    "diploma": "Diplom",
+    "placed": "{rank}. místo",
+    "shotsTitle": "Výstřel po výstřelu",
+    "round": "Kolo {n}",
+    "forfeited": "vzdáno"
+  },
+  "Wsa": {
+    "title": "Žebříček WSA",
+    "hint": "Počítají se jen kola označená WSA v dokončených kategoriích mužů a žen. Skóre hráče je průměr jeho úspěšnosti za jednotlivé turnaje.",
+    "from": "Od",
+    "to": "Do",
+    "apply": "Použít",
+    "shortcuts": "Zkratky období",
+    "thisYear": "Letos",
+    "lastYear": "Loni",
+    "allTime": "Za celou dobu",
+    "empty": "V tomto období nejsou žádné výsledky WSA.",
+    "rank": "#",
+    "name": "Jméno",
+    "average": "Průměrná úspěšnost",
+    "tournaments": "Turnaje",
+    "shots": "Výstřely",
+    "breakdown": "Podle turnajů"
+  },
+  "Shooter": {
+    "history": "Výsledky",
+    "noHistory": "Zatím žádné výsledky.",
+    "rankOf": "{rank}. z {of}",
+    "pointsN": "{n} bodů"
+  },
+  "Errors": {
+    "notFoundTitle": "Stránka nenalezena",
+    "notFoundText": "Tato stránka neexistuje nebo není veřejná.",
+    "toTournaments": "Přejít na turnaje",
+    "errorTitle": "Něco se pokazilo",
+    "errorText": "Stránku se nepodařilo načíst. Zkus to znovu.",
+    "retry": "Zkusit znovu"
   }
 }

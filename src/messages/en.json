@@ -13,7 +13,8 @@
     "players": "Players",
     "tournaments": "Tournaments",
     "organiser": "Organiser",
-    "score": "Scoring"
+    "score": "Scoring",
+    "wsa": "WSA ranking"
   },
   "Home": {
     "signedInAs": "Signed in as {email}",
@@ -172,7 +173,11 @@
       "duplicate": "You are already signed up in this category.",
       "kidsLinked": "Accounts cannot enter a Kids category."
     },
-    "leaderboard": "Leaderboard"
+    "leaderboard": "Leaderboard",
+    "printResults": "Print results",
+    "printDiplomas": "Print diplomas",
+    "printShots": "Print shot by shot",
+    "finalResults": "Final results"
   },
   "Rules": {
     "points": "Points per target",
@@ -419,5 +424,49 @@
     "categories": "Categories",
     "minRounds": "Minimum rounds finished",
     "wsaOnly": "WSA rounds only"
+  },
+  "Print": {
+    "print": "Print",
+    "back": "Back to the tournament",
+    "resultsTitle": "Results",
+    "notFinal": "This tournament is not finished yet: these are the results so far.",
+    "noDiplomas": "No diplomas yet: nobody has a result.",
+    "diploma": "Diploma",
+    "placed": "{rank}. place",
+    "shotsTitle": "Shot by shot",
+    "round": "Round {n}",
+    "forfeited": "forfeited"
+  },
+  "Wsa": {
+    "title": "WSA ranking",
+    "hint": "Only rounds marked WSA count, in finished Men and Women categories. A player's score is the average of their hit rates per tournament.",
+    "from": "From",
+    "to": "To",
+    "apply": "Apply",
+    "shortcuts": "Date range shortcuts",
+    "thisYear": "This year",
+    "lastYear": "Last year",
+    "allTime": "All time",
+    "empty": "No WSA results in this period.",
+    "rank": "#",
+    "name": "Name",
+    "average": "Average hit rate",
+    "tournaments": "Tournaments",
+    "shots": "Shots",
+    "breakdown": "Per tournament"
+  },
+  "Shooter": {
+    "history": "Results",
+    "noHistory": "No results yet.",
+    "rankOf": "{rank}. of {of}",
+    "pointsN": "{n} points"
+  },
+  "Errors": {
+    "notFoundTitle": "Page not found",
+    "notFoundText": "This page does not exist, or it is not public.",
+    "toTournaments": "Go to the tournaments",
+    "errorTitle": "Something went wrong",
+    "errorText": "The page could not be loaded. Please try again.",
+    "retry": "Try again"
   }
 }

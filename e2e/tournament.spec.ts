@@ -35,7 +35,11 @@ test("an organiser takes a tournament from Draft to Live, and nobody can add ent
       .getByLabel("Category", { exact: true })
       .selectOption({ label: kind });
     await orgPage.getByRole("button", { name: "Add category" }).click();
-    await expect(orgPage.getByText("Category added.")).toBeVisible();
+    // "Category added." from the first iteration is still shown while the
+    // second redirect is in flight: wait for the new category itself.
+    await expect(
+      orgPage.getByRole("heading", { name: kind, exact: true }),
+    ).toBeVisible();
   }
   // Edit the Men rules: add a round, then save.
   const men = orgPage.locator("section", {

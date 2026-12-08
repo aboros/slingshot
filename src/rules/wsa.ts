@@ -105,7 +105,8 @@ export function wsaRanking(
     );
     result[group] = rows.map((r) => ({
       ...r,
-      rank: 1 + rows.filter((o) => o.average > r.average).length,
+      // 1e-9 tolerance like the old app, so equal rates summed in a different order still tie.
+      rank: 1 + rows.filter((o) => o.average > r.average + 1e-9).length,
     }));
   }
   return result;

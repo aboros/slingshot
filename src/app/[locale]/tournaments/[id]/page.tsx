@@ -1,9 +1,11 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { StatusBadge } from "@/components/status-badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import { getViewer } from "@/lib/auth";
+import { loadResults, podium } from "@/lib/results-data";
 import { createClient } from "@/lib/supabase/server";
 import { signUp, withdraw } from "../actions";
 
@@ -41,10 +43,19 @@ export default async function TournamentPage({
   const { data: entries } = await supabase
     .from("entries")
     .select(
-      "id, category_id, player_id, players(display_name, country, user_id)",
+      "id, category_id, player_id, players(display_name, country, user_id, is_child)",
     )
     .eq("tournament_id", id)
     .limit(1000);
+
+  const results =
+    tournament.status === "finished"
+      ? (
+          await loadResults(supabase, id, (c) =>
+            c.kind ? tc(c.kind as "men" | "women" | "kids") : (c.name ?? ""),
+          )
+        ).categories
+      : [];
 
   const viewer = await getViewer();
   const { data: me } = viewer
@@ -76,14 +87,67 @@ export default async function TournamentPage({
         {tournament.venue ? ` · ${tournament.venue}` : ""}
       </p>
       {tournament.status !== "draft" && (
-        <div>
+        <div className="flex flex-wrap gap-2">
           <Link
             href={`/tournaments/${id}/leaderboard`}
             className={buttonVariants({ variant: "outline" })}
           >
             {t("leaderboard")}
           </Link>
+          {tournament.status !== "open" && (
+            <>
+              <Link
+                href={`/tournaments/${id}/print/results`}
+                className={buttonVariants({ variant: "outline" })}
+              >
+                {t("printResults")}
+              </Link>
+              <Link
+                href={`/tournaments/${id}/print/diplomas`}
+                className={buttonVariants({ variant: "outline" })}
+              >
+                {t("printDiplomas")}
+              </Link>
+              <Link
+                href={`/tournaments/${id}/print/shots`}
+                className={buttonVariants({ variant: "outline" })}
+              >
+                {t("printShots")}
+              </Link>
+            </>
+          )}
         </div>
+      )}
+      {tournament.status === "finished" && (
+        <section className="flex flex-col gap-3 rounded-lg border p-4">
+          <h2 className="text-lg font-semibold">{t("finalResults")}</h2>
+          {results.map((c) => {
+            const top = podium(c.rows);
+            return top.length === 0 ? null : (
+              <div key={c.id}>
+                <h3 className="font-medium">{c.label}</h3>
+                <ol className="text-sm">
+                  {top.map((r) => (
+                    <li key={r.entryId}>
+                      {r.rank}.{" "}
+                      {r.isChild ? (
+                        r.name
+                      ) : (
+                        <Link
+                          href={`/players/${r.playerId}`}
+                          className="underline"
+                        >
+                          {r.name}
+                        </Link>
+                      )}{" "}
+                      · {r.points}
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            );
+          })}
+        </section>
       )}
       {canManage && (
         <div>
@@ -155,7 +219,16 @@ export default async function TournamentPage({
               <ul className="grid gap-1 sm:grid-cols-2">
                 {list.map((e) => (
                   <li key={e.id} className="text-sm">
-                    {e.players?.display_name}
+                    {e.players?.is_child ? (
+                      e.players?.display_name
+                    ) : (
+                      <Link
+                        href={`/players/${e.player_id}`}
+                        className="underline-offset-2 hover:underline"
+                      >
+                        {e.players?.display_name}
+                      </Link>
+                    )}
                     {e.players?.country ? (
                       <span className="text-muted-foreground">
                         {" "}
@@ -171,4 +244,17 @@ export default async function TournamentPage({
       })}
     </div>
   );
+}
+
+export async function generateMetadata({
+  params,
+}: PageProps<"/[locale]/tournaments/[id]">): Promise<Metadata> {
+  const { id } = await params;
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("tournaments")
+    .select("name")
+    .eq("id", id)
+    .maybeSingle();
+  return { title: data?.name };
 }

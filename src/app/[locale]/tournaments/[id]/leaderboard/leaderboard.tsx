@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
+import { Link } from "@/i18n/navigation";
 import {
   entryInputs,
   loadLiveData,
@@ -30,6 +31,8 @@ type Props = {
 type Row = RankedEntry & {
   name: string;
   country: string | null;
+  playerId: string;
+  isChild: boolean;
   categoryId: string;
   category: string;
   totalRounds: number;
@@ -202,6 +205,8 @@ export function Leaderboard({ tournament, config, initial, locale }: Props) {
           ...r,
           name: e.name,
           country: e.country,
+          playerId: e.playerId,
+          isChild: e.isChild,
           categoryId: c.id,
           category: c.label,
           totalRounds: lb.totalRounds,
@@ -358,7 +363,16 @@ export function Leaderboard({ tournament, config, initial, locale }: Props) {
                                 className={`fi fi-${r.country.toLowerCase()}`}
                               />
                             )}
-                            {r.name}
+                            {r.isChild ? (
+                              r.name
+                            ) : (
+                              <Link
+                                href={`/players/${r.playerId}`}
+                                className="underline-offset-2 hover:underline"
+                              >
+                                {r.name}
+                              </Link>
+                            )}
                           </span>
                         </td>
                         {!g.category && <td className="p-2">{r.category}</td>}

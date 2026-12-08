@@ -13,7 +13,8 @@
     "players": "Játékosok",
     "tournaments": "Versenyek",
     "organiser": "Szervező",
-    "score": "Pontozás"
+    "score": "Pontozás",
+    "wsa": "WSA-rangsor"
   },
   "Home": {
     "signedInAs": "Bejelentkezve: {email}",
@@ -172,7 +173,11 @@
       "duplicate": "Ebben a kategóriában már neveztél.",
       "kidsLinked": "Fiókkal rendelkezők nem nevezhetnek a Gyerekek kategóriába."
     },
-    "leaderboard": "Eredmények"
+    "leaderboard": "Eredmények",
+    "printResults": "Eredmények nyomtatása",
+    "printDiplomas": "Oklevelek nyomtatása",
+    "printShots": "Lövésenkénti nyomtatás",
+    "finalResults": "Végeredmény"
   },
   "Rules": {
     "points": "Pontok céltáblánként",
@@ -419,5 +424,49 @@
     "categories": "Kategóriák",
     "minRounds": "Legalább befejezett kör",
     "wsaOnly": "Csak WSA-körök"
+  },
+  "Print": {
+    "print": "Nyomtatás",
+    "back": "Vissza a versenyhez",
+    "resultsTitle": "Eredmények",
+    "notFinal": "A verseny még nem zárult le: ez az eddigi állás.",
+    "noDiplomas": "Még nincs oklevél: senkinek sincs eredménye.",
+    "diploma": "Oklevél",
+    "placed": "{rank}. helyezés",
+    "shotsTitle": "Lövésenként",
+    "round": "{n}. kör",
+    "forfeited": "feladva"
+  },
+  "Wsa": {
+    "title": "WSA-rangsor",
+    "hint": "Csak a WSA-jelölésű körök számítanak, a lezárt férfi és női kategóriákban. A játékos pontszáma a versenyenkénti találati arányok átlaga.",
+    "from": "Ettől",
+    "to": "Eddig",
+    "apply": "Alkalmaz",
+    "shortcuts": "Időszak-gyorsgombok",
+    "thisYear": "Idén",
+    "lastYear": "Tavaly",
+    "allTime": "Minden idők",
+    "empty": "Ebben az időszakban nincs WSA-eredmény.",
+    "rank": "#",
+    "name": "Név",
+    "average": "Átlagos találati arány",
+    "tournaments": "Versenyek",
+    "shots": "Lövések",
+    "breakdown": "Versenyenként"
+  },
+  "Shooter": {
+    "history": "Eredmények",
+    "noHistory": "Még nincs eredmény.",
+    "rankOf": "{rank}. / {of}",
+    "pointsN": "{n} pont"
+  },
+  "Errors": {
+    "notFoundTitle": "Az oldal nem található",
+    "notFoundText": "Ez az oldal nem létezik, vagy nem nyilvános.",
+    "toTournaments": "Vissza a versenyekhez",
+    "errorTitle": "Hiba történt",
+    "errorText": "Az oldalt nem sikerült betölteni. Próbáld újra.",
+    "retry": "Újra"
   }
 }

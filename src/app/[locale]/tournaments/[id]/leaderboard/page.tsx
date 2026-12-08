@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { loadLiveData } from "@/lib/leaderboard-data";
@@ -33,4 +34,17 @@ export default async function LeaderboardPage({
       locale={locale}
     />
   );
+}
+
+export async function generateMetadata({
+  params,
+}: PageProps<"/[locale]/tournaments/[id]/leaderboard">): Promise<Metadata> {
+  const { id } = await params;
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("tournaments")
+    .select("name")
+    .eq("id", id)
+    .maybeSingle();
+  return { title: data?.name };
 }
