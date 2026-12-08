@@ -171,7 +171,8 @@
       "forbidden": "You cannot do that.",
       "duplicate": "You are already signed up in this category.",
       "kidsLinked": "Accounts cannot enter a Kids category."
-    }
+    },
+    "leaderboard": "Leaderboard"
   },
   "Rules": {
     "points": "Points per target",
@@ -396,5 +397,27 @@
     "voided": "voided",
     "newer": "Newer",
     "older": "Older"
+  },
+  "Leaderboard": {
+    "live": "Live",
+    "reconnecting": "Reconnecting…",
+    "exitDisplay": "Exit display mode",
+    "empty": "No results to show yet.",
+    "rank": "#",
+    "name": "Name",
+    "category": "Category",
+    "points": "Points",
+    "rounds": "Rounds",
+    "hitsShots": "Hits/shots",
+    "hitRate": "Hit rate",
+    "shootoffPoints": "Shoot-off points",
+    "modeLive": "Live",
+    "modeAfter": "After round",
+    "afterRound": "Round",
+    "combined": "Combined list",
+    "displayMode": "Display mode",
+    "categories": "Categories",
+    "minRounds": "Minimum rounds finished",
+    "wsaOnly": "WSA rounds only"
   }
 }

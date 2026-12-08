@@ -12,7 +12,12 @@ export type BoardConfig = {
     rounds: RoundDef[];
     points: PointsTable;
   }[];
-  entries: { id: string; categoryId: string; name: string }[];
+  entries: {
+    id: string;
+    categoryId: string;
+    name: string;
+    country: string | null;
+  }[];
 };
 
 type Db = SupabaseClient<Database>;
@@ -57,7 +62,7 @@ export async function loadBoardConfig(
     .in("category_id", ids);
   const { data: entries } = await supabase
     .from("entries")
-    .select("id, category_id, players(display_name)")
+    .select("id, category_id, players(display_name, country)")
     .eq("tournament_id", tournamentId)
     .limit(1000);
 
@@ -87,6 +92,7 @@ export async function loadBoardConfig(
         id: e.id,
         categoryId: e.category_id,
         name: e.players?.display_name ?? "",
+        country: e.players?.country ?? null,
       }))
       .sort((a, b) => a.name.localeCompare(b.name)),
   };

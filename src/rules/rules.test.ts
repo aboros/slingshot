@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   computeCategoryStats,
+  categoryLeaderboard,
   computeEntryStats,
   isRoundFinished,
   isShootoffRoundComplete,
@@ -338,5 +339,65 @@ describe("nextPosition and roundPoints", () => {
         points,
       ),
     ).toBe((10 + 20) * 2);
+  });
+});
+
+describe("categoryLeaderboard", () => {
+  const input = (id: string, rs: [number, number, boolean][]) => ({
+    entryId: id,
+    shots: rs.map(([r, p, h]) => shot(id, r, p, h)),
+    forfeits: [],
+  });
+  const a = input("a", [
+    [1, 1, true],
+    [1, 2, true],
+    [1, 3, true],
+    [2, 1, true],
+    [2, 2, true],
+  ]);
+  const b = input("b", [
+    [1, 1, true],
+    [1, 2, false],
+    [1, 3, false],
+  ]);
+
+  it("lists everyone in the live view", () => {
+    const lb = categoryLeaderboard([a, b], rounds, points);
+    expect(lb.rows.map((r) => r.entryId)).toEqual(["a", "b"]);
+    expect(lb.totalRounds).toBe(2);
+  });
+
+  it("after round 1 lists only entries that finished it and ignores later rounds", () => {
+    const lb = categoryLeaderboard([a, b], rounds, points, [], {
+      afterRound: 1,
+    });
+    expect(lb.totalRounds).toBe(1);
+    expect(lb.rows.map((r) => [r.entryId, r.points])).toEqual([
+      ["a", 23],
+      ["b", 10],
+    ]);
+    const after2 = categoryLeaderboard([a, b], rounds, points, [], {
+      afterRound: 2,
+    });
+    expect(after2.rows.map((r) => r.entryId)).toEqual(["a"]);
+  });
+
+  it("counts WSA rounds only and applies the minimum rounds filter", () => {
+    const wsa = categoryLeaderboard([a, b], rounds, points, [], {
+      wsaOnly: true,
+    });
+    expect(wsa.totalRounds).toBe(1);
+    expect(wsa.rows.find((r) => r.entryId === "a")?.points).toBe(23);
+    const min = categoryLeaderboard([a, b], rounds, points, [], {
+      minRounds: 2,
+    });
+    expect(min.rows.map((r) => r.entryId)).toEqual(["a"]);
+  });
+
+  it("ranks only the listed entries", () => {
+    const lb = categoryLeaderboard([a, b], rounds, points, [], {
+      minRounds: 2,
+    });
+    expect(lb.rows[0].rank).toBe(1);
   });
 });

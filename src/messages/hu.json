@@ -171,7 +171,8 @@
       "forbidden": "Ezt nem teheted meg.",
       "duplicate": "Ebben a kategóriában már neveztél.",
       "kidsLinked": "Fiókkal rendelkezők nem nevezhetnek a Gyerekek kategóriába."
-    }
+    },
+    "leaderboard": "Eredmények"
   },
   "Rules": {
     "points": "Pontok céltáblánként",
@@ -396,5 +397,27 @@
     "voided": "érvénytelenítve",
     "newer": "Újabb",
     "older": "Régebbi"
+  },
+  "Leaderboard": {
+    "live": "Élő",
+    "reconnecting": "Újracsatlakozás…",
+    "exitDisplay": "Kilépés a kijelzőmódból",
+    "empty": "Még nincs megjeleníthető eredmény.",
+    "rank": "#",
+    "name": "Név",
+    "category": "Kategória",
+    "points": "Pont",
+    "rounds": "Körök",
+    "hitsShots": "Találat/lövés",
+    "hitRate": "Találati arány",
+    "shootoffPoints": "Szétlövés pontjai",
+    "modeLive": "Élő",
+    "modeAfter": "Kör után",
+    "afterRound": "Kör",
+    "combined": "Összevont lista",
+    "displayMode": "Kijelzőmód",
+    "categories": "Kategóriák",
+    "minRounds": "Legalább befejezett kör",
+    "wsaOnly": "Csak WSA-körök"
   }
 }

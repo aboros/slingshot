@@ -75,6 +75,16 @@ export default async function TournamentPage({
         {date}
         {tournament.venue ? ` · ${tournament.venue}` : ""}
       </p>
+      {tournament.status !== "draft" && (
+        <div>
+          <Link
+            href={`/tournaments/${id}/leaderboard`}
+            className={buttonVariants({ variant: "outline" })}
+          >
+            {t("leaderboard")}
+          </Link>
+        </div>
+      )}
       {canManage && (
         <div>
           <Link
