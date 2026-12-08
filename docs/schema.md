@@ -1,0 +1,78 @@
+# Database schema (M1)
+
+Implemented in `supabase/migrations/` (`*_m1_schema.sql`, `*_m1_rls.sql`). This page is a review aid; the migrations and `tests/rls/` are the source of truth. PRD references are in brackets.
+
+## Principles
+
+- **Integrity lives in the database.** Constraints and triggers hold for every actor, including admins and the service role. RLS decides who may *attempt* an operation.
+- **Deny by default.** `anon` and `authenticated` get no table privileges except the explicit grants in `*_m1_rls.sql`; default privileges for new tables are revoked, so every future migration must grant explicitly. RLS is enabled on every table.
+- **Append-only history.** Shots, forfeits and shoot-off shots are never deleted. Undo and corrections set `voided_at` (the server sets the time and `voided_by`). Totals and ranks are derived, never stored.
+- **"System"** = a session without an end-user JWT (`auth.uid()` is null): migrations and the service role (the importer). It may make any *legal* lifecycle transition but is still bound by every integrity rule below.
+- **Who-did-it columns** (`created_by`, `scored_by`, `voided_by`) are plain uuids with no foreign key, so deleting an account can never rewrite or block history. The scoring user is always set from the caller by a trigger.
+- Helper functions live in the `private` schema, which the Data API does not expose.
+
+## Tables
+
+| Table | Purpose | Key constraints |
+|---|---|---|
+| `profiles` | Role flags `is_admin`, `is_organiser` per auth user (created by trigger at sign-up) | Users cannot write it; admins can change the flags (column-level grant + policy) |
+| `players` | Platform-wide shooter record. Guests have no `user_id` | `display_name` 1–100 chars; `country` ISO-2; `user_id` and `legacy_id` unique; `CHECK (NOT (is_child AND user_id IS NOT NULL))` |
+| `player_private_notes` | Private note, organisers/admins only (own table, so no public read can ever include it) | 1–1000 chars |
+| `tournaments` | Name, date, venue, owner, `status` (`draft/open/live/finished`), `legacy_key` | Created as draft only; lifecycle trigger (below) |
+| `categories` | Per tournament; either a generic `kind` (`men/women/kids`) or a custom `name` | XOR check; a generic kind at most once per tournament; at most 20 per tournament |
+| `rounds` | `(category, round_number)`, ordered `target_line` (3–8 cm sizes, 101–106 = S1–S6), `multiplier` 1–3, `is_wsa` | Line 1–100 targets of valid types; WSA only in generic Men/Women; ≤100 rounds per category; cannot delete/shorten below recorded shots |
+| `category_points` | Points per target type per category | Valid type, points ≥ 0 |
+| `tournament_scorers` | Scorer assignment (not a global role) | |
+| `entries` | A player in one category of a tournament | `UNIQUE (player, category)`; composite FK keeps `tournament_id` consistent with the category; ≤2000 per tournament |
+| `shots` | `(entry, round_number, position, hit)` + `scored_by`, `voided_at/by` | `UNIQUE (entry, round, position) WHERE voided_at IS NULL`; position within the round's line |
+| `forfeits` | One live forfeit per (entry, round) | Excludes shots in that round and vice versa |
+| `shootoffs`, `shootoff_entries`, `shootoff_rounds`, `shootoff_shots` | Shoot-off entity with `base_totals` jsonb ({entry_id: total}) captured at creation | Members from one category; shot positions within the category's first-round line; same append-only rules as shots |
+| `audit_log` | Who/what/when for shots, forfeits, entries, rules, lifecycle, scorers and role changes | Written only by triggers; read by admins and the tournament's organiser |
+
+Sanity caps (PRD 8.6) are database constraints only to protect against abuse: 100 targets per round, 100 rounds per category, 20 categories per tournament, 2000 entries per tournament.
+
+## Lifecycle (PRD 5) — `tournaments_guard` trigger
+
+| Change | Who |
+|---|---|
+| Draft → Open (approval) | admin |
+| Open → Live (Start) | owning organiser or admin |
+| Live → Finished | owning organiser or admin |
+| Finished → Live (reopen) | admin |
+| Live → Open (undo Start) | admin, and only while no shot/forfeit/shoot-off shot row exists (voided rows count) |
+| anything else | refused |
+
+Only an admin can change the owner. Only Draft tournaments can be deleted.
+
+## Rules of the database
+
+- **No entries once Live — for everybody.** `entries_guard` refuses insert/delete unless the tournament is draft/open, including admins and the service role. Entries are otherwise immutable; the only permitted update is re-pointing `player_id` (merge/claim, M2).
+- **Rules lock.** Categories, rounds and points are editable by the owner in Draft/Open; from Live on only an admin can change them, and every change is audit-logged.
+- **Shots, forfeits, shoot-off shots are written only while the tournament is Live.** Corrections after Finished therefore need an admin reopen (logged), as the PRD describes.
+- **Undo rules.** A scorer can void only the latest live shot of a round (and only their own forfeit); the owning organiser and admins can void any (corrections, PRD 8.3).
+- **Children.** Adding a player to a generic Kids category sets `is_child`; a player linked to an account is refused there; `is_child` players can never be linked; only an admin can clear `is_child`.
+
+## Who can do what (RLS)
+
+`R` read, `W` write. "Public" = anonymous visitors too.
+
+| Table | Public / spectator | Shooter (own player) | Assigned scorer | Owning organiser | Other organiser | Admin |
+|---|---|---|---|---|---|---|
+| tournaments, categories, rounds, points | R if not Draft | same | same | R/W own (any status for R; rules lock applies) | R if not Draft | R/W all |
+| entries | R if tournament not Draft | R; insert/delete own entry in an **Open** tournament, never Kids | R | R/W (Draft/Open) | R if not Draft | R/W (Draft/Open) |
+| players | R only if in a non-Draft tournament entry | + own player (R/W name, country) | same as public | R all; create guests; edit guests | same | R/W all, delete if no entries |
+| player_private_notes | – | – | – | R/W | R/W (any organiser) | R/W |
+| tournament_scorers | – | R own | R own | R/W own tournament | – | R/W |
+| shots, forfeits, shoot-offs | R if not Draft | R | R/W (Live only) | R/W (Live only) | R if not Draft | R/W (Live only) |
+| audit_log | – | – | – | R own tournaments | – | R |
+| profiles | – | R own | R own | R own | R own | R all, change role flags |
+
+## Realtime (PRD 8.5, 11)
+
+`shots`, `forfeits` and `shootoff_shots` are in the `supabase_realtime` publication. `tests/rls/realtime.test.ts` verifies that an **anonymous** client with a `tournament_id` filter receives inserts and voids of a Live tournament in well under 2 s under RLS.
+
+**Finding for M5:** `SUBSCRIBED` can arrive slightly before the server streams changes for that subscription; a write in that gap is not delivered. The leaderboard must subscribe first, then load the current shots, and re-load on reconnect — not load-then-subscribe.
+
+## Decisions taken in M1 (all approved defaults)
+
+Shots writable only while Live; player visibility as above; players are created at first profile save (M2), not at sign-up; WSA calculation implemented as a pure function in M1; imported shots have no scoring user; `legacy_id` stored as the old number as text; adults linked to an account cannot enter Kids (refused, not silently unlinked).

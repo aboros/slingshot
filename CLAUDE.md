@@ -37,7 +37,7 @@ Package manager: **pnpm**. Node version is pinned in `.nvmrc` (24).
 | `supabase start` / `stop` / `status -o json` | Local stack (CLI 3.x; config is `supabase/config.jsonc`). Mail inbox: `http://127.0.0.1:54324` |
 | `supabase migration new <name>` | Create a migration in `supabase/migrations/` |
 | `pnpm db:reset` | `supabase db reset`: re-apply migrations and `seed.sql` locally |
-| `supabase gen types` | Generate DB types (not used yet) |
+| `pnpm db:types` | Regenerate `src/lib/supabase/database.types.ts` from the local DB (run after every migration; CI fails if it is stale) |
 
 Before every PR run: `pnpm lint && pnpm format:check && pnpm typecheck && pnpm test && pnpm build`, and with the local stack up, `pnpm test:rls && CI=1 pnpm test:e2e`. `CI=1` makes Playwright test the production build (`pnpm build && pnpm start`) like CI does; dev mode differs (for example Next adds a `role="alert"` route announcer only in production). CI runs the same (`.github/workflows/ci.yml`).
 
@@ -75,6 +75,15 @@ Do not do these. Prepare what is needed, document it, and ask the owner:
 - shadcn was initialised with the CLI default preset (`base-nova`, Base UI primitives). Use `buttonVariants()` on a `Link` for link-styled buttons, not `render`, so the element stays a real link.
 - Fonts: Geist with `latin` and `latin-ext` (needed for hu/ro/cs).
 - `pnpm-workspace.yaml` `allowBuilds` lists dependency build scripts that are explicitly not run.
+
+## Database conventions (M1)
+
+- Schema overview and permission matrix: `docs/schema.md`. Migrations: `supabase/migrations/`.
+- Deny by default: default table privileges for `anon`/`authenticated` are revoked, so every new table needs explicit `GRANT`s, `ENABLE ROW LEVEL SECURITY` and policies in the same migration, plus tests in `tests/rls/` including negative cases.
+- Helper/trigger functions live in the `private` schema (not exposed by the API). Policies call `private.*` helpers (`is_admin`, `is_tournament_manager`, `can_score`, ...).
+- Policies on a table's own `SELECT` must use the row's columns, not a helper that re-reads the table, or `INSERT ... RETURNING` fails (see `tournaments_select`).
+- Append-only tables are never deleted from; corrections void rows. Who-did-it columns are plain uuids (no FK).
+- Realtime: subscribe first, then load, then re-sync on reconnect (see `docs/schema.md`).
 
 ## i18n
 

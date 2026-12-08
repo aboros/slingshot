@@ -51,18 +51,39 @@ describe("profiles RLS", () => {
   });
 
   it("does not let a user promote themselves", async () => {
-    const { error } = await alice.client
+    await alice.client
       .from("profiles")
-      .update({ is_admin: true })
+      .update({ is_admin: true, is_organiser: true })
       .eq("id", alice.id);
-    expect(error).not.toBeNull();
 
     const { data } = await admin
       .from("profiles")
-      .select("is_admin")
+      .select("is_admin, is_organiser")
       .eq("id", alice.id)
       .single();
-    expect(data?.is_admin).toBe(false);
+    expect(data).toEqual({ is_admin: false, is_organiser: false });
+  });
+
+  it("lets an admin read all profiles and change roles, and logs it", async () => {
+    const boss = await createUser("boss", { admin: true });
+    const all = await boss.client.from("profiles").select("id");
+    expect((all.data ?? []).length).toBeGreaterThanOrEqual(3);
+
+    const res = await boss.client
+      .from("profiles")
+      .update({ is_organiser: true })
+      .eq("id", bob.id)
+      .select("is_organiser")
+      .single();
+    expect(res.data?.is_organiser).toBe(true);
+
+    const { data: log } = await admin
+      .from("audit_log")
+      .select("actor, new_data")
+      .eq("table_name", "profiles")
+      .eq("row_id", bob.id);
+    expect(log?.some((l) => l.actor === boss.id)).toBe(true);
+    await deleteUser(boss);
   });
 
   it("does not let a user insert or delete profiles", async () => {
