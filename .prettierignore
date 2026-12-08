@@ -1,0 +1,12 @@
+.next
+node_modules
+pnpm-lock.yaml
+src/messages
+supabase/.temp
+playwright-report
+test-results
+docs
+CLAUDE.md
+AGENTS.md
+supabase/config.jsonc
+supabase/templates

@@ -1,0 +1,3 @@
+-- Local seed data. Intentionally empty in M0.
+-- The first admin is NOT seeded here: sign in once, then promote yourself.
+-- See README, "First admin".

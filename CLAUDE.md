@@ -22,7 +22,24 @@ Production domain: `csuzli.com`. Languages: hu, en, ro, cs, all first class.
 
 ## Commands
 
-*To be filled in during M0 from the real `package.json` scripts and the Supabase CLI.*
+Package manager: **pnpm**. Node version is pinned in `.nvmrc` (24).
+
+| Command | Purpose |
+|---|---|
+| `pnpm dev` | Next.js dev server at `http://localhost:3000` (use `localhost`, not `127.0.0.1`) |
+| `pnpm build` / `pnpm start` | Production build / serve it |
+| `pnpm lint` | ESLint (includes the purity rule for `src/rules/`) |
+| `pnpm typecheck` | `next typegen && tsc --noEmit` (typegen creates the global `PageProps`/`LayoutProps` types) |
+| `pnpm format` / `pnpm format:check` | Prettier |
+| `pnpm test` | Vitest unit tests (`src/**/*.test.ts`) |
+| `pnpm test:rls` | Vitest RLS/constraint tests (`tests/rls/`), needs the local Supabase stack running |
+| `pnpm test:e2e` | Playwright (`e2e/`); starts `pnpm dev` itself, needs the local Supabase stack |
+| `supabase start` / `stop` / `status -o json` | Local stack (CLI 3.x; config is `supabase/config.jsonc`). Mail inbox: `http://127.0.0.1:54324` |
+| `supabase migration new <name>` | Create a migration in `supabase/migrations/` |
+| `pnpm db:reset` | `supabase db reset`: re-apply migrations and `seed.sql` locally |
+| `supabase gen types` | Generate DB types (not used yet) |
+
+Before every PR run: `pnpm lint && pnpm format:check && pnpm typecheck && pnpm test && pnpm build`, and with the local stack up, `pnpm test:rls && pnpm test:e2e`. CI runs the same (`.github/workflows/ci.yml`).
 
 **Never guess a command, flag or library API.** Check `package.json`, run the CLI with `--help`, or read the current official documentation. When unsure, say so.
 
@@ -48,6 +65,16 @@ Do not do these. Prepare what is needed, document it, and ask the owner:
 - **RLS on every table**, with explicit policies per role. Write tests for each policy, including the negative cases.
 - **Audit log** every change to shots, forfeits, entries, rules and roles.
 - **Realtime leaderboard:** load shots once, subscribe to changes, recompute locally. Verify anonymous read access works with RLS before building on it.
+
+## Conventions and decisions (from M0)
+
+- Layout: `src/app/[locale]/…` pages, `src/app/auth/confirm/route.ts` (magic-link token exchange, outside the locale prefix), `src/proxy.ts` (next-intl routing + Supabase session refresh), `src/lib/supabase/{client,server}.ts`, `src/lib/env.ts` (Zod-validated public env), `src/rules/` (pure), `tests/rls/`, `e2e/`.
+- Next.js 16: the file is `proxy.ts`, not `middleware.ts`. The app does **not** use `cacheComponents` (the scaffold default was removed: auth pages are cookie-dependent).
+- Server Actions cannot read the locale from the URL: forms send a hidden `locale` field, validated with `hasLocale`.
+- Roles are boolean flags on `public.profiles` (`is_admin`, `is_organiser`), created by a trigger on `auth.users`. Users cannot write them. The first admin is set by SQL (README, "First admin").
+- shadcn was initialised with the CLI default preset (`base-nova`, Base UI primitives). Use `buttonVariants()` on a `Link` for link-styled buttons, not `render`, so the element stays a real link.
+- Fonts: Geist with `latin` and `latin-ext` (needed for hu/ro/cs).
+- `pnpm-workspace.yaml` `allowBuilds` lists dependency build scripts that are explicitly not run.
 
 ## i18n
 

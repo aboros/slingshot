@@ -1,0 +1,32 @@
+{
+  "Common": {
+    "appName": "SlingshotWorld",
+    "tagline": "Punctaj și rezultate live pentru turneele de praștie.",
+    "language": "Limbă"
+  },
+  "Nav": {
+    "signIn": "Autentificare",
+    "signOut": "Deconectare"
+  },
+  "Home": {
+    "signedInAs": "Autentificat ca {email}",
+    "roles": "Rolurile tale",
+    "admin": "Administrator",
+    "organiser": "Organizator",
+    "noRoles": "Niciun rol special"
+  },
+  "Login": {
+    "title": "Autentificare",
+    "description": "Introdu adresa de e-mail și îți trimitem un link de autentificare. Nu ai nevoie de parolă.",
+    "emailLabel": "Adresă de e-mail",
+    "submit": "Trimite linkul de autentificare",
+    "sending": "Se trimite…",
+    "adultsOnly": "Conturile sunt doar pentru adulți. Copiii nu au cont; ei sunt adăugați de organizatori.",
+    "englishEmail": "E-mailul de autentificare este în limba engleză.",
+    "sentTitle": "Verifică-ți e-mailul",
+    "sentBody": "Am trimis un link de autentificare la {email}. Linkul poate fi folosit o singură dată.",
+    "invalidEmail": "Introdu o adresă de e-mail validă.",
+    "error": "Linkul nu a putut fi trimis. Încearcă din nou mai târziu.",
+    "linkInvalid": "Acest link de autentificare este invalid sau a expirat. Cere unul nou."
+  }
+}
