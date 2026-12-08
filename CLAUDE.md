@@ -39,7 +39,7 @@ Package manager: **pnpm**. Node version is pinned in `.nvmrc` (24).
 | `pnpm db:reset` | `supabase db reset`: re-apply migrations and `seed.sql` locally |
 | `supabase gen types` | Generate DB types (not used yet) |
 
-Before every PR run: `pnpm lint && pnpm format:check && pnpm typecheck && pnpm test && pnpm build`, and with the local stack up, `pnpm test:rls && pnpm test:e2e`. CI runs the same (`.github/workflows/ci.yml`).
+Before every PR run: `pnpm lint && pnpm format:check && pnpm typecheck && pnpm test && pnpm build`, and with the local stack up, `pnpm test:rls && CI=1 pnpm test:e2e`. `CI=1` makes Playwright test the production build (`pnpm build && pnpm start`) like CI does; dev mode differs (for example Next adds a `role="alert"` route announcer only in production). CI runs the same (`.github/workflows/ci.yml`).
 
 **Never guess a command, flag or library API.** Check `package.json`, run the CLI with `--help`, or read the current official documentation. When unsure, say so.
 

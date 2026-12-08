@@ -54,5 +54,9 @@ test("a user can sign in with a magic link and sees their roles", async ({
 test("an invalid sign-in link shows an explanation", async ({ page }) => {
   await page.goto("/auth/confirm?token_hash=nope&type=email&next=/en");
   await expect(page).toHaveURL(/\/en\/login\?error=link/);
-  await expect(page.getByRole("alert")).toContainText("invalid or has expired");
+  // Next.js production builds add their own role="alert" route announcer, so
+  // select the error message by its text, not by role alone.
+  await expect(
+    page.getByRole("alert").filter({ hasText: "invalid or has expired" }),
+  ).toBeVisible();
 });

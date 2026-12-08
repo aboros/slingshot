@@ -70,6 +70,12 @@ See `.env.example`, which documents every variable.
 
 The service-role/secret key is never set in the web app.
 
+Set all three for **both Production and Preview** environments in Vercel. They
+are `NEXT_PUBLIC_` values, so they are inlined at build time: the build fails
+(by design, with a message naming what is missing) if any is absent, and
+changing one requires a redeploy. Preview deployments will build, but
+magic-link sign-in only works on hosts registered as redirect URLs below.
+
 ### Supabase hosted project: Authentication > URL Configuration
 
 - **Site URL:** `https://csuzli.com`
@@ -93,6 +99,11 @@ Note: some corporate email scanners open links before the user does, which uses
 up the one-time token. The user can simply request a new link.
 
 ### Vercel and DNS
+
+`vercel.json` pins the framework to Next.js. (If a Vercel project was created
+before the app existed it can carry the "Other" preset, which fails the build
+with `No Output Directory named "public" found`. The pin makes the repo
+independent of that dashboard setting.)
 
 Create the Vercel project from this repository, set the variables above, and add
 the `csuzli.com` domain and DNS records.
