@@ -18,7 +18,7 @@ export async function SiteHeader() {
   const canScore =
     !!viewer && (viewer.isAdmin || viewer.isOrganiser || !!assigned);
   return (
-    <header className="border-b">
+    <header className="border-b print:hidden">
       <div className="mx-auto flex w-full max-w-3xl flex-wrap items-center justify-between gap-2 p-4">
         <div className="flex flex-wrap items-center gap-4">
           <Link href="/" className="font-semibold">
@@ -29,6 +29,7 @@ export async function SiteHeader() {
             {(viewer?.isOrganiser || viewer?.isAdmin) && (
               <Link href="/organiser">{tn("organiser")}</Link>
             )}
+            <Link href="/wsa">{tn("wsa")}</Link>
             {canScore && <Link href="/score">{tn("score")}</Link>}
             {viewer && <Link href="/profile">{tn("profile")}</Link>}
             {viewer?.isAdmin && <Link href="/admin/users">{tn("users")}</Link>}

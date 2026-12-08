@@ -129,6 +129,14 @@ Do not do these. Prepare what is needed, document it, and ask the owner:
 - Display mode: large type, auto-scroll (paused after interaction, off under `prefers-reduced-motion`), 3 s highlight of rows whose points changed.
 - E2E helper `seedLiveTournament` in `e2e/helpers.ts`.
 
+## WSA, print and public pages (M6)
+
+- WSA: `/wsa?from=&to=` (default: current calendar year; an empty value means no limit). Finished tournaments only, generic Men/Women categories, WSA rounds only. `loadWsaSource` (`src/lib/wsa-data.ts`) reads per tournament and counts with `wsaCounts`; `wsaRanking` ranks with the old app's 1e-9 tolerance. The golden test re-implements the old app's WSA logic from the raw Tomzoon export and compares per shooter and rank.
+- Print pages under `/tournaments/[id]/print/{results,diplomas,shots}` (any non-Draft tournament, public). Results come from `loadResults` (`src/lib/results-data.ts`, live view of `categoryLeaderboard`); `podium()` gives the diploma recipients (ranks 1 to 3, ties included). Print styling is Tailwind `print:` classes plus an A4 `@page` in `globals.css`; the site header is `print:hidden`.
+- Shooter page `/players/[id]`: adults only (`is_child` gives 404), profile fields only through `public_profiles` (opt-ins), results history of the 20 most recent tournaments. Children are never linked from result lists.
+- `not-found.tsx` and `error.tsx` live under `[locale]`. There is deliberately no `loading.tsx`: it would stream a 200 status before `notFound()`.
+- E2E: `e2e/public.spec.ts`.
+
 ## i18n
 
 - No hard-coded user-facing strings. Every new string is added to **all four locales** in the same PR.
