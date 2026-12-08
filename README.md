@@ -100,6 +100,11 @@ up the one-time token. The user can simply request a new link.
 
 ### Vercel and DNS
 
+`vercel.json` pins the framework to Next.js. (If a Vercel project was created
+before the app existed it can carry the "Other" preset, which fails the build
+with `No Output Directory named "public" found`. The pin makes the repo
+independent of that dashboard setting.)
+
 Create the Vercel project from this repository, set the variables above, and add
 the `csuzli.com` domain and DNS records.
 
