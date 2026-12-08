@@ -41,6 +41,8 @@ export default async function ManageLayout({
             ["/rules", t("navRules")],
             ["/entries", t("navEntries")],
             ["/scorers", t("navScorers")],
+            ["/shots", t("navShots")],
+            ["/audit", t("navAudit")],
           ] as const
         ).map(([path, label]) => (
           <Link

@@ -178,3 +178,39 @@ export function computeCategoryStats(
     computeEntryStats(e, rounds, points, shootoffs, baseTotals),
   );
 }
+
+/**
+ * The position the scorer should record next in a round: the lowest position
+ * without a live shot, or null when the line is complete. `shots` are the
+ * entry's shots (other rounds are ignored).
+ */
+export function nextPosition(
+  round: RoundDef,
+  shots: readonly Shot[],
+): number | null {
+  const seen = new Set(
+    shots
+      .filter((s) => live(s) && s.round === round.number)
+      .map((s) => s.position),
+  );
+  for (let p = 1; p <= round.targetLine.length; p++) {
+    if (!seen.has(p)) return p;
+  }
+  return null;
+}
+
+/** Points of one round for one entry (live shots only, multiplier applied). */
+export function roundPoints(
+  round: RoundDef,
+  shots: readonly Shot[],
+  points: PointsTable,
+): number {
+  let total = 0;
+  for (const s of shots) {
+    if (!live(s) || s.round !== round.number) continue;
+    const target = round.targetLine[s.position - 1];
+    if (target === undefined) continue;
+    total += shotPoints(s.hit, pointsFor(points, target), round.multiplier);
+  }
+  return total;
+}

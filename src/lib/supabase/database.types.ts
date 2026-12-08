@@ -662,6 +662,7 @@ export type Database = {
         };
         Returns: string;
       };
+      add_shootoff_round: { Args: { p_shootoff: string }; Returns: number };
       admin_link_player: {
         Args: { p_player: string; p_user: string };
         Returns: undefined;
@@ -677,6 +678,14 @@ export type Database = {
           is_organiser: boolean;
           player_id: string;
         }[];
+      };
+      correct_shot: {
+        Args: { p_hit: boolean; p_shot: string };
+        Returns: string;
+      };
+      create_shootoff: {
+        Args: { p_base_totals: Json; p_category: string; p_entries: string[] };
+        Returns: string;
       };
       duplicate_tournament: {
         Args: { p_date: string; p_name: string; p_source: string };
@@ -726,6 +735,13 @@ export type Database = {
       };
       tournament_scorer_names: {
         Args: { p_tournament: string };
+        Returns: {
+          display_name: string;
+          user_id: string;
+        }[];
+      };
+      tournament_user_names: {
+        Args: { p_ids: string[]; p_tournament: string };
         Returns: {
           display_name: string;
           user_id: string;

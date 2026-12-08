@@ -111,6 +111,15 @@ Do not do these. Prepare what is needed, document it, and ask the owner:
 - Start/undo-Start/delete require a confirmation checkbox (the Start text says entries lock). Status labels: `Status.*`; generic category names: `Categories.*`.
 - E2E (`e2e/tournament.spec.ts`) uses one browser context per actor (organiser, admin, shooter).
 
+## Scoring (M4)
+
+- Screens: `/score` (live tournaments you score), `/score/[id]` (scoring board), `/score/[id]/shootoff`, `/organiser/[id]/shots` (corrections, manager only) and `/organiser/[id]/audit`. Access check: `accessLevel()` in `src/lib/scoring-data.ts` (UI convenience; RLS is the enforcement). The header shows "Scoring" to admins, organisers and assigned scorers.
+- The scoring board is a client component that writes through the browser Supabase client (RLS and triggers reject bad writes) and re-reads the shooter after every write. A duplicate slot (`23505`) shows who recorded it (`tournament_user_names`). Slots (shooter and round, up to three per device) are remembered in `localStorage` per tournament.
+- Pure helpers `nextPosition` and `roundPoints` live in `src/rules/scoring.ts`. Server pages read all shots in pages of 1000 (`loadAllShots`).
+- Shoot-off and correction forms disable their buttons until `router.refresh()` has delivered fresh data (`useTransition`), so a quick second tap cannot reuse a stale position.
+- Corrections are only possible while the tournament is Live; a Finished one needs an admin reopen first.
+- E2E (`e2e/scoring.spec.ts`) seeds a live tournament with the service client and uses one browser context per scorer.
+
 ## i18n
 
 - No hard-coded user-facing strings. Every new string is added to **all four locales** in the same PR.

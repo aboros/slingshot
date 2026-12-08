@@ -97,6 +97,16 @@ Migration `…_m3_tournament_setup.sql`. The functions run as the caller (securi
 - `duplicate_tournament(source, name, date)`: categories, points, rounds and WSA flags only; a new Draft owned by the caller; the caller must be able to see the source.
 - `find_user_by_email(email)`: exact match, organisers and admins only (scorer assignment). `tournament_scorer_names(tournament)`: names of assigned scorers for the tournament's manager.
 
+## Scoring (M4)
+
+Migration `…_m4_scoring.sql`. All functions run as the caller (security invoker) except `tournament_user_names`; the M1 guards (Live-only, void-only, undo rules) apply unchanged.
+
+- `correct_shot(shot, hit)`: voids a live shot and inserts the replacement in one transaction (the new shot is attributed to the caller). Owning organiser and admins only; scorers can only undo the latest shot of a round. Refused outside Live.
+- `create_shootoff(category, entries, base_totals)`: the shoot-off, its members and round 1 in one transaction (at least two entries). `add_shootoff_round(shootoff)`: the next round number.
+- `tournament_user_names(tournament, ids)`: display names for "who recorded this" and the audit view. Only for people who can score the tournament, and only for ids that are its owner, scorers or appear as actors in its shots, forfeits or audit log.
+- The audit view reads `audit_log` directly (RLS: admins and the tournament's manager).
+- Shoot-offs: all members shoot every round of one shoot-off (a round counts only when everyone finished it). When only some members stay tied, the tied group becomes a new shoot-off with its own base totals.
+
 ## Decisions taken in M1 (all approved defaults)
 
 Shots writable only while Live; player visibility as above; players are created at first profile save (M2), not at sign-up; WSA calculation implemented as a pure function in M1; imported shots have no scoring user; `legacy_id` stored as the old number as text; adults linked to an account cannot enter Kids (refused, not silently unlinked).
