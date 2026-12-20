@@ -14,7 +14,8 @@
     "tournaments": "Versenyek",
     "organiser": "Szervező",
     "score": "Pontozás",
-    "wsa": "WSA-rangsor"
+    "wsa": "WSA-rangsor",
+    "menu": "Menü"
   },
   "Home": {
     "signedInAs": "Bejelentkezve: {email}",

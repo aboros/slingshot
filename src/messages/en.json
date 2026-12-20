@@ -14,7 +14,8 @@
     "tournaments": "Tournaments",
     "organiser": "Organiser",
     "score": "Scoring",
-    "wsa": "WSA ranking"
+    "wsa": "WSA ranking",
+    "menu": "Menu"
   },
   "Home": {
     "signedInAs": "Signed in as {email}",

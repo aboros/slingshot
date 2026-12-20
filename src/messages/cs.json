@@ -14,7 +14,8 @@
     "tournaments": "Turnaje",
     "organiser": "Pořadatel",
     "score": "Bodování",
-    "wsa": "Žebříček WSA"
+    "wsa": "Žebříček WSA",
+    "menu": "Nabídka"
   },
   "Home": {
     "signedInAs": "Přihlášen jako {email}",

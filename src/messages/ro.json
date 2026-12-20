@@ -14,7 +14,8 @@
     "tournaments": "Turnee",
     "organiser": "Organizator",
     "score": "Punctare",
-    "wsa": "Clasament WSA"
+    "wsa": "Clasament WSA",
+    "menu": "Meniu"
   },
   "Home": {
     "signedInAs": "Autentificat ca {email}",

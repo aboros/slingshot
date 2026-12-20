@@ -1,6 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { LanguageSwitcher } from "@/components/language-switcher";
+import { MenuIcon } from "@/components/ds/icons";
 import { getViewer } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 
@@ -17,28 +18,48 @@ export async function SiteHeader() {
     : { count: 0 };
   const canScore =
     !!viewer && (viewer.isAdmin || viewer.isOrganiser || !!assigned);
+  const links = [
+    { href: "/tournaments", label: tn("tournaments"), show: true },
+    {
+      href: "/organiser",
+      label: tn("organiser"),
+      show: !!(viewer?.isOrganiser || viewer?.isAdmin),
+    },
+    { href: "/wsa", label: tn("wsa"), show: true },
+    { href: "/score", label: tn("score"), show: canScore },
+    { href: "/profile", label: tn("profile"), show: !!viewer },
+    { href: "/admin/users", label: tn("users"), show: !!viewer?.isAdmin },
+    { href: "/admin/players", label: tn("players"), show: !!viewer?.isAdmin },
+  ].filter((l) => l.show);
   return (
     <header className="border-b print:hidden">
-      <div className="mx-auto flex w-full max-w-3xl flex-wrap items-center justify-between gap-2 p-4">
-        <div className="flex flex-wrap items-center gap-4">
-          <Link href="/" className="font-semibold">
-            {t("appName")}
-          </Link>
-          <nav aria-label={tn("main")} className="flex flex-wrap gap-3 text-sm">
-            <Link href="/tournaments">{tn("tournaments")}</Link>
-            {(viewer?.isOrganiser || viewer?.isAdmin) && (
-              <Link href="/organiser">{tn("organiser")}</Link>
-            )}
-            <Link href="/wsa">{tn("wsa")}</Link>
-            {canScore && <Link href="/score">{tn("score")}</Link>}
-            {viewer && <Link href="/profile">{tn("profile")}</Link>}
-            {viewer?.isAdmin && <Link href="/admin/users">{tn("users")}</Link>}
-            {viewer?.isAdmin && (
-              <Link href="/admin/players">{tn("players")}</Link>
-            )}
-          </nav>
-        </div>
+      <div className="mx-auto flex w-full max-w-3xl items-center gap-2 px-4 pt-3 pb-2">
+        <Link href="/" className="flex-1 text-lead font-bold tracking-tight">
+          {t("appName")}
+        </Link>
         <LanguageSwitcher />
+        <details className="group relative">
+          <summary
+            aria-label={tn("menu")}
+            className="flex h-touch w-12 cursor-pointer list-none items-center justify-center rounded-xl border-[1.5px] border-border [&::-webkit-details-marker]:hidden"
+          >
+            <MenuIcon className="size-[22px]" strokeWidth={2.2} />
+          </summary>
+          <nav
+            aria-label={tn("main")}
+            className="absolute right-0 z-20 mt-2 flex min-w-56 flex-col rounded-xl border-[1.5px] border-border bg-background p-1"
+          >
+            {links.map((l) => (
+              <Link
+                key={l.href}
+                href={l.href}
+                className="flex h-touch items-center rounded-lg px-3 text-body font-medium"
+              >
+                {l.label}
+              </Link>
+            ))}
+          </nav>
+        </details>
       </div>
     </header>
   );
