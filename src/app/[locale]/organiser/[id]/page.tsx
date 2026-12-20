@@ -1,6 +1,10 @@
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { SubmitButton } from "@/components/ds/submit-button";
+import { buttonVariants } from "@/components/ui/button";
+import { Link } from "@/i18n/navigation";
+import { cn } from "@/lib/utils";
+import { loadBoardConfig, loadProgress } from "@/lib/scoring-data";
 import {
   Accordion,
   CheckRow,
@@ -42,6 +46,7 @@ export default async function ManageOverviewPage({
   const { locale, id } = await params;
   setRequestLocale(locale);
   const t = await getTranslations("Organiser");
+  const tc = await getTranslations("Categories");
   const sp = await searchParams;
   const result = typeof sp.result === "string" ? sp.result : null;
   const viewer = (await getViewer())!;
@@ -57,6 +62,25 @@ export default async function ManageOverviewPage({
     .from("entries")
     .select("id", { count: "exact", head: true })
     .eq("tournament_id", id);
+
+  // Live only: how many shooters have finished every round (shown before Finish).
+  let shooters: { done: number; total: number } | null = null;
+  if (x.status === "live") {
+    const config = await loadBoardConfig(supabase, id, viewer.id, (c) =>
+      c.kind ? tc(c.kind as "men" | "women" | "kids") : (c.name ?? ""),
+    );
+    const progress = await loadProgress(supabase, config);
+    const roundsOf = new Map(
+      config.categories.map((c) => [c.id, c.rounds.length]),
+    );
+    shooters = {
+      total: config.entries.length,
+      done: config.entries.filter(
+        (e) =>
+          (progress[e.id]?.rounds ?? 0) >= (roundsOf.get(e.categoryId) ?? 0),
+      ).length,
+    };
+  }
 
   const hidden = (
     <>
@@ -129,11 +153,15 @@ export default async function ManageOverviewPage({
         {x.status === "live" && (
           <div className="flex flex-col gap-3">
             <p className="text-label text-muted-foreground">{t("liveHint")}</p>
-            <form action={finishTournament}>
+            <form action={finishTournament} className="flex flex-col gap-3">
               {hidden}
-              <SubmitButton size="primary" className="w-full">
-                {t("finish")}
-              </SubmitButton>
+              {shooters && shooters.total > 0 && (
+                <p className="text-label font-semibold">
+                  {t("finishProgress", shooters)}
+                </p>
+              )}
+              {confirm("finishConfirm")}
+              <SubmitButton size="primary">{t("finish")}</SubmitButton>
             </form>
             {viewer.isAdmin && (
               <form
@@ -157,6 +185,17 @@ export default async function ManageOverviewPage({
             <p className="text-label text-muted-foreground">
               {t("finishedHint")}
             </p>
+            <Link
+              href={`/tournaments/${id}/leaderboard`}
+              className={cn(buttonVariants({ size: "primary" }))}
+            >
+              {t("viewResults")}
+            </Link>
+            {viewer.isAdmin && (
+              <p className="text-label text-muted-foreground">
+                {t("reopenHint")}
+              </p>
+            )}
             {viewer.isAdmin && (
               <form action={reopenTournament}>
                 {hidden}

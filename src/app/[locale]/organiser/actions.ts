@@ -126,7 +126,7 @@ async function transition(formData: FormData, kind: keyof typeof transitions) {
   const locale = localeOf(formData);
   const id = str(formData, "id");
   if (
-    (kind === "start" || kind === "undoStart") &&
+    (kind === "start" || kind === "undoStart" || kind === "finish") &&
     formData.get("confirm") !== "on"
   ) {
     return go(locale, `/organiser/${id}`, "confirmNeeded");
