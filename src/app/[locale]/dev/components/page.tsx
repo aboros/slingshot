@@ -53,9 +53,50 @@ function Section({
   );
 }
 
+const BUTTON_VARIANTS = [
+  "default",
+  "outline",
+  "destructive",
+  "danger-outline",
+] as const;
+const BUTTON_STATES = [
+  "default",
+  "hover",
+  "pressed",
+  "focus",
+  "disabled",
+] as const;
+
+// Real hover/active/focus cannot be forced from outside, so the Button reads
+// `data-force` as well as the pseudo-classes. Only this page sets it.
+function ButtonStates() {
+  return (
+    <Section title="Button states">
+      {BUTTON_VARIANTS.map((variant) => (
+        <div key={variant} className="flex flex-col gap-2 py-2">
+          <p className="text-label text-muted-foreground">{variant}</p>
+          {BUTTON_STATES.map((state) => (
+            <Button
+              key={state}
+              size="touch"
+              variant={variant}
+              data-force={state === "default" ? undefined : state}
+              disabled={state === "disabled" ? true : undefined}
+              data-testid={`btn-${variant}-${state}`}
+            >
+              {state}
+            </Button>
+          ))}
+        </div>
+      ))}
+    </Section>
+  );
+}
+
 function Gallery() {
   return (
     <>
+      <ButtonStates />
       <Section title="Button">
         <Button size="primary">Primary</Button>
         <Button size="md" variant="outline">

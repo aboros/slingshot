@@ -43,3 +43,41 @@ test("status is not shown by colour alone", async ({ page }) => {
     page.locator("#preview-light").getByText("Done").first(),
   ).toBeVisible();
 });
+
+test("button states: disabled is not clickable, keyboard focus shows a ring, pressed is inset", async ({
+  page,
+}) => {
+  await page.goto("/en/dev/components");
+  const light = page.locator("#preview-light");
+
+  // Disabled: a real disabled button swallows clicks.
+  const disabled = light.getByTestId("btn-default-disabled");
+  await disabled.evaluate((el) =>
+    el.addEventListener("click", () => el.setAttribute("data-clicked", "1")),
+  );
+  await expect(disabled).toBeDisabled();
+  await disabled.click({ force: true });
+  await expect(disabled).not.toHaveAttribute("data-clicked", "1");
+
+  // Keyboard focus: outer ring with a page-colour gap (two box-shadow layers).
+  const live = light
+    .getByRole("button", { name: "default", exact: true })
+    .first();
+  await page.keyboard.press("Tab");
+  await live.focus();
+  await page.keyboard.press("Shift+Tab");
+  await page.keyboard.press("Tab");
+  await expect(live).toBeFocused();
+  // transition-all: wait for the ring to finish animating in
+  const ringOf = () => live.evaluate((el) => getComputedStyle(el).boxShadow);
+  await expect.poll(ringOf).toContain("rgb(255, 255, 255)");
+  await expect.poll(ringOf).toContain("rgb(29, 78, 216)");
+  const ring = await ringOf();
+  expect(ring).not.toContain("inset");
+
+  // Forced pressed state: inset frame, no outer ring.
+  const pressedEl = light.getByTestId("btn-default-pressed");
+  await expect
+    .poll(() => pressedEl.evaluate((el) => getComputedStyle(el).boxShadow))
+    .toContain("inset");
+});
