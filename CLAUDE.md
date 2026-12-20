@@ -134,7 +134,7 @@ Do not do these. Prepare what is needed, document it, and ask the owner:
 - WSA: `/wsa?from=&to=` (default: current calendar year; an empty value means no limit). Finished tournaments only, generic Men/Women categories, WSA rounds only. `loadWsaSource` (`src/lib/wsa-data.ts`) reads per tournament and counts with `wsaCounts`; `wsaRanking` ranks with the old app's 1e-9 tolerance. The golden test re-implements the old app's WSA logic from the raw Tomzoon export and compares per shooter and rank.
 - Print pages under `/tournaments/[id]/print/{results,diplomas,shots}` (any non-Draft tournament, public). Results come from `loadResults` (`src/lib/results-data.ts`, live view of `categoryLeaderboard`); `podium()` gives the diploma recipients (ranks 1 to 3, ties included). Print styling is Tailwind `print:` classes plus an A4 `@page` in `globals.css`; the site header is `print:hidden`.
 - Shooter page `/players/[id]`: adults only (`is_child` gives 404), profile fields only through `public_profiles` (opt-ins), results history of the 20 most recent tournaments. Children are never linked from result lists.
-- `not-found.tsx` and `error.tsx` live under `[locale]`. There is deliberately no `loading.tsx`: it would stream a 200 status before `notFound()`.
+- `not-found.tsx` and `error.tsx` live under `[locale]`. Public `[id]` routes have a `loading.tsx` and keep real 404s through the layout checks described under UI-6 (PR 2).
 - E2E: `e2e/public.spec.ts`.
 
 ## UI redesign: tokens and components (UI-1)
@@ -188,7 +188,7 @@ Source: Paper "Button states" (issue #24). Only `Button` / `buttonVariants()` ch
 
 ## UI redesign: loading feedback, primitives (UI-6, PR 1)
 
-Source: issue #25. PR 1 of 2 (primitives); PR 2 adds `loading.tsx`, `<Suspense>` and the `[id]/layout.tsx` existence checks (the "no `loading.tsx`" rule under M6 is rewritten there).
+Source: issue #25. PR 1 of 2 covers the primitives; PR 2 (screens) is described in the next section.
 
 - **Components** (`src/components/ds/`, re-exported from `@/components/ds`): `Spinner` (decorative, or a status region when given `label`), `Skeleton` (line/block/circle), `SkeletonRow`, `SkeletonCard`, `LoadingRegion` (`role="status"`, `aria-busy`, sr-only label; wrap a whole loading screen once), `ProgressBar` (determinate with `value`, otherwise indeterminate), `SubmitButton`. Skeletons carry no text; the label comes from `Common.loading`, passed in by the caller.
 - **Motion:** `skeleton-pulse` (55% to 100% opacity) and `progress-grow` live in `globals.css`; the spinner uses `animate-spin`. All three stop under `prefers-reduced-motion`.
@@ -196,6 +196,15 @@ Source: issue #25. PR 1 of 2 (primitives); PR 2 adds `loading.tsx`, `<Suspense>`
 - **Server Action forms** use `SubmitButton` (`useFormStatus`) instead of `<Button type="submit">`, including inside `useActionState` forms. Client code with its own pending state (`useTransition`) uses `<Button loading={...}>`. Keep the label while loading; do not swap it for "Saving…".
 - **Navigation feedback:** `Link` from `@/i18n/navigation` is our wrapper (`src/i18n/link.tsx`) that reports `useLinkStatus` pending to `NavProgress` (`src/components/nav-progress.tsx`), the bar under the site header. `useLinkStatus` only works inside a `Link`, hence the wrapper; `redirect`/`usePathname`/etc. are still next-intl's.
 - The preview page has a "Loading" section; `e2e/components.spec.ts` and `e2e/auth.spec.ts` cover the busy state and reduced motion.
+
+## UI redesign: loading screens (UI-6, PR 2)
+
+- **Loading screens:** `loading.tsx` per route area (public `tournaments`, `tournaments/[id]`, leaderboard, `print`, `players/[id]`, `wsa`; private `score`, `score/[id]`, `organiser`, `organiser/[id]`, `admin`, `profile`), one-liners over `src/components/loading-screens.tsx` (`ListLoading`, `DetailLoading`, `FormLoading`, `BoardLoading`). Paper only has the tournaments list, detail, leaderboard, scoring board and organiser form; the others reuse those shapes.
+- **Public pages must keep real 404s.** A `loading.tsx` streams a 200 before a page can call `notFound()`, so the existence check lives in `[id]/layout.tsx` (`tournaments/[id]`, `players/[id]`, plus `leaderboard/` and `print/` for the Draft rule), using the `React.cache` loaders in `src/lib/public-head.ts` (`getTournamentHead`, `getPublicPlayer`; pages reuse them, so there is one query). `e2e/loading.spec.ts` asserts HTTP 404 for unknown ids and drafts on every one of these routes.
+- **A `loading.tsx` wraps every route below it**, including nested layouts: a `loading.tsx` at `tournaments/` would stream a 200 ahead of `tournaments/[id]/layout.tsx`. That is why the list page lives in the `tournaments/(list)` route group next to its own `loading.tsx`. Never put a `loading.tsx` above a route that relies on a layout `notFound()`.
+- **Suspense:** the finished-tournament podium (`tournaments/[id]/standings.tsx`) and the shooter's stats and history (`players/[id]/history.tsx`) stream in their own boundaries. The leaderboard gets no skeleton for live updates.
+- **Scoring board:** the pressed Hit/Miss shows a spinner (`ScoreButton` `loading`) and an sr-only `Score.saving` status while the insert runs. Shots are still not optimistic: nothing looks recorded until the re-read.
+- A client navigation to a route that was not prefetched keeps the old page and shows only the header progress bar; the skeleton appears when the loading shell was prefetched or on a full page load.
 
 ## i18n
 

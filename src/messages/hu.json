@@ -417,6 +417,7 @@
     "nextShooter": "Következő lövő",
     "shooting": "Következő cél: {target}, {points} pontot ér",
     "hit": "Találat",
+    "saving": "Lövés mentése…",
     "miss": "Mellé",
     "forfeit": "Kör kihagyása",
     "forfeitConfirm": "Megerősítés: kör kihagyása",

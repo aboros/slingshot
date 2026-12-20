@@ -417,6 +417,7 @@
     "nextShooter": "Următorul trăgător",
     "shooting": "Următoarea țintă: {target}, valorează {points} puncte",
     "hit": "Lovit",
+    "saving": "Se salvează lovitura…",
     "miss": "Ratat",
     "forfeit": "Sari peste rundă",
     "forfeitConfirm": "Confirmă: sari peste rundă",

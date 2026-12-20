@@ -417,6 +417,7 @@
     "nextShooter": "Next shooter",
     "shooting": "Next target: {target}, worth {points} points",
     "hit": "Hit",
+    "saving": "Saving shot…",
     "miss": "Miss",
     "forfeit": "Skip round",
     "forfeitConfirm": "Confirm: skip round",

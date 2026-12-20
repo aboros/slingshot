@@ -1,33 +1,23 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { ListRow, ProfileHeader, StatTile } from "@/components/ds";
-import { StatusBadge } from "@/components/status-badge";
-import { Link } from "@/i18n/navigation";
-import { loadResults } from "@/lib/results-data";
+import {
+  LoadingRegion,
+  ProfileHeader,
+  Skeleton,
+  SkeletonRow,
+} from "@/components/ds";
+import { Suspense } from "react";
+import { History } from "./history";
+import { getPublicPlayer } from "@/lib/public-head";
 import { createClient } from "@/lib/supabase/server";
-
-const MAX_TOURNAMENTS = 20;
-
-async function loadPlayer(id: string) {
-  const supabase = await createClient();
-  // RLS: a player is visible through an entry in a non-Draft tournament.
-  const { data: player } = await supabase
-    .from("players")
-    .select("id, display_name, country, is_child")
-    .eq("id", id)
-    .maybeSingle();
-  // Children have no public shooter page (PRD 7, 8.9).
-  if (!player || player.is_child) return null;
-  return { supabase, player };
-}
 
 export async function generateMetadata({
   params,
 }: PageProps<"/[locale]/players/[id]">): Promise<Metadata> {
   const { id } = await params;
-  const loaded = await loadPlayer(id);
-  return { title: loaded?.player.display_name ?? undefined };
+  const player = await getPublicPlayer(id);
+  return { title: player?.display_name ?? undefined };
 }
 
 export default async function PlayerPage({
@@ -35,11 +25,10 @@ export default async function PlayerPage({
 }: PageProps<"/[locale]/players/[id]">) {
   const { locale, id } = await params;
   setRequestLocale(locale);
-  const t = await getTranslations("Shooter");
-  const tc = await getTranslations("Categories");
-  const loaded = await loadPlayer(id);
-  if (!loaded) notFound();
-  const { supabase, player } = loaded;
+  const tl = await getTranslations("Common");
+  const player = await getPublicPlayer(id);
+  if (!player) notFound();
+  const supabase = await createClient();
 
   const { data: profile } = await supabase
     .from("public_profiles")
@@ -51,59 +40,8 @@ export default async function PlayerPage({
         .publicUrl
     : null;
 
-  const { data: mine } = await supabase
-    .from("entries")
-    .select("tournament_id, category_id")
-    .eq("player_id", id)
-    .limit(200);
-  const { data: tournaments } = await supabase
-    .from("tournaments")
-    .select("id, name, event_date, status")
-    .in("id", [...new Set((mine ?? []).map((e) => e.tournament_id))])
-    .neq("status", "draft");
-  const byTournament = new Map<
-    string,
-    { name: string; date: string; status: string; categoryIds: string[] }
-  >();
-  for (const tn of tournaments ?? [])
-    byTournament.set(tn.id, {
-      name: tn.name,
-      date: tn.event_date,
-      status: tn.status,
-      categoryIds: (mine ?? [])
-        .filter((e) => e.tournament_id === tn.id)
-        .map((e) => e.category_id),
-    });
-  const recent = [...byTournament.entries()]
-    .sort((a, b) => b[1].date.localeCompare(a[1].date))
-    .slice(0, MAX_TOURNAMENTS);
-
-  const history = [];
-  for (const [tid, tn] of recent) {
-    const { categories } = await loadResults(supabase, tid, (c) =>
-      c.kind ? tc(c.kind as "men" | "women" | "kids") : (c.name ?? ""),
-    );
-    for (const c of categories) {
-      if (!tn.categoryIds.includes(c.id)) continue;
-      const row = c.rows.find((r) => r.playerId === id);
-      if (row)
-        history.push({
-          tournamentId: tid,
-          tournament: tn.name,
-          date: tn.date,
-          status: tn.status,
-          category: c.label,
-          rank: row.rank,
-          points: row.points,
-          of: c.rows.length,
-        });
-    }
-  }
   const countries = new Intl.DisplayNames([locale], { type: "region" });
-  const fmt = new Intl.DateTimeFormat(locale, { dateStyle: "medium" });
 
-  const played = new Set(history.map((h) => h.tournamentId)).size;
-  const podiums = history.filter((h) => h.rank !== null && h.rank <= 3).length;
   const initials = (player.display_name ?? "")
     .split(/\s+/)
     .filter(Boolean)
@@ -142,47 +80,23 @@ export default async function PlayerPage({
           ))}
         </ul>
       )}
-      <div className="flex gap-3">
-        <StatTile value={played} label={t("tournaments")} />
-        <StatTile value={podiums} label={t("podiums")} />
-      </div>
-
-      <section className="flex flex-col gap-1">
-        <h2 className="text-body font-bold">{t("history")}</h2>
-        {history.length === 0 ? (
-          <p className="text-body text-muted-foreground">{t("noHistory")}</p>
-        ) : (
-          <ul className="-mx-4 flex flex-col">
-            {history.map((h) => (
-              <li key={`${h.tournamentId}-${h.category}`}>
-                <ListRow
-                  rank={h.rank ?? "–"}
-                  rankTone={h.rank === 1 ? "accent" : "default"}
-                  name={
-                    <Link href={`/tournaments/${h.tournamentId}`}>
-                      {h.tournament}
-                    </Link>
-                  }
-                  meta={
-                    <>
-                      {fmt.format(new Date(h.date))} · {h.category}
-                      {h.rank !== null &&
-                        ` · ${t("rankOf", { rank: h.rank, of: h.of })}`}
-                      {h.status !== "finished" && (
-                        <>
-                          {" "}
-                          <StatusBadge status={h.status} />
-                        </>
-                      )}
-                    </>
-                  }
-                  points={h.points}
-                />
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
+      <Suspense
+        fallback={
+          <LoadingRegion label={tl("loading")} className="flex flex-col gap-3">
+            <div className="flex gap-3">
+              <Skeleton shape="block" grow height={72} />
+              <Skeleton shape="block" grow height={72} />
+            </div>
+            <div className="-mx-4">
+              <SkeletonRow />
+              <SkeletonRow />
+              <SkeletonRow />
+            </div>
+          </LoadingRegion>
+        }
+      >
+        <History playerId={id} locale={locale} />
+      </Suspense>
     </div>
   );
 }

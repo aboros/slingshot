@@ -165,6 +165,8 @@ function SlotPanel({
     null,
   );
   const [busy, setBusy] = useState(false);
+  // Which button started the running shot write (shown as a spinner on it).
+  const [saving, setSaving] = useState<"hit" | "miss" | null>(null);
   const [confirmForfeit, setConfirmForfeit] = useState(false);
   const [query, setQuery] = useState("");
   const [tab, setTab] = useState<"todo" | "done">("todo");
@@ -274,6 +276,7 @@ function SlotPanel({
     const pos = nextPosition(round, data.shots);
     if (pos === null) return;
     setBusy(true);
+    setSaving(hit ? "hit" : "miss");
     setMessage(null);
     const { error } = await supabase.from("shots").insert({
       tournament_id: config.tournamentId,
@@ -284,6 +287,7 @@ function SlotPanel({
     });
     if (error) await fail(error, pos);
     else await load(entry.id);
+    setSaving(null);
     setBusy(false);
   }
 
@@ -640,9 +644,13 @@ function SlotPanel({
                   })}
                 {round.multiplier > 1 && ` (×${round.multiplier})`}
               </p>
+              <p role="status" className="sr-only">
+                {saving && t("saving")}
+              </p>
               <div className="flex gap-3">
                 <ScoreButton
                   kind="hit"
+                  loading={saving === "hit"}
                   disabled={busy}
                   onClick={() => record(true)}
                 >
@@ -650,6 +658,7 @@ function SlotPanel({
                 </ScoreButton>
                 <ScoreButton
                   kind="miss"
+                  loading={saving === "miss"}
                   disabled={busy}
                   onClick={() => record(false)}
                 >

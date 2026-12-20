@@ -206,3 +206,34 @@ test("scoring on a phone: round finished screen, Done list, big targets, name se
     ),
   ).toBe(false);
 });
+
+test("while a shot is being written the pressed button is busy and nothing looks recorded yet", async ({
+  browser,
+}) => {
+  const owner = await createUser("e2e-score-pend-org", { organiser: true });
+  const a = await createUser("e2e-score-pend");
+  const { id, names } = await seedLiveTournament(owner.id, [a.id]);
+  const page = await (await browser.newContext({ baseURL })).newPage();
+  await signIn(page, a.email);
+  await page.goto(`/en/score/${id}`);
+  await page.getByRole("button", { name: names[0] }).click();
+  await expect(page.getByText("Next target: 8 cm")).toBeVisible();
+
+  // Hold the insert: the board must not move on (no optimistic update).
+  await page.route("**/rest/v1/shots*", async (route) => {
+    if (route.request().method() === "POST")
+      await new Promise((r) => setTimeout(r, 1500));
+    await route.continue();
+  });
+  const hit = page.getByRole("button", { name: "Hit", exact: true });
+  await hit.click();
+  await expect(hit).toHaveAttribute("aria-busy", "true");
+  await expect(
+    page.getByRole("status").filter({ hasText: "Saving shot" }),
+  ).toHaveCount(1);
+  await expect(page.getByText("Next target: 8 cm")).toBeVisible();
+  await expect(page.getByText("Next target: 7 cm")).toBeVisible({
+    timeout: 10_000,
+  });
+  await expect(hit).not.toHaveAttribute("aria-busy", "true");
+});
