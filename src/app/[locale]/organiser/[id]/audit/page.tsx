@@ -60,9 +60,9 @@ export default async function AuditPage({
 
   return (
     <div className="flex flex-col gap-4">
-      <p className="text-sm text-muted-foreground">{t("hint")}</p>
+      <p className="text-label text-muted-foreground">{t("hint")}</p>
       {shown.length === 0 ? (
-        <p className="text-muted-foreground">{t("empty")}</p>
+        <p className="text-body text-muted-foreground">{t("empty")}</p>
       ) : (
         <ul className="flex flex-col divide-y rounded-lg border text-sm">
           {shown.map((r) => (
@@ -86,7 +86,7 @@ export default async function AuditPage({
               pathname: `/organiser/${id}/audit`,
               query: { page: page - 1 },
             }}
-            className={buttonVariants({ variant: "outline", size: "sm" })}
+            className={buttonVariants({ variant: "outline", size: "touch" })}
           >
             {t("newer")}
           </Link>
@@ -97,7 +97,7 @@ export default async function AuditPage({
               pathname: `/organiser/${id}/audit`,
               query: { page: page + 1 },
             }}
-            className={buttonVariants({ variant: "outline", size: "sm" })}
+            className={buttonVariants({ variant: "outline", size: "touch" })}
           >
             {t("older")}
           </Link>

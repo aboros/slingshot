@@ -43,13 +43,16 @@ export function ScoreButton({
   );
 }
 
-/** One shot slot: done (tick), now (being scored) or next (dashed). */
+/**
+ * One shot slot: done (tick), miss (cross), now (being scored) or next
+ * (dashed). The label should say the result in words, not only the icon.
+ */
 export function SlotTile({
   state,
   children,
   className,
 }: {
-  state: "done" | "now" | "next";
+  state: "done" | "miss" | "now" | "next";
   children: React.ReactNode;
   className?: string;
 }) {
@@ -59,6 +62,7 @@ export function SlotTile({
       className={cn(
         "flex h-primary flex-1 items-center justify-center gap-1.5 rounded-xl text-body leading-5",
         state === "done" && "bg-hit-soft font-bold text-hit",
+        state === "miss" && "bg-miss-soft font-bold text-miss",
         state === "now" &&
           "border-[2.5px] border-brand bg-hit-soft font-bold text-brand",
         state === "next" &&
@@ -67,6 +71,7 @@ export function SlotTile({
       )}
     >
       {state === "done" && <CheckIcon className="size-5" strokeWidth={3} />}
+      {state === "miss" && <CrossIcon className="size-5" strokeWidth={3} />}
       {children}
     </div>
   );
