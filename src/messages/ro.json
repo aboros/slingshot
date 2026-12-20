@@ -85,7 +85,9 @@
     "error": "Rolurile nu au putut fi actualizate.",
     "none": "Niciun utilizator găsit.",
     "previous": "Înapoi",
-    "next": "Înainte"
+    "next": "Înainte",
+    "subtitle": "Admin · roluri",
+    "shooter": "Trăgător"
   },
   "AdminPlayers": {
     "title": "Jucători",
@@ -145,7 +147,21 @@
     "mergeConflictsBody": "Ambii jucători au o înscriere în aceeași categorie la aceste turnee. Șterge mai întâi una dintre înscrieri (posibil doar la turnee în stadiul Ciornă sau Deschis).",
     "mergeSummary": "Unești {source} cu {target}?",
     "mergeConfirm": "Înțeleg că acest lucru nu poate fi anulat.",
-    "mergeButton": "Unește jucătorii"
+    "mergeButton": "Unește jucătorii",
+    "subtitle": "Admin · {n} jucători",
+    "detailsTitle": "Detalii",
+    "willBeRemoved": "VA FI ȘTEARS",
+    "stays": "RĂMÂNE",
+    "mergePlayers": "Îmbină jucătorii",
+    "mergeNote": "Toate înscrierile și rezultatele înregistrării șterse trec la cea care rămâne. Acțiunea nu poate fi anulată.",
+    "mergeUnderstand": "Înțeleg direcția",
+    "tournamentsN": "{n, plural, one {# turneu} few {# turnee} other {# de turnee}}",
+    "noAccount": "fără cont",
+    "cancel": "Anulează",
+    "existingPlayer": "JUCĂTOR EXISTENT",
+    "linkConflictTitle": "Acest utilizator are deja un jucător",
+    "linkConflictBody": "Legarea nu este posibilă. Îmbină invitatul cu jucătorul existent.",
+    "mergeIntoIt": "Îmbină această înregistrare cu el"
   },
   "Status": {
     "draft": "Ciornă",
@@ -218,7 +234,23 @@
       "error": "Regulile nu au putut fi salvate.",
       "forbidden": "Nu poți modifica aceste reguli.",
       "no_rounds": "O categorie are nevoie de cel puțin o rundă."
-    }
+    },
+    "roundsCount": "Runde · {n}",
+    "roundShort": "Runda {n}",
+    "editRound": "Editează runda {n}",
+    "targetsCount": "{n, plural, one {# țintă} few {# ținte} other {# de ținte}}",
+    "maxPts": "Max. {n} p",
+    "multiplierHint": "Punctele se înmulțesc",
+    "multiplierDown": "Scade multiplicatorul",
+    "multiplierUp": "Crește multiplicatorul",
+    "wsaHint": "Contează pentru clasamentul WSA",
+    "targetsInOrder": "Ținte în ordine",
+    "ptsN": "{n} p",
+    "moveUp": "Mută {target} mai sus",
+    "moveDown": "Mută {target} mai jos",
+    "pointsHintRound": "Punctele pe țintă sunt setate pentru toată categoria. Le editezi la Puncte.",
+    "cancel": "Anulează",
+    "done": "Gata"
   },
   "Organiser": {
     "title": "Organizator",
@@ -339,10 +371,31 @@
       "shot_not_found": "Această lovitură nu mai există.",
       "tournament_not_live": "Doar un turneu în desfășurare poate fi modificat astfel.",
       "round_has_shots": "O rundă cu lovituri nu poate fi abandonată.",
-      "round_forfeited": "Această rundă este abandonată."
+      "round_forfeited": "Această rundă este abandonată.",
+      "rulesCopied": "Regulile au fost copiate.",
+      "no_rounds": "Categoria sursă nu are runde.",
+      "copy_other_tournament": "Ambele categorii trebuie să aparțină acestui turneu."
     },
     "navShots": "Corecții",
-    "navAudit": "Jurnal"
+    "navAudit": "Jurnal",
+    "manageSubtitle": "Organizator",
+    "listSubtitle": "Turneele tale și configurarea lor",
+    "categoriesNav": "Categorii",
+    "addChip": "+ Adaugă",
+    "copyChip": "Copiază din…",
+    "copyFrom": "Copiază regulile din",
+    "copyHint": "O copie, nu o legătură. Apoi poți modifica fiecare categorie separat.",
+    "startingRules": "Reguli de pornire",
+    "startingRulesMeta": "1 rundă · 8-7-6-5-4 cm",
+    "copyMeta": "{rounds} runde · {wsa} WSA",
+    "wsaCopyNote": "Marcajele WSA se copiază doar pentru categoriile Bărbați și Femei.",
+    "copyTitle": "Copiază regulile în {category}",
+    "copyConfirm": "Înțeleg că aceasta înlocuiește rundele și punctele pentru {category}.",
+    "copyButton": "Copiază regulile",
+    "cancel": "Anulează",
+    "enteredIn": "Înscriși la {category} · {n}",
+    "matchesHint": "{n, plural, one {# rezultat} few {# rezultate} other {# de rezultate}} · ↑ ↓ pentru mutare, Enter pentru adăugare",
+    "alreadyEntered": "Înscris"
   },
   "Score": {
     "title": "Punctare",

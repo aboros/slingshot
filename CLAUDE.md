@@ -168,6 +168,15 @@ Source: the Paper file "Slingshot World - Proposal" (issue #19). Delivered in fo
 - Up to three shooters per device are kept (M4): a chip row appears above the board when there is more than one; "Add another shooter" is under the board. The write path (client Supabase writes, duplicate-slot message, re-read after every write) is unchanged.
 - Shoot-offs and corrections use the same buttons and nav; the audit log page only got token and touch-size fixes (it belongs to the organiser screens, UI-4).
 
+## UI redesign: organiser, admin and profile (UI-4)
+
+- Organiser pages (`/organiser`, `/organiser/[id]/...`): `PageHeader` plus scrolling `ChipLink` section tabs (`OrganiserTabs`, a small client component only to know the current path). Forms use `Field` + `fieldControlClass`, confirmations use `CheckRow`, results use `Notice` (`src/components/ds/basics.tsx`: tones ok/error/warn/info, errors are `role=alert`). Use these instead of `Input`/`Label`/`NativeSelect`, which keep the old shadcn look.
+- Rules (`rules/`): categories are chips (`?cat=`), `?view=add` is the Add category screen with "Copy rules from" cards, `?view=copy&cat=` copies into an existing category. `RulesEditor` keeps the whole category in client state and saves it as before (`saveRules`); the Round editor is a full-screen view inside it working on a draft (Cancel drops it, Done applies it, "Save rules" writes everything). Copying is `copy_category_rules` (migration `20261220150000_ui4_copy_category_rules.sql`; `add_category` gained `p_copy_from`).
+- Entries: `PlayerPicker` loads the player names once and filters while typing with `matchesName` (arrow keys, Enter adds); notes and past tournaments come from the `playerDetails` server action for the few visible results. This is fine for hundreds of players; with thousands switch to a server-side search.
+- Admin players: the merge confirmation is its own view (`?target=`) with WILL BE REMOVED / STAYS cards; a link that fails with `user_already_linked` redirects with `?existing=<playerId>` and offers the merge.
+- Profile form: unchanged behaviour (public opt-in per field), restyled.
+- Native form controls inside forms: a styled `<select className={fieldControlClass}>`. The visually hidden checkbox of `CheckRow` cannot be `check()`ed in Playwright: click its label.
+
 ## i18n
 
 - No hard-coded user-facing strings. Every new string is added to **all four locales** in the same PR.

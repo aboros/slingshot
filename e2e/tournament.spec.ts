@@ -17,7 +17,7 @@ test("an organiser takes a tournament from Draft to Live, and nobody can add ent
   const suffix = crypto.randomUUID().slice(0, 8);
   const name = `E2E Cup ${suffix}`;
   const kidName = `Kid ${suffix}`;
-  test.setTimeout(90_000);
+  test.setTimeout(120_000);
 
   // --- Organiser: create, rules, entries, request approval.
   const orgPage = await (await browser.newContext({ baseURL })).newPage();
@@ -31,38 +31,41 @@ test("an organiser takes a tournament from Draft to Live, and nobody can add ent
 
   await orgPage.getByRole("link", { name: "Rules" }).click();
   for (const kind of ["Men", "Kids"]) {
+    await orgPage.getByRole("link", { name: "+ Add" }).click();
     await orgPage
       .getByLabel("Category", { exact: true })
       .selectOption({ label: kind });
     await orgPage.getByRole("button", { name: "Add category" }).click();
-    // "Category added." from the first iteration is still shown while the
-    // second redirect is in flight: wait for the new category itself.
+    // The new category becomes the selected chip.
     await expect(
-      orgPage.getByRole("heading", { name: kind, exact: true }),
-    ).toBeVisible();
+      orgPage.getByRole("link", { name: kind, exact: true }),
+    ).toHaveAttribute("aria-current", "true");
   }
-  // Edit the Men rules: add a round, then save.
-  const men = orgPage.locator("section", {
-    has: orgPage.getByRole("heading", { name: "Men", exact: true }),
-  });
-  await men.getByRole("button", { name: "Add round" }).click();
-  await expect(men.getByText("Round 2")).toBeVisible();
-  await men.getByRole("button", { name: "Save rules" }).click();
-  await expect(men.getByText("Rules saved.")).toBeVisible();
+  // Edit the Men rules: add a round in the round editor, then save.
+  await orgPage.getByRole("link", { name: "Men", exact: true }).click();
+  // Wait for the switch: an unsaved editor is replaced when the chip navigates.
+  await expect(
+    orgPage.getByRole("link", { name: "Men", exact: true }),
+  ).toHaveAttribute("aria-current", "true");
+  await orgPage.getByRole("button", { name: "Add round" }).click();
+  await expect(orgPage.getByRole("heading", { name: "Round 2" })).toBeVisible();
+  await orgPage.getByRole("button", { name: "Done" }).click();
+  await expect(orgPage.getByText("Rounds · 2")).toBeVisible();
+  await orgPage.getByRole("button", { name: "Save rules" }).click();
+  await expect(orgPage.getByText("Rules saved.")).toBeVisible();
 
   await orgPage.getByRole("link", { name: "Entries" }).click();
+  await orgPage.locator("summary", { hasText: "Add a guest player" }).click();
   await orgPage.getByLabel("Display name").fill(`Guest ${suffix}`);
-  await orgPage
-    .getByLabel("Category", { exact: true })
-    .selectOption({ label: "Men" });
+  await orgPage.locator("#gcat").selectOption({ label: "Men" });
   await orgPage.getByRole("button", { name: "Add guest" }).click();
   await expect(orgPage.getByText("Guest added.")).toBeVisible();
+  await orgPage.locator("summary", { hasText: "Add a guest player" }).click();
   await orgPage.getByLabel("Display name").fill(kidName);
-  await orgPage
-    .getByLabel("Category", { exact: true })
-    .selectOption({ label: "Kids" });
+  await orgPage.locator("#gcat").selectOption({ label: "Kids" });
   await orgPage.getByRole("button", { name: "Add guest" }).click();
-  await expect(orgPage.getByText(kidName)).toBeVisible();
+  await orgPage.locator("summary", { hasText: "Entered in Kids" }).click();
+  await expect(orgPage.getByText(kidName).first()).toBeVisible();
   const { data: kid } = await service
     .from("players")
     .select("is_child")
@@ -111,8 +114,8 @@ test("an organiser takes a tournament from Draft to Live, and nobody can add ent
     orgPage.getByText("The tournament is live.", { exact: true }),
   ).toHaveCount(0);
   await orgPage
-    .getByLabel(/I understand that starting locks the rules/)
-    .check();
+    .locator("label", { hasText: /I understand that starting locks the rules/ })
+    .click();
   await orgPage.getByRole("button", { name: "Start tournament" }).click();
   await expect(
     orgPage.getByText("The tournament is live.", { exact: true }),

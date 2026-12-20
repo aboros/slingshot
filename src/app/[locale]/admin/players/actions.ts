@@ -112,11 +112,25 @@ export async function linkPlayer(formData: FormData) {
     p_player: id,
     p_user: user.id,
   });
-  return back(
-    locale,
-    id,
-    error ? (dbErrorCode(error.message) ?? "error") : "linked",
-  );
+  if (!error) return back(locale, id, "linked");
+  const code = dbErrorCode(error.message) ?? "error";
+  if (code === "user_already_linked") {
+    // Offer the merge: show the player the user already has (issue #14).
+    const { data: existing } = await supabase
+      .from("players")
+      .select("id")
+      .eq("user_id", user.id)
+      .maybeSingle();
+    if (existing)
+      return redirect({
+        href: {
+          pathname: `/admin/players/${id}`,
+          query: { result: code, existing: existing.id },
+        },
+        locale,
+      });
+  }
+  return back(locale, id, code);
 }
 
 export async function mergePlayer(formData: FormData) {

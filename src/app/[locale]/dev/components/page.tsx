@@ -29,6 +29,7 @@ import {
   Stepper,
   TitleBlock,
   Toggle,
+  Notice,
 } from "@/components/ds";
 
 // Developer-only page: it shows every shared component in light and dark so
@@ -125,6 +126,15 @@ function Gallery() {
           <StatTile value="48" label="points" />
         </div>
       </Section>
+      <Section title="Notice">
+        <Notice tone="ok">Saved.</Notice>
+        <Notice tone="error">That did not work.</Notice>
+        <Notice tone="warn" title="This user already has a player">
+          Linking is not possible.
+        </Notice>
+        <Notice tone="info">Plain hint.</Notice>
+      </Section>
+
       <Section title="Headers">
         <div className="-mx-4 flex flex-col">
           <PageHeader

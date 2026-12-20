@@ -1,9 +1,15 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { StatusBadge } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Link } from "@/i18n/navigation";
+import {
+  Accordion,
+  Field,
+  LinkCard,
+  Notice,
+  PageHeader,
+  fieldControlClass,
+} from "@/components/ds";
+import { entryCounts } from "@/lib/entry-count";
 import { requireViewer } from "@/lib/auth";
 import { redirect } from "@/i18n/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -41,6 +47,9 @@ export default async function OrganiserPage({
         )
     : [];
 
+  const counts = await entryCounts(supabase, [
+    ...new Set([...mine, ...pending].map((x) => x.id)),
+  ]);
   const row = (x: {
     id: string;
     name: string;
@@ -48,81 +57,91 @@ export default async function OrganiserPage({
     status: string;
   }) => (
     <li key={x.id}>
-      <Link
+      <LinkCard
         href={`/organiser/${x.id}`}
-        className="flex flex-wrap items-center justify-between gap-2 rounded-lg border p-3 hover:bg-muted"
+        tone={x.status === "live" ? "live" : "default"}
       >
         <span>
-          <span className="font-medium">{x.name}</span>
-          <span className="block text-sm text-muted-foreground">
-            {date.format(new Date(x.event_date))}
-          </span>
+          <StatusBadge status={x.status} />
         </span>
-        <StatusBadge status={x.status} />
-      </Link>
+        <span className="text-lead font-bold">{x.name}</span>
+        <span className="text-label text-muted-foreground">
+          {date.format(new Date(x.event_date))} ·{" "}
+          {t("entryCount", { count: counts.get(x.id) ?? 0 })}
+        </span>
+      </LinkCard>
     </li>
   );
 
   return (
-    <div className="flex flex-col gap-6">
-      <h1 className="text-2xl font-semibold">{t("title")}</h1>
+    <div className="flex flex-col gap-5">
+      <PageHeader
+        className="px-0"
+        title={t("title")}
+        subtitle={t("listSubtitle")}
+      />
       {result && (
-        <p
-          role={result === "deleted" ? "status" : "alert"}
-          className={
-            result === "deleted"
-              ? "text-sm text-green-700 dark:text-green-400"
-              : "text-sm text-destructive"
-          }
-        >
+        <Notice tone={result === "deleted" ? "ok" : "error"}>
           {t.has(`results.${result}`)
             ? t(`results.${result}`)
             : t("results.error")}
-        </p>
+        </Notice>
       )}
 
       {viewer.isAdmin && (
-        <section className="flex flex-col gap-2">
-          <h2 className="text-lg font-semibold">{t("pending")}</h2>
+        <section className="flex flex-col gap-3">
+          <h2 className="text-lead font-bold">{t("pending")}</h2>
           {pending.length === 0 ? (
-            <p className="text-sm text-muted-foreground">{t("noPending")}</p>
+            <p className="text-body text-muted-foreground">{t("noPending")}</p>
           ) : (
-            <ul className="flex flex-col gap-2">{pending.map(row)}</ul>
+            <ul className="flex flex-col gap-3">{pending.map(row)}</ul>
           )}
         </section>
       )}
 
-      <form
-        action={createTournament}
-        className="flex flex-col gap-3 rounded-lg border p-4"
-      >
-        <h2 className="text-lg font-semibold">{t("create")}</h2>
-        <input type="hidden" name="locale" value={locale} />
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="name">{t("name")}</Label>
-          <Input id="name" name="name" required maxLength={200} />
-        </div>
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="date">{t("date")}</Label>
-          <Input id="date" name="date" type="date" required />
-        </div>
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="venue">{t("venue")}</Label>
-          <Input id="venue" name="venue" maxLength={200} />
-        </div>
-        <div>
-          <Button type="submit">{t("createButton")}</Button>
-        </div>
-      </form>
+      <Accordion title={t("create")} defaultOpen={mine.length === 0}>
+        <form action={createTournament} className="flex flex-col gap-4 pt-1">
+          <input type="hidden" name="locale" value={locale} />
+          <Field label={t("name")} htmlFor="name">
+            <input
+              id="name"
+              name="name"
+              required
+              maxLength={200}
+              className={fieldControlClass}
+            />
+          </Field>
+          <Field label={t("date")} htmlFor="date">
+            <input
+              id="date"
+              name="date"
+              type="date"
+              required
+              className={fieldControlClass}
+            />
+          </Field>
+          <Field label={t("venue")} htmlFor="venue">
+            <input
+              id="venue"
+              name="venue"
+              maxLength={200}
+              className={fieldControlClass}
+            />
+          </Field>
+          <Button type="submit" size="primary">
+            {t("createButton")}
+          </Button>
+        </form>
+      </Accordion>
 
-      <section className="flex flex-col gap-2">
-        <h2 className="text-lg font-semibold">
+      <section className="flex flex-col gap-3">
+        <h2 className="text-lead font-bold">
           {viewer.isAdmin ? t("all") : t("mine")}
         </h2>
         {mine.length === 0 ? (
-          <p className="text-sm text-muted-foreground">{t("none")}</p>
+          <p className="text-body text-muted-foreground">{t("none")}</p>
         ) : (
-          <ul className="flex flex-col gap-2">{mine.map(row)}</ul>
+          <ul className="flex flex-col gap-3">{mine.map(row)}</ul>
         )}
       </section>
     </div>

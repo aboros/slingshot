@@ -94,7 +94,8 @@ Migration `…_m2_profiles_players.sql`.
 Migration `…_m3_tournament_setup.sql`. The functions run as the caller (security invoker), so RLS, the rules lock and the sanity caps from M1 apply unchanged.
 
 - `tournaments.approval_requested_at`: "approval requested" flag (no extra lifecycle state, PRD 5). `request_approval(tournament, requested)` sets or clears it (owner or admin, Draft only, needs at least one category with a round). It is cleared when the tournament leaves Draft. Admins list the requests oldest first.
-- `add_category(tournament, kind, name)`: a generic or custom category with the starting rules (old app's points, one round of 8-7-6-5-4 cm at x1).
+- `add_category(tournament, kind, name, copy_from)`: a generic or custom category with the starting rules (old app's points, one round of 8-7-6-5-4 cm at x1), or, when `copy_from` is given, with a copy of that category's rounds and points (same transaction).
+- `copy_category_rules(from, to)` (UI-4, #18): copies rounds and points of one category into another of the same tournament (a copy, not a link; extra rounds and points of the target are removed). SECURITY INVOKER, so RLS and the rules lock apply. The WSA flag is copied only when the target is a generic Men or Women category.
 - `set_category_rules(category, points, rounds)`: replaces a category's points and rounds in one transaction (rounds are updated in place by number, extra ones deleted). Refused when the rules are locked (Live/Finished, admins excepted and logged), for invalid lines/multipliers, and for WSA outside Men/Women.
 - `duplicate_tournament(source, name, date)`: categories, points, rounds and WSA flags only; a new Draft owned by the caller; the caller must be able to see the source.
 - `find_user_by_email(email)`: exact match, organisers and admins only (scorer assignment). `tournament_scorer_names(tournament)`: names of assigned scorers for the tournament's manager.

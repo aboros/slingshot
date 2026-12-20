@@ -247,3 +247,37 @@ export function StatTile({
     </div>
   );
 }
+
+const noticeTones = {
+  ok: "bg-hit-soft text-hit-text",
+  error: "bg-miss-soft text-miss",
+  warn: "bg-warn-soft text-warn-text",
+  info: "bg-surface text-foreground",
+} as const;
+
+/** Message box for results and hints. Errors use role=alert, the rest role=status. The words carry the meaning, not the colour. */
+export function Notice({
+  tone = "info",
+  title,
+  className,
+  children,
+}: {
+  tone?: keyof typeof noticeTones;
+  title?: React.ReactNode;
+  className?: string;
+  children?: React.ReactNode;
+}) {
+  return (
+    <div
+      role={tone === "error" ? "alert" : "status"}
+      className={cn(
+        "flex flex-col gap-0.5 rounded-xl p-3.5 text-body",
+        noticeTones[tone],
+        className,
+      )}
+    >
+      {title && <p className="font-bold">{title}</p>}
+      {children && <div className="text-label">{children}</div>}
+    </div>
+  );
+}
