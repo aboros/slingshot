@@ -177,6 +177,15 @@ Source: the Paper file "Slingshot World - Proposal" (issue #19). Delivered in fo
 - Profile form: unchanged behaviour (public opt-in per field), restyled.
 - Native form controls inside forms: a styled `<select className={fieldControlClass}>`. The visually hidden checkbox of `CheckRow` cannot be `check()`ed in Playwright: click its label.
 
+## UI redesign: button states (UI-5)
+
+Source: Paper "Button states" (issue #24). Only `Button` / `buttonVariants()` changed.
+
+- **New tokens** (light in `:root`, dark in the dark palette and `.dark`): `brand-hover`, `brand-pressed`, `miss-hover`, `miss-pressed`, `miss-soft-pressed`, plus `control` (resting fill of outline buttons: `background` in light, `surface` in dark) and `control-quiet` (hover and disabled fill of outline buttons: `surface` in light, `background` in dark). The last two exist because Paper's secondary fill swaps between palettes, which a single existing token cannot express.
+- **States:** hover = dedicated fill (outline: `control-quiet`, danger outline: `miss-soft`); pressed = pressed fill, 1.5px border in the variant colour and a 3px **inset** `surface` frame; focus (`focus-visible` only) = 2px `background` gap plus a 2px outer `brand` ring (brand for every variant); disabled = `control-quiet` fill, `border` outline, `muted-foreground` text and `pointer-events-none` (no opacity).
+- The state classes use `[&:is(:hover,[data-force=hover])]`-style selectors, so the preview page can force a state with `data-force="hover|pressed|focus|disabled"`. Do not use `data-force` outside `/dev/components`.
+- The preview page has a "Button states" matrix (variant x state, light and dark); `e2e/components.spec.ts` checks disabled, the focus ring and pressed.
+
 ## i18n
 
 - No hard-coded user-facing strings. Every new string is added to **all four locales** in the same PR.

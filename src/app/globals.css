@@ -26,11 +26,18 @@
   --color-brand: var(--brand);
   --color-brand-soft: var(--brand-soft);
   --color-on-brand: var(--on-brand);
+  --color-brand-hover: var(--brand-hover);
+  --color-brand-pressed: var(--brand-pressed);
+  --color-control: var(--control);
+  --color-control-quiet: var(--control-quiet);
   --color-hit: var(--hit);
   --color-hit-soft: var(--hit-soft);
   --color-hit-text: var(--hit-text);
   --color-miss: var(--miss);
   --color-miss-soft: var(--miss-soft);
+  --color-miss-hover: var(--miss-hover);
+  --color-miss-pressed: var(--miss-pressed);
+  --color-miss-soft-pressed: var(--miss-soft-pressed);
   --color-warn: var(--warn);
   --color-warn-soft: var(--warn-soft);
   --color-warn-text: var(--warn-text);
@@ -109,6 +116,13 @@
   --warn: #b45309;
   --warn-soft: #fdf0d9;
   --warn-text: #7a3a06;
+  --brand-hover: #1a46c3;
+  --brand-pressed: #173da9;
+  --miss-hover: #a71919;
+  --miss-pressed: #901616;
+  --miss-soft-pressed: #f5cfcf;
+  --control: #ffffff;
+  --control-quiet: #f3f5f8;
 }
 
 /* The shadcn aliases are declared again per scope, so they follow the
@@ -163,6 +177,13 @@
     --warn: #fbbf24;
     --warn-soft: #3a2a0a;
     --warn-text: #fde7b0;
+    --brand-hover: #97b5ff;
+    --brand-pressed: #a6bfff;
+    --miss-hover: #f97f7f;
+    --miss-pressed: #fa9090;
+    --miss-soft-pressed: #4d2020;
+    --control: #151d2e;
+    --control-quiet: #0b1220;
   }
 }
 .dark {
@@ -182,6 +203,13 @@
   --warn: #fbbf24;
   --warn-soft: #3a2a0a;
   --warn-text: #fde7b0;
+  --brand-hover: #97b5ff;
+  --brand-pressed: #a6bfff;
+  --miss-hover: #f97f7f;
+  --miss-pressed: #fa9090;
+  --miss-soft-pressed: #4d2020;
+  --control: #151d2e;
+  --control-quiet: #0b1220;
   color-scheme: dark;
 }
 .light {
@@ -202,6 +230,13 @@
   --warn: #b45309;
   --warn-soft: #fdf0d9;
   --warn-text: #7a3a06;
+  --brand-hover: #1a46c3;
+  --brand-pressed: #173da9;
+  --miss-hover: #a71919;
+  --miss-pressed: #901616;
+  --miss-soft-pressed: #f5cfcf;
+  --control: #ffffff;
+  --control-quiet: #f3f5f8;
 }
 
 @layer base {

@@ -3,21 +3,22 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const buttonCva = cva(
-  "group/button inline-flex shrink-0 items-center justify-center rounded-lg border-[1.5px] border-transparent bg-clip-padding text-sm font-medium whitespace-nowrap transition-all outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "group/button inline-flex shrink-0 items-center justify-center rounded-lg border-[1.5px] border-transparent bg-clip-padding text-sm font-medium whitespace-nowrap transition-all outline-none select-none disabled:pointer-events-none aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground hover:bg-primary/90",
+        default:
+          "bg-primary text-primary-foreground [&:is(:hover,[data-force=hover])]:bg-brand-hover [&:is(:active,[data-force=pressed]):not(:disabled)]:bg-brand-pressed [&:is(:active,[data-force=pressed]):not(:disabled)]:border-brand [&:is(:focus-visible,[data-force=focus])]:shadow-[0_0_0_2px_var(--background),0_0_0_4px_var(--brand)] [&:is(:active,[data-force=pressed]):not(:disabled)]:shadow-[inset_0_0_0_3px_var(--surface)] [&:is(:disabled,[data-force=disabled])]:border-border [&:is(:disabled,[data-force=disabled])]:bg-control-quiet [&:is(:disabled,[data-force=disabled])]:text-muted-foreground",
         outline:
-          "border-border bg-background text-foreground hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground",
+          "border-border bg-control text-foreground aria-expanded:bg-muted aria-expanded:text-foreground [&:is(:hover,[data-force=hover])]:bg-control-quiet [&:is(:active,[data-force=pressed]):not(:disabled)]:bg-border [&:is(:active,[data-force=pressed]):not(:disabled)]:border-border [&:is(:focus-visible,[data-force=focus])]:shadow-[0_0_0_2px_var(--background),0_0_0_4px_var(--brand)] [&:is(:active,[data-force=pressed]):not(:disabled)]:shadow-[inset_0_0_0_3px_var(--surface)] [&:is(:disabled,[data-force=disabled])]:border-border [&:is(:disabled,[data-force=disabled])]:bg-control-quiet [&:is(:disabled,[data-force=disabled])]:text-muted-foreground",
         secondary:
           "bg-secondary text-secondary-foreground hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)] aria-expanded:bg-secondary aria-expanded:text-secondary-foreground",
         ghost:
           "hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:hover:bg-muted/50",
         destructive:
-          "bg-miss text-background hover:bg-miss/90 focus-visible:ring-miss/30",
+          "bg-miss text-background [&:is(:hover,[data-force=hover])]:bg-miss-hover [&:is(:active,[data-force=pressed]):not(:disabled)]:bg-miss-pressed [&:is(:active,[data-force=pressed]):not(:disabled)]:border-miss [&:is(:focus-visible,[data-force=focus])]:shadow-[0_0_0_2px_var(--background),0_0_0_4px_var(--brand)] [&:is(:active,[data-force=pressed]):not(:disabled)]:shadow-[inset_0_0_0_3px_var(--surface)] [&:is(:disabled,[data-force=disabled])]:border-border [&:is(:disabled,[data-force=disabled])]:bg-control-quiet [&:is(:disabled,[data-force=disabled])]:text-muted-foreground",
         "danger-outline":
-          "border-miss bg-background text-miss hover:bg-miss-soft focus-visible:ring-miss/30",
+          "border-miss bg-control text-miss [&:is(:hover,[data-force=hover])]:bg-miss-soft [&:is(:active,[data-force=pressed]):not(:disabled)]:bg-miss-soft-pressed [&:is(:active,[data-force=pressed]):not(:disabled)]:border-miss [&:is(:focus-visible,[data-force=focus])]:shadow-[0_0_0_2px_var(--background),0_0_0_4px_var(--brand)] [&:is(:active,[data-force=pressed]):not(:disabled)]:shadow-[inset_0_0_0_3px_var(--surface)] [&:is(:disabled,[data-force=disabled])]:border-border [&:is(:disabled,[data-force=disabled])]:bg-control-quiet [&:is(:disabled,[data-force=disabled])]:text-muted-foreground",
         link: "text-primary underline-offset-4 hover:underline",
       },
       size: {
