@@ -22,7 +22,11 @@
     "roles": "Rolurile tale",
     "admin": "Administrator",
     "organiser": "Organizator",
-    "noRoles": "Niciun rol special"
+    "noRoles": "Niciun rol special",
+    "headline": "Rezultate live pentru sportul cu praștia.",
+    "liveNow": "ACUM LIVE",
+    "openLeaderboard": "Deschide clasamentul",
+    "allTournaments": "Toate turneele"
   },
   "Login": {
     "title": "Autentificare",
@@ -178,7 +182,20 @@
     "printResults": "Tipărește rezultatele",
     "printDiplomas": "Tipărește diplomele",
     "printShots": "Tipărește lovitură cu lovitură",
-    "finalResults": "Rezultate finale"
+    "finalResults": "Rezultate finale",
+    "filterAll": "Toate",
+    "filters": "Filtrează după stare",
+    "entriesCount": "{count, plural, one {# înscris} other {# înscriși}}",
+    "viewLeaderboard": "Vezi clasamentul →",
+    "viewResults": "Vezi rezultatele →",
+    "openLiveLeaderboard": "Deschide clasamentul live",
+    "topNow": "Primii 3 acum · {category}",
+    "podium": "Podium · {category}",
+    "signUpAs": "Înscrie-te ca {name}",
+    "signUpHint": "Alege o categorie. Te poți retrage până la începerea turneului.",
+    "signUpFor": "Înscriere: {category}",
+    "withdrawFrom": "Retragere: {category}",
+    "entries": "Înscriși"
   },
   "Rules": {
     "points": "Puncte pe țintă",
@@ -424,7 +441,13 @@
     "displayMode": "Mod afișaj",
     "categories": "Categorii",
     "minRounds": "Minim runde terminate",
-    "wsaOnly": "Doar rundele WSA"
+    "wsaOnly": "Doar rundele WSA",
+    "title": "Clasament",
+    "afterRoundN": "după runda {n}",
+    "filters": "Filtre",
+    "all": "Toate",
+    "done": "Gata",
+    "roundsOf": "{n} din {total} runde"
   },
   "Print": {
     "print": "Tipărește",
@@ -454,13 +477,19 @@
     "average": "Procent mediu de lovire",
     "tournaments": "Turnee",
     "shots": "Trageri",
-    "breakdown": "Pe turnee"
+    "breakdown": "Pe turnee",
+    "period": "Perioadă",
+    "categories": "Categorie",
+    "tournamentsN": "{count, plural, one {# turneu} other {# turnee}}",
+    "shotsN": "{count} lovituri"
   },
   "Shooter": {
     "history": "Rezultate",
     "noHistory": "Încă nu sunt rezultate.",
     "rankOf": "{rank} din {of}",
-    "pointsN": "{n} puncte"
+    "pointsN": "{n} puncte",
+    "tournaments": "turnee",
+    "podiums": "podiumuri"
   },
   "Errors": {
     "notFoundTitle": "Pagina nu a fost găsită",

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { ListRow, ProfileHeader, StatTile } from "@/components/ds";
 import { StatusBadge } from "@/components/status-badge";
 import { Link } from "@/i18n/navigation";
 import { loadResults } from "@/lib/results-data";
@@ -101,35 +102,39 @@ export default async function PlayerPage({
   const countries = new Intl.DisplayNames([locale], { type: "region" });
   const fmt = new Intl.DateTimeFormat(locale, { dateStyle: "medium" });
 
+  const played = new Set(history.map((h) => h.tournamentId)).size;
+  const podiums = history.filter((h) => h.rank !== null && h.rank <= 3).length;
+  const initials = (player.display_name ?? "")
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w[0]?.toUpperCase())
+    .join("");
+
   return (
-    <div className="flex flex-col gap-5">
-      <div className="flex items-center gap-4">
-        {photoUrl && (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={photoUrl}
-            alt=""
-            className="size-20 rounded-full object-cover"
-          />
-        )}
-        <div>
-          <h1 className="text-2xl font-semibold">{player.display_name}</h1>
-          {player.country && (
-            <p className="text-muted-foreground">
-              {countries.of(player.country) ?? player.country}
-            </p>
-          )}
-        </div>
-      </div>
-      {profile?.bio && <p className="whitespace-pre-line">{profile.bio}</p>}
+    <div className="flex flex-col gap-4">
+      <ProfileHeader
+        className="-mx-4"
+        initials={initials}
+        photoUrl={photoUrl}
+        name={player.display_name}
+        meta={
+          player.country
+            ? (countries.of(player.country) ?? player.country)
+            : undefined
+        }
+      />
+      {profile?.bio && (
+        <p className="text-body whitespace-pre-line">{profile.bio}</p>
+      )}
       {profile && (profile.links ?? []).length > 0 && (
-        <ul className="flex flex-col gap-1 text-sm">
+        <ul className="flex flex-col text-body">
           {(profile.links ?? []).map((l) => (
-            <li key={l}>
+            <li key={l} className="flex min-h-touch items-center">
               <a
                 href={l}
                 rel="noopener noreferrer nofollow"
-                className="underline"
+                className="break-all text-brand underline"
               >
                 {l}
               </a>
@@ -137,38 +142,42 @@ export default async function PlayerPage({
           ))}
         </ul>
       )}
+      <div className="flex gap-3">
+        <StatTile value={played} label={t("tournaments")} />
+        <StatTile value={podiums} label={t("podiums")} />
+      </div>
 
-      <section className="flex flex-col gap-2">
-        <h2 className="text-lg font-semibold">{t("history")}</h2>
+      <section className="flex flex-col gap-1">
+        <h2 className="text-body font-bold">{t("history")}</h2>
         {history.length === 0 ? (
-          <p className="text-sm text-muted-foreground">{t("noHistory")}</p>
+          <p className="text-body text-muted-foreground">{t("noHistory")}</p>
         ) : (
-          <ul className="flex flex-col gap-2">
+          <ul className="-mx-4 flex flex-col">
             {history.map((h) => (
-              <li
-                key={`${h.tournamentId}-${h.category}`}
-                className="flex flex-wrap items-center justify-between gap-2 rounded-lg border p-3 text-sm"
-              >
-                <span>
-                  <Link
-                    href={`/tournaments/${h.tournamentId}`}
-                    className="font-medium underline"
-                  >
-                    {h.tournament}
-                  </Link>
-                  <span className="block text-muted-foreground">
-                    {fmt.format(new Date(h.date))} · {h.category}
-                  </span>
-                </span>
-                <span className="flex items-center gap-2">
-                  {h.rank !== null && (
-                    <span className="font-semibold">
-                      {t("rankOf", { rank: h.rank, of: h.of })}
-                    </span>
-                  )}
-                  <span>{t("pointsN", { n: h.points })}</span>
-                  {h.status !== "finished" && <StatusBadge status={h.status} />}
-                </span>
+              <li key={`${h.tournamentId}-${h.category}`}>
+                <ListRow
+                  rank={h.rank ?? "–"}
+                  rankTone={h.rank === 1 ? "accent" : "default"}
+                  name={
+                    <Link href={`/tournaments/${h.tournamentId}`}>
+                      {h.tournament}
+                    </Link>
+                  }
+                  meta={
+                    <>
+                      {fmt.format(new Date(h.date))} · {h.category}
+                      {h.rank !== null &&
+                        ` · ${t("rankOf", { rank: h.rank, of: h.of })}`}
+                      {h.status !== "finished" && (
+                        <>
+                          {" "}
+                          <StatusBadge status={h.status} />
+                        </>
+                      )}
+                    </>
+                  }
+                  points={h.points}
+                />
               </li>
             ))}
           </ul>

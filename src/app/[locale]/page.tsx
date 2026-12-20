@@ -1,6 +1,9 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { HeroCard } from "@/components/ds";
 import { Link } from "@/i18n/navigation";
+import { entryCounts } from "@/lib/entry-count";
 import { createClient } from "@/lib/supabase/server";
 import { signOut } from "./login/actions";
 
@@ -10,6 +13,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
   const tc = await getTranslations("Common");
   const tn = await getTranslations("Nav");
   const th = await getTranslations("Home");
+  const tt = await getTranslations("Tournaments");
 
   const supabase = await createClient();
   const { data } = await supabase.auth.getClaims();
@@ -23,35 +27,84 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
         .eq("id", claims.sub)
         .maybeSingle()
     : { data: null };
+  // The most recent live tournament (RLS: anyone can read non-Draft ones).
+  const { data: live } = await supabase
+    .from("tournaments")
+    .select("id, name, venue")
+    .eq("status", "live")
+    .order("event_date", { ascending: false })
+    .limit(1)
+    .maybeSingle();
 
   const roles = [
     profile?.is_admin ? th("admin") : null,
     profile?.is_organiser ? th("organiser") : null,
   ].filter(Boolean);
+  const entered = live
+    ? ((await entryCounts(supabase, [live.id])).get(live.id) ?? 0)
+    : 0;
 
   return (
     <div className="flex flex-col gap-4">
-      <h1 className="text-2xl font-semibold">{tc("appName")}</h1>
-      <p className="text-muted-foreground">{tc("tagline")}</p>
-      {claims ? (
-        <div className="flex flex-col gap-3">
-          <p>{th("signedInAs", { email: String(claims.email ?? "") })}</p>
-          <p>
-            {th("roles")}: {roles.length ? roles.join(", ") : th("noRoles")}
-          </p>
-          <form action={signOut}>
-            <input type="hidden" name="locale" value={locale} />
-            <Button type="submit" variant="outline">
-              {tn("signOut")}
-            </Button>
-          </form>
-        </div>
-      ) : (
-        <div>
-          <Link href="/login" className={buttonVariants()}>
-            {tn("signIn")}
+      <div className="flex flex-col gap-2 pt-4">
+        <h1 className="text-display leading-[1.1] font-bold tracking-tight">
+          {th("headline")}
+        </h1>
+        <p className="text-body text-muted-foreground">{tc("tagline")}</p>
+      </div>
+      {live && (
+        <HeroCard
+          eyebrow={th("liveNow")}
+          title={live.name}
+          meta={[live.venue, tt("entriesCount", { count: entered })]
+            .filter(Boolean)
+            .join(" · ")}
+        >
+          <Link
+            href={`/tournaments/${live.id}/leaderboard`}
+            className={buttonVariants({
+              variant: "outline",
+              size: "primary",
+              className: "light",
+            })}
+          >
+            {th("openLeaderboard")}
           </Link>
-        </div>
+        </HeroCard>
+      )}
+      <Link
+        href="/tournaments"
+        className={buttonVariants({ variant: "outline", size: "primary" })}
+      >
+        {th("allTournaments")}
+      </Link>
+      <Link
+        href="/wsa"
+        className={buttonVariants({ variant: "outline", size: "primary" })}
+      >
+        {tn("wsa")}
+      </Link>
+      {claims ? (
+        <Card tone="filled">
+          <div className="flex flex-col gap-2 px-4">
+            <p className="text-body">
+              {th("signedInAs", { email: String(claims.email ?? "") })}
+            </p>
+            <p className="text-label text-muted-foreground">
+              {th("roles")}: {roles.length ? roles.join(", ") : th("noRoles")}
+            </p>
+            <form action={signOut}>
+              <input type="hidden" name="locale" value={locale} />
+              <Button type="submit" variant="outline" size="touch">
+                {tn("signOut")}
+              </Button>
+            </form>
+          </div>
+        </Card>
+      ) : (
+        <Link href="/login" className={buttonVariants({ size: "primary" })}>
+          {tn("signIn")}
+        </Link>
       )}
     </div>
   );

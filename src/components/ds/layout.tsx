@@ -155,27 +155,39 @@ export function HeroCard({
 /** Avatar with initials, name and meta. */
 export function ProfileHeader({
   initials,
+  photoUrl,
   name,
   meta,
   className,
 }: {
   initials: string;
+  /** Public photo, when the shooter opted in. Replaces the initials. */
+  photoUrl?: string | null;
   name: React.ReactNode;
   meta?: React.ReactNode;
   className?: string;
 }) {
   return (
     <div className={cn("flex items-center gap-4 px-4 pt-2 pb-4", className)}>
-      <div
-        aria-hidden="true"
-        className="flex size-[72px] shrink-0 items-center justify-center rounded-pill bg-brand-soft text-title font-bold text-brand"
-      >
-        {initials}
-      </div>
-      <div className="flex min-w-0 flex-col gap-0.5">
-        <div className="text-title leading-[34px] font-bold tracking-tight">
-          {name}
+      {photoUrl ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={photoUrl}
+          alt=""
+          className="size-[72px] shrink-0 rounded-pill object-cover"
+        />
+      ) : (
+        <div
+          aria-hidden="true"
+          className="flex size-[72px] shrink-0 items-center justify-center rounded-pill bg-brand-soft text-title font-bold text-brand"
+        >
+          {initials}
         </div>
+      )}
+      <div className="flex min-w-0 flex-col gap-0.5">
+        <h1 className="text-title leading-[34px] font-bold tracking-tight">
+          {name}
+        </h1>
         {meta && <div className="text-body text-muted-foreground">{meta}</div>}
       </div>
     </div>
@@ -224,6 +236,35 @@ export function Accordion({
       </summary>
       <div className="flex flex-col gap-2 border-t p-3.5">{children}</div>
     </details>
+  );
+}
+
+/** A whole card that links somewhere, with a chevron. */
+export function LinkCard({
+  href,
+  tone = "default",
+  className,
+  children,
+}: {
+  href: LinkHref;
+  tone?: "default" | "live";
+  className?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <Link
+      href={href}
+      className={cn(
+        "flex min-h-16 items-center gap-3.5 rounded-lg px-4 py-3",
+        tone === "live"
+          ? "border-2 border-hit"
+          : "border-[1.5px] border-border",
+        className,
+      )}
+    >
+      <span className="flex min-w-0 flex-1 flex-col gap-0.5">{children}</span>
+      <ChevronRightIcon className="text-muted-foreground" />
+    </Link>
   );
 }
 
@@ -297,7 +338,8 @@ export function DisplayRow({
   rankTone = "default",
   leader = false,
   className,
-}: {
+  ...props
+}: React.ComponentProps<"div"> & {
   rank: React.ReactNode;
   name: React.ReactNode;
   country?: React.ReactNode;
@@ -305,10 +347,10 @@ export function DisplayRow({
   points: React.ReactNode;
   rankTone?: "accent" | "default" | "muted";
   leader?: boolean;
-  className?: string;
 }) {
   return (
     <div
+      {...props}
       className={cn(
         "flex h-32 shrink-0 items-center gap-8 border-b px-6",
         leader && "bg-surface",

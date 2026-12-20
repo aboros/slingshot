@@ -151,6 +151,15 @@ Source: the Paper file "Slingshot World - Proposal" (issue #19). Delivered in fo
 - **Preview page:** `/[locale]/dev/components` shows every component in light and dark. It is a 404 in production unless `COMPONENT_PREVIEW=1`; `pnpm dev` and the e2e server have it. Its sample text is not translated (developer tool, not product UI). Check new components there.
 - Components that need words (labels, `aria-label`s) take them as props, already translated by the caller.
 
+## UI redesign: public pages and leaderboard (UI-2)
+
+- Restyled with the UI-1 components: home, `/tournaments` (status chips in the URL: `?status=live|open|finished`), tournament detail (open: sign-up card, live: leaderboard button plus top 3, finished: podium and print links), login, WSA (`?cat=men|women`, the period form is an Accordion), shooter page (stat tiles from the shown history), 404 and error.
+- `<main>` still has `px-4`, so full-bleed components (`PageHeader`, `ListRow`, `ProfileHeader`, ...) get `className="px-0"` or `-mx-4` on those pages. This goes away when every page is migrated (PR 4).
+- Leaderboard: rows are `ListRow` inside a native `<details>` (tap to expand: rounds, hits/shots, hit rate, shoot-off points; `data-entry` on the `<details>`). The category chips are shortcuts for the `cats` URL option; the "Filters" chip opens a bottom sheet (native `<dialog>`, `FilterSheet`) with the existing controls. Display mode is a fixed full-screen `.dark` board with `DisplayRow` and an auto-scroll on its own scroll container. The Realtime logic is unchanged.
+- `buttonVariants()` merges through `cn` now, so link-buttons (`<Link className={buttonVariants(...)}>`) get the variant's border and colour. The `outline` variant sets `text-foreground` (needed on a `.light` or `.dark` subtree).
+- `entries` has no foreign key to `tournaments`, so PostgREST cannot embed `entries(count)`: use `entryCounts()` in `src/lib/entry-count.ts`.
+- `StatusBadge` wraps the `Badge` component (tones `draft|open|live|finished`).
+
 ## i18n
 
 - No hard-coded user-facing strings. Every new string is added to **all four locales** in the same PR.

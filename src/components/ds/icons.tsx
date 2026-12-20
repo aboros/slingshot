@@ -48,3 +48,6 @@ export const MenuIcon = (p: SVGProps<SVGSVGElement>) => (
 export const SearchIcon = (p: SVGProps<SVGSVGElement>) => (
   <Icon d="M11 4a7 7 0 100 14 7 7 0 000-14zM20 20l-4-4" {...p} />
 );
+export const FilterIcon = (p: SVGProps<SVGSVGElement>) => (
+  <Icon d="M4 6h16M7 12h10M10 18h4" {...p} />
+);

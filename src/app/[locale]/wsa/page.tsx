@@ -1,8 +1,14 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import {
+  Accordion,
+  ChipLink,
+  Field,
+  fieldControlClass,
+  ListRow,
+  PageHeader,
+} from "@/components/ds";
 import { Link } from "@/i18n/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { loadWsaSource } from "@/lib/wsa-data";
@@ -36,109 +42,126 @@ export default async function WsaPage({
   const fmt = new Intl.DateTimeFormat(locale, { dateStyle: "medium" });
   const range = (y: number) => `/wsa?from=${y}-01-01&to=${y}-12-31`;
 
+  const cat = sp.cat === "women" ? "women" : "men";
+  const keep: Record<string, string> = {};
+  if ("from" in sp) keep.from = from;
+  if ("to" in sp) keep.to = to;
+  const rows = ranking[cat];
+
   return (
-    <div className="flex flex-col gap-5">
-      <h1 className="text-2xl font-semibold">{t("title")}</h1>
-      <p className="text-sm text-muted-foreground">{t("hint")}</p>
-
-      <form
-        method="get"
-        className="flex flex-wrap items-end gap-3 rounded-lg border p-3"
+    <div className="flex flex-col gap-4">
+      <PageHeader className="px-0" title={t("title")} subtitle={t("hint")} />
+      <nav
+        aria-label={t("categories")}
+        className="-mx-4 flex gap-2 overflow-x-auto px-4"
       >
-        <div className="flex flex-col gap-1">
-          <Label htmlFor="from">{t("from")}</Label>
-          <Input id="from" name="from" type="date" defaultValue={from} />
-        </div>
-        <div className="flex flex-col gap-1">
-          <Label htmlFor="to">{t("to")}</Label>
-          <Input id="to" name="to" type="date" defaultValue={to} />
-        </div>
-        <Button type="submit">{t("apply")}</Button>
-        <nav className="flex gap-3 text-sm" aria-label={t("shortcuts")}>
-          <Link href={range(year)} className="underline">
-            {t("thisYear")}
-          </Link>
-          <Link href={range(year - 1)} className="underline">
-            {t("lastYear")}
-          </Link>
-          <Link href="/wsa?from=&to=" className="underline">
-            {t("allTime")}
-          </Link>
-        </nav>
-      </form>
+        {(["men", "women"] as const).map((g) => (
+          <ChipLink
+            key={g}
+            href={{ pathname: "/wsa", query: { ...keep, cat: g } }}
+            selected={cat === g}
+          >
+            {tc(g)}
+          </ChipLink>
+        ))}
+      </nav>
 
-      {(["men", "women"] as const).map((g) => (
-        <section key={g} className="flex flex-col gap-2">
-          <h2 className="text-lg font-semibold">{tc(g)}</h2>
-          {ranking[g].length === 0 ? (
-            <p className="text-sm text-muted-foreground">{t("empty")}</p>
-          ) : (
-            <div className="overflow-x-auto rounded-lg border">
-              <table className="w-full text-left">
-                <thead className="bg-muted/50 text-sm">
-                  <tr>
-                    <th className="p-2">{t("rank")}</th>
-                    <th className="p-2">{t("name")}</th>
-                    <th className="p-2 text-right">{t("average")}</th>
-                    <th className="p-2 text-right">{t("tournaments")}</th>
-                    <th className="p-2 text-right">{t("shots")}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {ranking[g].map((r) => (
-                    <tr key={r.playerId} className="border-t align-top">
-                      <td className="p-2 font-medium">{r.rank}</td>
-                      <td className="p-2">
-                        {source.linkable.has(r.playerId) ? (
-                          <Link
-                            href={`/players/${r.playerId}`}
-                            className="underline"
-                          >
-                            {r.playerName}
-                          </Link>
-                        ) : (
-                          r.playerName
+      <Accordion
+        title={t("period")}
+        subtitle={from || to ? `${from || "…"} – ${to || "…"}` : t("allTime")}
+      >
+        <form method="get" className="flex flex-col gap-3">
+          <input type="hidden" name="cat" value={cat} />
+          <div className="flex gap-3">
+            <Field label={t("from")} htmlFor="from" className="flex-1">
+              <input
+                id="from"
+                name="from"
+                type="date"
+                defaultValue={from}
+                className={fieldControlClass}
+              />
+            </Field>
+            <Field label={t("to")} htmlFor="to" className="flex-1">
+              <input
+                id="to"
+                name="to"
+                type="date"
+                defaultValue={to}
+                className={fieldControlClass}
+              />
+            </Field>
+          </div>
+          <Button type="submit" size="primary">
+            {t("apply")}
+          </Button>
+          <nav className="flex flex-wrap gap-2" aria-label={t("shortcuts")}>
+            <ChipLink href={`${range(year)}&cat=${cat}`}>
+              {t("thisYear")}
+            </ChipLink>
+            <ChipLink href={`${range(year - 1)}&cat=${cat}`}>
+              {t("lastYear")}
+            </ChipLink>
+            <ChipLink href={`/wsa?from=&to=&cat=${cat}`}>
+              {t("allTime")}
+            </ChipLink>
+          </nav>
+        </form>
+      </Accordion>
+
+      <section className="flex flex-col">
+        <h2 className="sr-only">{tc(cat)}</h2>
+        {rows.length === 0 ? (
+          <p className="text-body text-muted-foreground">{t("empty")}</p>
+        ) : (
+          <ol className="-mx-4 flex flex-col">
+            {rows.map((r) => (
+              <li key={r.playerId} className="border-b">
+                <ListRow
+                  className="border-b-0"
+                  rank={r.rank}
+                  rankTone={r.rank === 1 ? "accent" : "default"}
+                  name={
+                    source.linkable.has(r.playerId) ? (
+                      <Link href={`/players/${r.playerId}`}>
+                        {r.playerName}
+                      </Link>
+                    ) : (
+                      r.playerName
+                    )
+                  }
+                  meta={`${t("tournamentsN", { count: r.tournaments })} · ${t("shotsN", { count: r.shots })}`}
+                  points={
+                    <span className="text-[20px]">{pct.format(r.average)}</span>
+                  }
+                />
+                <details className="px-4 pb-3 text-label text-muted-foreground">
+                  <summary className="flex min-h-touch cursor-pointer items-center">
+                    {t("breakdown")}
+                  </summary>
+                  <ul className="flex flex-col gap-1">
+                    {r.breakdown.map((b) => (
+                      <li key={b.tournamentId}>
+                        <Link
+                          href={`/tournaments/${b.tournamentId}`}
+                          className="font-medium text-foreground underline"
+                        >
+                          {source.tournaments[b.tournamentId]?.name}
+                        </Link>{" "}
+                        (
+                        {fmt.format(
+                          new Date(source.tournaments[b.tournamentId]?.date),
                         )}
-                        <details className="mt-1 text-sm text-muted-foreground">
-                          <summary className="cursor-pointer">
-                            {t("breakdown")}
-                          </summary>
-                          <ul className="mt-1 flex flex-col gap-0.5">
-                            {r.breakdown.map((b) => (
-                              <li key={b.tournamentId}>
-                                <Link
-                                  href={`/tournaments/${b.tournamentId}`}
-                                  className="underline"
-                                >
-                                  {source.tournaments[b.tournamentId]?.name}
-                                </Link>{" "}
-                                (
-                                {fmt.format(
-                                  new Date(
-                                    source.tournaments[b.tournamentId]?.date,
-                                  ),
-                                )}
-                                ): {b.hits}/{b.shots} · {pct.format(b.rate)}
-                              </li>
-                            ))}
-                          </ul>
-                        </details>
-                      </td>
-                      <td className="p-2 text-right font-semibold tabular-nums">
-                        {pct.format(r.average)}
-                      </td>
-                      <td className="p-2 text-right tabular-nums">
-                        {r.tournaments}
-                      </td>
-                      <td className="p-2 text-right tabular-nums">{r.shots}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </section>
-      ))}
+                        ): {b.hits}/{b.shots} · {pct.format(b.rate)}
+                      </li>
+                    ))}
+                  </ul>
+                </details>
+              </li>
+            ))}
+          </ol>
+        )}
+      </section>
     </div>
   );
 }

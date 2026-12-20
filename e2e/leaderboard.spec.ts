@@ -34,7 +34,8 @@ test("an anonymous observer sees new shots live, and the filters live in the URL
     .eq("id", pl!.player_id);
 
   const observer = await (await browser.newContext({ baseURL })).newPage();
-  const row = (name: string) => observer.locator("tr", { hasText: name });
+  const row = (name: string) =>
+    observer.locator("[data-entry]", { hasText: name });
   await observer.goto(`/en/tournaments/${id}/leaderboard`);
   await expect(row(names[0])).toBeVisible();
   await expect(
@@ -50,13 +51,15 @@ test("an anonymous observer sees new shots live, and the filters live in the URL
     .insert(shots(id, entries[0], 1, [true, true, true]));
   if (error) throw error;
   await expect(row(names[0]).getByText("12")).toBeVisible({ timeout: 10_000 });
-  await expect(row(names[0]).getByText("1/2")).toBeVisible();
+  await expect(row(names[0]).getByText("1 of 2 rounds")).toBeVisible();
 
   // The second shooter has an unfinished round 1.
   await service.from("shots").insert(shots(id, entries[1], 1, [true, false]));
-  await expect(
-    row(names[1]).getByRole("cell", { name: "1/2", exact: true }),
-  ).toBeVisible({ timeout: 10_000 });
+  // Tap to expand: the details row shows hits/shots (1 hit of 2 shots).
+  await row(names[1]).locator("summary").click();
+  await expect(row(names[1]).getByText("1/2", { exact: true })).toBeVisible({
+    timeout: 10_000,
+  });
 
   // "After round 1" lists only entries that finished it.
   await observer.goto(`/en/tournaments/${id}/leaderboard?mode=after&round=1`);
@@ -65,6 +68,7 @@ test("an anonymous observer sees new shots live, and the filters live in the URL
 
   // Controls write the URL, and it survives a reload.
   await observer.goto(`/en/tournaments/${id}/leaderboard`);
+  await observer.getByRole("button", { name: "Filters" }).click();
   await observer.getByRole("button", { name: "After round" }).click();
   await expect(observer).toHaveURL(/mode=after&round=1/);
   await observer.getByLabel("Minimum rounds finished").selectOption("1");
@@ -74,9 +78,15 @@ test("an anonymous observer sees new shots live, and the filters live in the URL
   await expect(row(names[1])).toHaveCount(0);
 
   // Display mode hides the controls.
+  await observer.getByRole("button", { name: "Filters" }).click();
   await observer.getByRole("button", { name: "Display mode" }).click();
   await expect(observer).toHaveURL(/display=1/);
-  await expect(observer.getByRole("button", { name: "Live" })).toHaveCount(0);
+  await expect(
+    observer.getByRole("button", { name: "Exit display mode" }),
+  ).toBeVisible();
+  await expect(observer.getByRole("button", { name: "Filters" })).toHaveCount(
+    0,
+  );
 });
 
 test("a draft tournament has no public leaderboard", async ({ browser }) => {
