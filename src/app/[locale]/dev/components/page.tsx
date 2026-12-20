@@ -38,6 +38,7 @@ import {
   Spinner,
   SubmitButton,
 } from "@/components/ds";
+import { SideMenuPreview } from "./side-menu-preview";
 
 // Developer-only page: it shows every shared component in light and dark so
 // they can be checked next to the Paper file. It is not part of the product,
@@ -333,6 +334,9 @@ function Gallery() {
           done
           doneLabel="Done"
         />
+      </Section>
+      <Section title="Side menu">
+        <SideMenuPreview label="Open side menu" />
       </Section>
       <Section title="Bars">
         <div className="-mx-4 flex flex-col">
