@@ -1,11 +1,12 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { Button, buttonVariants } from "@/components/ui/button";
-import { Link } from "@/i18n/navigation";
+import { ChipLink } from "@/components/ds";
+import { Button } from "@/components/ui/button";
 import { requireViewer } from "@/lib/auth";
 import { loadBoardConfig } from "@/lib/scoring-data";
 import { createClient } from "@/lib/supabase/server";
 import { targetLabel } from "@/lib/targets";
 import { computeEntryStats, isRoundFinished } from "@/rules";
+import { ScoreNav } from "../../../score/score-nav";
 import { addForfeit, correctShot, voidForfeit, voidShot } from "../../actions";
 
 const OK = new Set([
@@ -69,10 +70,10 @@ export default async function ShotsPage({
   const live = tournament?.status === "live";
 
   return (
-    <div className="flex flex-col gap-5">
-      <p className="text-sm text-muted-foreground">{t("hint")}</p>
+    <div className="flex min-h-[calc(100dvh-8rem)] flex-col gap-5">
+      <p className="text-label text-muted-foreground">{t("hint")}</p>
       {!live && (
-        <p role="alert" className="text-sm text-destructive">
+        <p role="alert" className="text-body font-semibold text-miss">
           {t("notLive")}
         </p>
       )}
@@ -81,8 +82,8 @@ export default async function ShotsPage({
           role={OK.has(result) ? "status" : "alert"}
           className={
             OK.has(result)
-              ? "text-sm text-green-700 dark:text-green-400"
-              : "text-sm text-destructive"
+              ? "rounded-lg bg-hit-soft p-3 text-label font-semibold text-hit-text"
+              : "rounded-lg bg-miss-soft p-3 text-label font-semibold text-miss"
           }
         >
           {to.has(`results.${result}`)
@@ -91,31 +92,28 @@ export default async function ShotsPage({
         </p>
       )}
 
-      <section className="flex flex-col gap-2 rounded-lg border p-4">
-        <h2 className="text-lg font-semibold">{t("pickShooter")}</h2>
+      <section className="flex flex-col gap-3 rounded-lg border-[1.5px] p-4">
+        <h2 className="text-lead font-bold">{t("pickShooter")}</h2>
         <ul className="flex flex-wrap gap-2">
           {config.entries.map((e) => (
             <li key={e.id}>
-              <Link
+              <ChipLink
                 href={{
                   pathname: `/organiser/${id}/shots`,
                   query: { entry: e.id },
                 }}
-                className={buttonVariants({
-                  variant: e.id === entry?.id ? "default" : "outline",
-                  size: "sm",
-                })}
+                selected={e.id === entry?.id}
               >
                 {e.name}
-              </Link>
+              </ChipLink>
             </li>
           ))}
         </ul>
       </section>
 
       {entry && category && (
-        <section className="flex flex-col gap-4 rounded-lg border p-4">
-          <h2 className="text-lg font-semibold">
+        <section className="flex flex-col gap-4 rounded-lg border-[1.5px] p-4">
+          <h2 className="text-lead font-bold">
             {entry.name} · {category.label}
           </h2>
           {category.rounds.map((r) => {
@@ -139,7 +137,7 @@ export default async function ShotsPage({
             );
             return (
               <div key={r.number} className="flex flex-col gap-2">
-                <h3 className="font-medium">
+                <h3 className="text-body font-semibold">
                   {t("round", { n: r.number })}
                   {r.multiplier > 1 && ` (×${r.multiplier})`} ·{" "}
                   {fo
@@ -163,7 +161,7 @@ export default async function ShotsPage({
                     return (
                       <li
                         key={p}
-                        className="flex flex-wrap items-center justify-between gap-2 text-sm"
+                        className="flex flex-wrap items-center justify-between gap-2 text-body"
                       >
                         <span>
                           {p + 1}. {targetLabel(target)} —{" "}
@@ -179,14 +177,22 @@ export default async function ShotsPage({
                                 name="hit"
                                 value={String(!s.hit)}
                               />
-                              <Button type="submit" variant="outline" size="sm">
+                              <Button
+                                type="submit"
+                                variant="outline"
+                                size="touch"
+                              >
                                 {s.hit ? t("setMiss") : t("setHit")}
                               </Button>
                             </form>
                             <form action={voidShot}>
                               {hidden}
                               <input type="hidden" name="shot" value={s.id} />
-                              <Button type="submit" variant="outline" size="sm">
+                              <Button
+                                type="submit"
+                                variant="outline"
+                                size="touch"
+                              >
                                 {t("clear")}
                               </Button>
                             </form>
@@ -200,7 +206,7 @@ export default async function ShotsPage({
                   <form action={voidForfeit}>
                     {hidden}
                     <input type="hidden" name="forfeit" value={fo.id} />
-                    <Button type="submit" variant="outline" size="sm">
+                    <Button type="submit" variant="outline" size="touch">
                       {t("undoForfeit")}
                     </Button>
                   </form>
@@ -209,7 +215,7 @@ export default async function ShotsPage({
                   <form action={addForfeit}>
                     {hidden}
                     <input type="hidden" name="round" value={r.number} />
-                    <Button type="submit" variant="outline" size="sm">
+                    <Button type="submit" variant="outline" size="touch">
                       {t("forfeit")}
                     </Button>
                   </form>
@@ -219,6 +225,7 @@ export default async function ShotsPage({
           })}
         </section>
       )}
+      <ScoreNav tournamentId={id} active="corrections" manager />
     </div>
   );
 }

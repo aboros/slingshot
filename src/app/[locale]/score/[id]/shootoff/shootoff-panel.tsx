@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
+import { ScoreButton } from "@/components/ds";
 import { Button } from "@/components/ui/button";
 import { createClient } from "@/lib/supabase/client";
 
@@ -88,21 +89,28 @@ export function ShootoffPanel({ group }: { group: GroupView }) {
     );
 
   return (
-    <section className="flex flex-col gap-3 rounded-lg border p-4">
-      <h2 className="font-semibold">
-        {group.category} · {t("tiedOn", { n: group.entries[0]?.points ?? 0 })}
-      </h2>
-      <p className="text-sm">{group.entries.map((e) => e.name).join(", ")}</p>
+    <section className="flex flex-col gap-3">
+      <div className="rounded-lg bg-warn-soft p-4 text-warn-text">
+        <h2 className="text-body font-bold">
+          {group.category} · {t("tieBanner", { n: group.entries.length })}
+        </h2>
+        <p className="text-label">
+          {t("tiedOn", { n: group.entries[0]?.points ?? 0 })}
+        </p>
+      </div>
 
       {!so ? (
-        <div>
-          <Button size="lg" disabled={busy} onClick={start}>
+        <>
+          <p className="text-body">
+            {group.entries.map((e) => e.name).join(", ")}
+          </p>
+          <Button size="primary" disabled={busy} onClick={start}>
             {t("startShootoff")}
           </Button>
-        </div>
+        </>
       ) : (
         <div className="flex flex-col gap-3">
-          <p className="text-sm text-muted-foreground">
+          <p className="text-label font-semibold text-muted-foreground">
             {t("shootoffRound", { n: so.round })}
           </p>
           {so.members.map((m) => {
@@ -114,11 +122,11 @@ export function ShootoffPanel({ group }: { group: GroupView }) {
             return (
               <div
                 key={m.entryId}
-                className="flex flex-col gap-2 rounded border p-3"
+                className="flex flex-col gap-3 rounded-lg border-[1.5px] p-4"
               >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="font-medium">{m.name}</span>
-                  <span className="text-sm">
+                <div className="flex flex-col gap-1">
+                  <span className="text-lead font-semibold">{m.name}</span>
+                  <span className="text-label text-muted-foreground">
                     {so.lineLabels
                       .map((label, i) => {
                         const s = live.find((x) => x.position === i + 1);
@@ -127,51 +135,51 @@ export function ShootoffPanel({ group }: { group: GroupView }) {
                       .join(" · ")}
                   </span>
                 </div>
-                <div className="flex flex-wrap gap-2">
-                  {next >= 0 && (
-                    <>
-                      <Button
-                        className="h-14 bg-green-600 px-6 text-white hover:bg-green-700"
-                        disabled={busy}
-                        onClick={() => record(m.entryId, next + 1, true)}
-                      >
-                        {t("hit")} · {so.lineLabels[next]}
-                      </Button>
-                      <Button
-                        variant="destructive"
-                        className="h-14 px-6"
-                        disabled={busy}
-                        onClick={() => record(m.entryId, next + 1, false)}
-                      >
-                        {t("miss")}
-                      </Button>
-                    </>
-                  )}
-                  {last && (
-                    <Button
-                      variant="outline"
-                      className="h-14"
+                {next >= 0 && (
+                  <div className="flex gap-3">
+                    <ScoreButton
+                      kind="hit"
+                      size="compact"
                       disabled={busy}
-                      onClick={() => undo(last.id)}
+                      onClick={() => record(m.entryId, next + 1, true)}
                     >
-                      {t("undo")}
-                    </Button>
-                  )}
-                </div>
+                      {t("hit")} · {so.lineLabels[next]}
+                    </ScoreButton>
+                    <ScoreButton
+                      kind="miss"
+                      size="compact"
+                      disabled={busy}
+                      onClick={() => record(m.entryId, next + 1, false)}
+                    >
+                      {t("miss")}
+                    </ScoreButton>
+                  </div>
+                )}
+                {last && (
+                  <Button
+                    variant="outline"
+                    size="touch"
+                    disabled={busy}
+                    onClick={() => undo(last.id)}
+                  >
+                    {t("undo")}
+                  </Button>
+                )}
               </div>
             );
           })}
           {so.canRepeat && (
-            <div>
-              <Button size="lg" disabled={busy} onClick={repeat}>
-                {t("anotherRound")}
-              </Button>
-            </div>
+            <Button size="primary" disabled={busy} onClick={repeat}>
+              {t("anotherRound")}
+            </Button>
           )}
         </div>
       )}
       {error && (
-        <p role="alert" className="text-sm text-destructive">
+        <p
+          role="alert"
+          className="rounded-lg bg-miss-soft p-3 text-label font-semibold text-miss"
+        >
           {error}
         </p>
       )}

@@ -200,6 +200,7 @@ function Gallery() {
         />
         <div className="flex gap-2">
           <SlotTile state="done">S1</SlotTile>
+          <SlotTile state="miss">S2</SlotTile>
           <SlotTile state="now">S2</SlotTile>
           <SlotTile state="next">S3</SlotTile>
         </div>

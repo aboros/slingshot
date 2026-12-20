@@ -1,5 +1,11 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import type { PointsTable, RoundDef } from "@/rules";
+import {
+  computeEntryStats,
+  type Forfeit,
+  type PointsTable,
+  type RoundDef,
+  type Shot,
+} from "@/rules";
 import type { Database } from "@/lib/supabase/database.types";
 
 /** Serializable setup of a tournament for the scoring, shoot-off and correction screens. */
@@ -137,4 +143,50 @@ export async function loadAllForfeits(supabase: Db, tournamentId: string) {
     .eq("tournament_id", tournamentId)
     .is("voided_at", null);
   return data ?? [];
+}
+
+/** Rounds finished and points per entry, for the shooter list and the index. Derived by the rules module. */
+export type EntryProgress = { rounds: number; points: number };
+
+export async function loadProgress(
+  supabase: Db,
+  config: BoardConfig,
+): Promise<Record<string, EntryProgress>> {
+  const [shots, forfeits] = await Promise.all([
+    loadAllShots(supabase, config.tournamentId),
+    loadAllForfeits(supabase, config.tournamentId),
+  ]);
+  const shotsBy = new Map<string, Shot[]>();
+  for (const s of shots) {
+    const list = shotsBy.get(s.entry_id) ?? [];
+    list.push({
+      entryId: s.entry_id,
+      round: s.round_number,
+      position: s.position,
+      hit: s.hit,
+    });
+    shotsBy.set(s.entry_id, list);
+  }
+  const forfeitsBy = new Map<string, Forfeit[]>();
+  for (const f of forfeits) {
+    const list = forfeitsBy.get(f.entry_id) ?? [];
+    list.push({ entryId: f.entry_id, round: f.round_number });
+    forfeitsBy.set(f.entry_id, list);
+  }
+  const out: Record<string, EntryProgress> = {};
+  for (const e of config.entries) {
+    const cat = config.categories.find((c) => c.id === e.categoryId);
+    if (!cat) continue;
+    const stats = computeEntryStats(
+      {
+        entryId: e.id,
+        shots: shotsBy.get(e.id) ?? [],
+        forfeits: forfeitsBy.get(e.id) ?? [],
+      },
+      cat.rounds,
+      cat.points,
+    );
+    out[e.id] = { rounds: stats.roundsFinished, points: stats.basePoints };
+  }
+  return out;
 }

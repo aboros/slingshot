@@ -7,12 +7,23 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
+import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import {
+  Chip,
+  ChevronLeftIcon,
+  CheckIcon,
+  ScoreButton,
+  ScoreSummary,
+  SearchField,
+  ShooterRow,
+  SlotTile,
+} from "@/components/ds";
+import { matchesName } from "@/lib/name-search";
 import { createClient } from "@/lib/supabase/client";
 import { targetLabel } from "@/lib/targets";
-import type { BoardConfig } from "@/lib/scoring-data";
+import type { BoardConfig, EntryProgress } from "@/lib/scoring-data";
 import {
   computeEntryStats,
   isRoundFinished,
@@ -34,16 +45,29 @@ const MAX_SLOTS = 3;
 const dbErrorCode = (m: string) => m.match(/^([a-z_]+)(?::|$)/)?.[1] ?? null;
 
 /** Renders only in the browser: the slots come from localStorage, which the server cannot see. */
-export function ScoringBoard({ config }: { config: BoardConfig }) {
+export function ScoringBoard({
+  config,
+  progress,
+}: {
+  config: BoardConfig;
+  progress: Record<string, EntryProgress>;
+}) {
   const mounted = useSyncExternalStore(
     () => () => {},
     () => true,
     () => false,
   );
-  return mounted ? <Board config={config} /> : null;
+  return mounted ? <Board config={config} progress={progress} /> : null;
 }
 
-function Board({ config }: { config: BoardConfig }) {
+function Board({
+  config,
+  progress,
+}: {
+  config: BoardConfig;
+  progress: Record<string, EntryProgress>;
+}) {
+  const router = useRouter();
   const storeKey = `score-slots-${config.tournamentId}`;
   const [slots, setSlots] = useState<Slot[]>(() => {
     try {
@@ -65,38 +89,55 @@ function Board({ config }: { config: BoardConfig }) {
   }, [slots, storeKey]);
 
   const t = useTranslations("Score");
+  const [active, setActive] = useState(0);
+  const current = Math.min(active, slots.length - 1);
   const update = (i: number, patch: Partial<Slot>) =>
     setSlots((s) => s.map((x, j) => (j === i ? { ...x, ...patch } : x)));
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-        {slots.map((slot, i) => (
-          <SlotPanel
-            key={`${i}-${slot.entryId}`}
-            index={i}
-            config={config}
-            slot={slot}
-            onChange={(p) => update(i, p)}
-            onRemove={
-              slots.length > 1
-                ? () => setSlots((s) => s.filter((_, j) => j !== i))
-                : undefined
-            }
-          />
-        ))}
-      </div>
-      {slots.length < MAX_SLOTS && (
-        <div>
-          <Button
-            variant="outline"
-            onClick={() =>
-              setSlots((s) => [...s, { entryId: null, round: null }])
-            }
-          >
-            {t("addSlot")}
-          </Button>
+      {slots.length > 1 && (
+        <div className="flex flex-wrap gap-2" role="group">
+          {slots.map((slot, i) => (
+            <Chip key={i} selected={i === current} onClick={() => setActive(i)}>
+              {t("slot", { n: i + 1 })}
+              {slot.entryId && <CheckIcon className="size-4" aria-hidden />}
+            </Chip>
+          ))}
         </div>
+      )}
+      <SlotPanel
+        key={`${current}-${slots[current].entryId}`}
+        index={current}
+        config={config}
+        progress={progress}
+        slot={slots[current]}
+        onChange={(p) => {
+          // Back at the list: re-read the server so progress is current.
+          if (p.entryId === null) router.refresh();
+          update(current, p);
+        }}
+        onRemove={
+          slots.length > 1
+            ? () => {
+                setSlots((s) => s.filter((_, j) => j !== current));
+                setActive(0);
+              }
+            : undefined
+        }
+      />
+      {slots.length < MAX_SLOTS && (
+        <Button
+          variant="ghost"
+          size="touch"
+          className="self-start"
+          onClick={() => {
+            setSlots((s) => [...s, { entryId: null, round: null }]);
+            setActive(slots.length);
+          }}
+        >
+          {t("addSlot")}
+        </Button>
       )}
     </div>
   );
@@ -105,12 +146,14 @@ function Board({ config }: { config: BoardConfig }) {
 function SlotPanel({
   index,
   config,
+  progress,
   slot,
   onChange,
   onRemove,
 }: {
   index: number;
   config: BoardConfig;
+  progress: Record<string, EntryProgress>;
   slot: Slot;
   onChange: (p: Partial<Slot>) => void;
   onRemove?: () => void;
@@ -124,6 +167,7 @@ function SlotPanel({
   const [busy, setBusy] = useState(false);
   const [confirmForfeit, setConfirmForfeit] = useState(false);
   const [query, setQuery] = useState("");
+  const [tab, setTab] = useState<"todo" | "done">("todo");
 
   const entry = config.entries.find((e) => e.id === slot.entryId) ?? null;
   const category = entry
@@ -310,235 +354,334 @@ function SlotPanel({
         )
       : null;
 
-  const matches = config.entries
-    .filter((e) => e.name.toLowerCase().includes(query.trim().toLowerCase()))
-    .slice(0, 30);
   const heading = t("slot", { n: index + 1 });
-
-  return (
-    <section
-      aria-label={heading}
-      className="flex flex-col gap-3 rounded-lg border p-4"
+  const roundsTotal = category?.rounds.length ?? 0;
+  const roundIndex =
+    category && round
+      ? category.rounds.findIndex((r) => r.number === round.number) + 1
+      : 0;
+  const messageBox = message && (
+    <p
+      role={message.ok ? "status" : "alert"}
+      className="rounded-lg bg-miss-soft p-3 text-label font-semibold text-miss"
     >
-      <div className="flex items-center justify-between gap-2">
-        <h2 className="font-semibold">{heading}</h2>
-        <div className="flex gap-2">
-          {entry && (
+      {message.text}
+    </p>
+  );
+
+  // --- Pick a shooter.
+  if (!entry) {
+    const isDone = (e: BoardConfig["entries"][number]) => {
+      const cat = config.categories.find((c) => c.id === e.categoryId);
+      return (
+        !!cat &&
+        cat.rounds.length > 0 &&
+        (progress[e.id]?.rounds ?? 0) >= cat.rounds.length
+      );
+    };
+    const todo = config.entries.filter((e) => !isDone(e));
+    const done = config.entries.filter(isDone);
+    const matches = (tab === "done" ? done : todo)
+      .filter((e) => matchesName(query, e.name))
+      .slice(0, 100);
+    return (
+      <section aria-label={heading} className="flex flex-col gap-4">
+        <h2 className="text-lead font-bold">{t("pickTitle")}</h2>
+        <SearchField
+          aria-label={t("search")}
+          placeholder={t("search")}
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+        />
+        <div className="flex flex-wrap gap-2">
+          <Chip selected={tab === "todo"} onClick={() => setTab("todo")}>
+            {t("toShoot", { n: todo.length })}
+          </Chip>
+          <Chip selected={tab === "done"} onClick={() => setTab("done")}>
+            {t("doneTab", { n: done.length })}
+          </Chip>
+        </div>
+        <ul className="flex flex-col gap-3">
+          {matches.map((e) => {
+            const cat = config.categories.find((c) => c.id === e.categoryId);
+            const finishedAll = isDone(e);
+            return (
+              <li key={e.id}>
+                <button
+                  type="button"
+                  className="block w-full text-left"
+                  onClick={() => onChange({ entryId: e.id, round: null })}
+                >
+                  <ShooterRow
+                    name={e.name}
+                    meta={
+                      finishedAll
+                        ? t("doneMeta", {
+                            category: cat?.label ?? "",
+                            n: progress[e.id]?.points ?? 0,
+                          })
+                        : cat?.label
+                    }
+                    progress={progress[e.id]?.rounds ?? 0}
+                    total={cat?.rounds.length ?? 0}
+                    done={finishedAll}
+                    doneLabel={t("done")}
+                  />
+                </button>
+              </li>
+            );
+          })}
+          {matches.length === 0 && (
+            <li className="text-body text-muted-foreground">{t("noMatch")}</li>
+          )}
+        </ul>
+        {onRemove && (
+          <Button variant="ghost" size="touch" onClick={onRemove}>
+            {t("removeSlot")}
+          </Button>
+        )}
+      </section>
+    );
+  }
+
+  const next =
+    category && data
+      ? nextUnfinishedRound(category.rounds, data.shots, data.forfeits)
+      : null;
+  const changeShooter = () => onChange({ entryId: null, round: null });
+
+  // --- Round finished.
+  if (round && data && category && finished && !forfeited) {
+    return (
+      <section aria-label={heading} className="flex flex-col gap-6 pt-4">
+        <div
+          role="status"
+          className="flex flex-col items-center gap-3 text-center"
+        >
+          <div className="flex size-24 items-center justify-center rounded-pill bg-hit-soft text-hit">
+            <CheckIcon className="size-12" strokeWidth={3} />
+          </div>
+          <h2 className="text-heading font-bold">
+            {t("roundFinished", { n: round.number })}
+          </h2>
+          <p className="text-body text-muted-foreground">
+            {t("scored", { name: entry.name })}
+          </p>
+          <p className="font-mono text-[72px] leading-none font-bold">
+            {roundPoints(round, data.shots, category.points)}
+          </p>
+          <p className="text-label text-muted-foreground">
+            {t("totalLine", {
+              points: total?.points ?? 0,
+              done: total?.roundsFinished ?? 0,
+              total: roundsTotal,
+            })}
+          </p>
+        </div>
+        <div className="flex flex-col gap-3">
+          {next !== null ? (
             <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => onChange({ entryId: null, round: null })}
+              size="primary"
+              onClick={() => {
+                setMessage(null);
+                onChange({ round: next });
+              }}
             >
+              {t("nextRound", { n: next })}
+            </Button>
+          ) : (
+            <Button size="primary" onClick={changeShooter}>
+              {t("nextShooter")}
+            </Button>
+          )}
+          {next !== null && (
+            <Button variant="outline" size="touch" onClick={changeShooter}>
               {t("changeShooter")}
             </Button>
           )}
-          {onRemove && (
-            <Button variant="ghost" size="sm" onClick={onRemove}>
-              {t("removeSlot")}
-            </Button>
-          )}
+          <Button variant="ghost" size="touch" disabled={busy} onClick={undo}>
+            {t("undo")}
+          </Button>
         </div>
+        {messageBox}
+      </section>
+    );
+  }
+
+  // --- Shooting.
+  return (
+    <section aria-label={heading} className="flex flex-col gap-4">
+      <div className="-mx-2 flex items-center gap-1">
+        <button
+          type="button"
+          aria-label={t("changeShooter")}
+          onClick={changeShooter}
+          className="flex size-touch items-center justify-center rounded-pill"
+        >
+          <ChevronLeftIcon strokeWidth={2.2} />
+        </button>
+        <span className="flex-1 text-label text-muted-foreground">
+          {heading}
+        </span>
+        {onRemove && (
+          <Button variant="ghost" size="touch" onClick={onRemove}>
+            {t("removeSlot")}
+          </Button>
+        )}
       </div>
 
-      {!entry ? (
-        <div className="flex flex-col gap-2">
-          <Input
-            aria-label={t("search")}
-            placeholder={t("search")}
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-          />
-          <ul className="flex max-h-80 flex-col gap-2 overflow-y-auto">
-            {matches.map((e) => (
-              <li key={e.id}>
-                <Button
-                  variant="outline"
-                  className="h-12 w-full justify-between text-base"
-                  onClick={() => onChange({ entryId: e.id, round: null })}
-                >
-                  <span>{e.name}</span>
-                  <span className="text-xs text-muted-foreground">
-                    {
-                      config.categories.find((c) => c.id === e.categoryId)
-                        ?.label
-                    }
-                  </span>
-                </Button>
-              </li>
-            ))}
-            {matches.length === 0 && (
-              <li className="text-sm text-muted-foreground">{t("noMatch")}</li>
-            )}
-          </ul>
-        </div>
-      ) : (
-        <>
-          <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <span className="text-lg font-medium">{entry.name}</span>
-            <span className="text-sm text-muted-foreground">
-              {category?.label}
-              {total && ` · ${t("points", { n: total.points })}`}
-            </span>
-          </div>
+      <ScoreSummary
+        className="px-0 pt-0"
+        name={entry.name}
+        meta={t("roundOf", {
+          category: category?.label ?? "",
+          n: roundIndex,
+          total: roundsTotal,
+        })}
+        points={total ? total.points : "–"}
+        unit={t("pointsUnit")}
+      />
 
-          <div
-            className="flex flex-wrap gap-2"
-            role="group"
-            aria-label={t("round")}
-          >
-            {category?.rounds.map((r) => {
-              const done =
-                data && isRoundFinished(r, data.shots, data.forfeits);
+      <div
+        className="-mx-4 flex gap-2 overflow-x-auto px-4"
+        role="group"
+        aria-label={t("round")}
+      >
+        {category?.rounds.map((r) => {
+          const roundDone =
+            data && isRoundFinished(r, data.shots, data.forfeits);
+          return (
+            <Chip
+              key={r.number}
+              shape="tab"
+              selected={r.number === slot.round}
+              aria-label={
+                roundDone
+                  ? t("roundNDone", { n: r.number })
+                  : t("roundN", { n: r.number })
+              }
+              onClick={() => {
+                setConfirmForfeit(false);
+                setMessage(null);
+                onChange({ round: r.number });
+              }}
+            >
+              {t("roundShort", { n: r.number })}
+              {roundDone && <CheckIcon className="size-4" strokeWidth={3} />}
+            </Chip>
+          );
+        })}
+      </div>
+
+      {round && data && (
+        <>
+          <ol className="flex flex-wrap gap-2" aria-label={t("targets")}>
+            {round.targetLine.map((target, p) => {
+              const s = shotsInRound.find((x) => x.position === p + 1);
+              const isNext = !forfeited && pos === p + 1;
+              const state = s
+                ? s.hit
+                  ? "done"
+                  : "miss"
+                : isNext
+                  ? "now"
+                  : "next";
               return (
-                <Button
-                  key={r.number}
-                  size="sm"
-                  variant={r.number === slot.round ? "default" : "outline"}
-                  aria-pressed={r.number === slot.round}
-                  onClick={() => {
-                    setConfirmForfeit(false);
-                    setMessage(null);
-                    onChange({ round: r.number });
-                  }}
+                <li
+                  key={p}
+                  data-state={
+                    s ? (s.hit ? "hit" : "miss") : isNext ? "next" : "open"
+                  }
+                  className="flex min-w-20 flex-1"
                 >
-                  {t("roundN", { n: r.number })}
-                  {done ? " ✓" : ""}
-                </Button>
+                  <SlotTile state={state}>
+                    {targetLabel(target)}
+                    <span className="sr-only">
+                      {s
+                        ? s.hit
+                          ? t("hit")
+                          : t("miss")
+                        : isNext
+                          ? t("slotNext")
+                          : ""}
+                    </span>
+                  </SlotTile>
+                </li>
               );
             })}
-          </div>
+          </ol>
 
-          {round && data && (
-            <>
-              <ol className="flex flex-wrap gap-1.5" aria-label={t("targets")}>
-                {round.targetLine.map((target, p) => {
-                  const s = shotsInRound.find((x) => x.position === p + 1);
-                  const current = !forfeited && pos === p + 1;
-                  return (
-                    <li
-                      key={p}
-                      data-state={
-                        s ? (s.hit ? "hit" : "miss") : current ? "next" : "open"
-                      }
-                      className={
-                        "rounded border px-2 py-1 text-sm " +
-                        (s?.hit
-                          ? "border-green-600 bg-green-100 dark:bg-green-950"
-                          : s
-                            ? "border-red-600 bg-red-100 dark:bg-red-950"
-                            : current
-                              ? "border-primary ring-2 ring-primary"
-                              : "text-muted-foreground")
-                      }
-                    >
-                      {targetLabel(target)}
-                      {s ? (s.hit ? " ✓" : " ✗") : ""}
-                    </li>
-                  );
-                })}
-              </ol>
-
-              {forfeited ? (
-                <div className="flex flex-col gap-2">
-                  <p className="text-sm font-medium">{t("forfeited")}</p>
+          {forfeited ? (
+            <div className="flex flex-col gap-3">
+              <p
+                role="status"
+                className="rounded-lg bg-warn-soft p-4 text-body font-semibold text-warn-text"
+              >
+                {t("forfeited")}
+              </p>
+              <Button
+                variant="outline"
+                size="touch"
+                disabled={busy}
+                onClick={undoForfeit}
+              >
+                {t("undoForfeit")}
+              </Button>
+            </div>
+          ) : (
+            <div className="flex flex-col gap-4">
+              <p className="text-body text-muted-foreground">
+                {pos !== null &&
+                  t("shooting", {
+                    target: targetLabel(round.targetLine[pos - 1]),
+                    points:
+                      (category!.points[round.targetLine[pos - 1]] ?? 0) *
+                      round.multiplier,
+                  })}
+                {round.multiplier > 1 && ` (×${round.multiplier})`}
+              </p>
+              <div className="flex gap-3">
+                <ScoreButton
+                  kind="hit"
+                  disabled={busy}
+                  onClick={() => record(true)}
+                >
+                  {t("hit")}
+                </ScoreButton>
+                <ScoreButton
+                  kind="miss"
+                  disabled={busy}
+                  onClick={() => record(false)}
+                >
+                  {t("miss")}
+                </ScoreButton>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <Button
+                  variant="outline"
+                  size="touch"
+                  className={shotsInRound.length === 0 ? "" : "col-span-2"}
+                  disabled={busy || shotsInRound.length === 0}
+                  onClick={undo}
+                >
+                  {t("undo")}
+                </Button>
+                {shotsInRound.length === 0 && (
                   <Button
-                    variant="outline"
-                    size="lg"
+                    variant={confirmForfeit ? "danger-outline" : "outline"}
+                    size="touch"
                     disabled={busy}
-                    onClick={undoForfeit}
+                    onClick={forfeit}
                   >
-                    {t("undoForfeit")}
+                    {confirmForfeit ? t("forfeitConfirm") : t("forfeit")}
                   </Button>
-                </div>
-              ) : finished ? (
-                <div className="flex flex-col gap-2">
-                  <p className="text-sm font-medium" role="status">
-                    {t("roundDone", {
-                      n: roundPoints(round, data.shots, category!.points),
-                    })}
-                  </p>
-                  <div className="flex gap-2">
-                    <Button
-                      variant="outline"
-                      size="lg"
-                      disabled={busy}
-                      onClick={undo}
-                    >
-                      {t("undo")}
-                    </Button>
-                    <Button
-                      size="lg"
-                      onClick={() => onChange({ entryId: null, round: null })}
-                    >
-                      {t("nextShooter")}
-                    </Button>
-                  </div>
-                </div>
-              ) : (
-                <div className="flex flex-col gap-3">
-                  <p className="text-sm text-muted-foreground">
-                    {pos !== null &&
-                      t("shooting", {
-                        target: targetLabel(round.targetLine[pos - 1]),
-                        points:
-                          (category!.points[round.targetLine[pos - 1]] ?? 0) *
-                          round.multiplier,
-                      })}
-                    {round.multiplier > 1 && ` (×${round.multiplier})`}
-                  </p>
-                  <div className="grid grid-cols-2 gap-3">
-                    <Button
-                      size="lg"
-                      className="h-20 bg-green-600 text-xl text-white hover:bg-green-700"
-                      disabled={busy}
-                      onClick={() => record(true)}
-                    >
-                      {t("hit")}
-                    </Button>
-                    <Button
-                      size="lg"
-                      variant="destructive"
-                      className="h-20 text-xl"
-                      disabled={busy}
-                      onClick={() => record(false)}
-                    >
-                      {t("miss")}
-                    </Button>
-                  </div>
-                  <div className="flex flex-wrap gap-2">
-                    <Button
-                      variant="outline"
-                      size="lg"
-                      disabled={busy || shotsInRound.length === 0}
-                      onClick={undo}
-                    >
-                      {t("undo")}
-                    </Button>
-                    {shotsInRound.length === 0 && (
-                      <Button
-                        variant={confirmForfeit ? "destructive" : "outline"}
-                        size="lg"
-                        disabled={busy}
-                        onClick={forfeit}
-                      >
-                        {confirmForfeit ? t("forfeitConfirm") : t("forfeit")}
-                      </Button>
-                    )}
-                  </div>
-                </div>
-              )}
-            </>
+                )}
+              </div>
+            </div>
           )}
         </>
       )}
-      {message && (
-        <p
-          role={message.ok ? "status" : "alert"}
-          className={message.ok ? "text-sm" : "text-sm text-destructive"}
-        >
-          {message.text}
-        </p>
-      )}
+      {messageBox}
     </section>
   );
 }

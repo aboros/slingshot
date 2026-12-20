@@ -160,6 +160,14 @@ Source: the Paper file "Slingshot World - Proposal" (issue #19). Delivered in fo
 - `entries` has no foreign key to `tournaments`, so PostgREST cannot embed `entries(count)`: use `entryCounts()` in `src/lib/entry-count.ts`.
 - `StatusBadge` wraps the `Badge` component (tones `draft|open|live|finished`).
 
+## UI redesign: scoring flow (UI-3)
+
+- Scoring screens use the UI-1 components: `ScoreButton` (Hit/Miss, at least 88px), `SlotTile` (done/miss/now/next; icon plus words for screen readers, never colour alone), `ShooterRow`, `ScoreSummary`, `AppBar`, `BottomNav`. The tab bar is `src/app/[locale]/score/score-nav.tsx` (Corrections only for managers; Board links to the public leaderboard).
+- The shooter list is split into "To shoot" and "Done" with progress. `loadProgress()` (`src/lib/scoring-data.ts`) derives rounds finished and points per entry through the rules module; the board gets it as a prop and calls `router.refresh()` when you go back to the list. Search is `matchesName()` (`src/lib/name-search.ts`): case, accents and word order do not matter; every typed word must match the start of a word.
+- A finished round shows a full "Round n finished" screen with "Next round (Rn)", "Change shooter" and a quiet Undo (so a wrong last shot can still be undone).
+- Up to three shooters per device are kept (M4): a chip row appears above the board when there is more than one; "Add another shooter" is under the board. The write path (client Supabase writes, duplicate-slot message, re-read after every write) is unchanged.
+- Shoot-offs and corrections use the same buttons and nav; the audit log page only got token and touch-size fixes (it belongs to the organiser screens, UI-4).
+
 ## i18n
 
 - No hard-coded user-facing strings. Every new string is added to **all four locales** in the same PR.

@@ -1,11 +1,12 @@
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { StatusBadge } from "@/components/status-badge";
-import { buttonVariants } from "@/components/ui/button";
+import { AppBar, ChevronLeftIcon } from "@/components/ds";
 import { Link, redirect } from "@/i18n/navigation";
 import { requireViewer } from "@/lib/auth";
-import { accessLevel, loadBoardConfig } from "@/lib/scoring-data";
+import { accessLevel, loadBoardConfig, loadProgress } from "@/lib/scoring-data";
 import { createClient } from "@/lib/supabase/server";
+import { ScoreNav } from "../score-nav";
 import { ScoringBoard } from "./scoring-board";
 
 export default async function ScorePage({
@@ -29,38 +30,38 @@ export default async function ScorePage({
   const config = await loadBoardConfig(supabase, id, viewer.id, (c) =>
     c.kind ? tc(c.kind as "men" | "women" | "kids") : (c.name ?? ""),
   );
+  const live = tournament.status === "live";
+  const progress = live ? await loadProgress(supabase, config) : {};
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-2xl font-semibold">{tournament.name}</h1>
-        <StatusBadge status={tournament.status} />
-      </div>
-      {tournament.status !== "live" ? (
-        <p role="alert" className="text-sm text-destructive">
+    <div className="flex min-h-[calc(100dvh-8rem)] flex-col gap-4">
+      <AppBar
+        className="-mx-4 -mt-4"
+        title={tournament.name}
+        subtitle={t("title")}
+        back={
+          <Link
+            href="/score"
+            aria-label={t("title")}
+            className="-ml-2 flex size-touch items-center justify-center"
+          >
+            <ChevronLeftIcon strokeWidth={2.2} />
+          </Link>
+        }
+        trailing={<StatusBadge status={tournament.status} />}
+      />
+      {live ? (
+        <ScoringBoard config={config} progress={progress} />
+      ) : (
+        <p role="alert" className="text-body font-semibold text-miss">
           {t("notLive")}
         </p>
-      ) : (
-        <>
-          <div className="flex flex-wrap gap-2">
-            <Link
-              href={`/score/${id}/shootoff`}
-              className={buttonVariants({ variant: "outline" })}
-            >
-              {t("shootoffLink")}
-            </Link>
-            {level === "manager" && (
-              <Link
-                href={`/organiser/${id}/shots`}
-                className={buttonVariants({ variant: "outline" })}
-              >
-                {t("correctionsLink")}
-              </Link>
-            )}
-          </div>
-          <ScoringBoard config={config} />
-        </>
       )}
+      <ScoreNav
+        tournamentId={id}
+        active="scoring"
+        manager={level === "manager"}
+      />
     </div>
   );
 }

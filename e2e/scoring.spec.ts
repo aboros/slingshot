@@ -124,12 +124,85 @@ test("tied shooters can shoot off until the tie is resolved", async ({
   await page.getByRole("button", { name: "Start shoot-off" }).click();
   await expect(page.getByText("Shoot-off round 1")).toBeVisible();
   // First shooter hits all three, second misses all three.
-  const first = page.locator("div.rounded.border", { hasText: names[0] });
-  const second = page.locator("div.rounded.border", { hasText: names[1] });
+  const card = (name: string) =>
+    page
+      .locator("section div")
+      .filter({ has: page.getByText(name, { exact: false }) })
+      .filter({ has: page.getByRole("button", { name: "Miss" }) })
+      .last();
+  const first = card(names[0]);
+  const second = card(names[1]);
   for (let i = 0; i < 3; i++) {
     await first.getByRole("button", { name: /^Hit/ }).click();
     await expect(first.getByText("✓")).toBeVisible();
     await second.getByRole("button", { name: "Miss" }).click();
   }
   await expect(page.getByText("No ties to resolve right now.")).toBeVisible();
+});
+
+test("scoring on a phone: round finished screen, Done list, big targets, name search", async ({
+  browser,
+}) => {
+  test.setTimeout(90_000);
+  const owner = await createUser("e2e-phone-org", { organiser: true });
+  const sc = await createUser("e2e-phone-scorer");
+  const { id, names } = await seedLiveTournament(owner.id, [sc.id], 2);
+  const page = await (
+    await browser.newContext({
+      baseURL,
+      viewport: { width: 390, height: 844 },
+    })
+  ).newPage();
+  await signIn(page, sc.email);
+
+  // The index shows progress.
+  await page.goto("/en/score");
+  await expect(page.getByText("2 shooters · 0 finished")).toBeVisible();
+
+  // Search ignores case and word order.
+  await page.goto(`/en/score/${id}`);
+  await page
+    .getByRole("searchbox")
+    .fill(names[1].toLowerCase().split(" ").reverse().join(" "));
+  await expect(page.getByRole("button", { name: names[0] })).toHaveCount(0);
+  await page.getByRole("searchbox").fill("");
+
+  await page.getByRole("button", { name: names[0] }).click();
+  const hit = page.getByRole("button", { name: "Hit", exact: true });
+  const miss = page.getByRole("button", { name: "Miss", exact: true });
+  // Hit and Miss are at least 88px; the other controls at least 48px.
+  for (const b of [hit, miss]) {
+    expect((await b.boundingBox())!.height).toBeGreaterThanOrEqual(88);
+  }
+  for (const name of ["Undo", "Skip round", "Change shooter"]) {
+    expect(
+      (await page.getByRole("button", { name }).boundingBox())!.height,
+    ).toBeGreaterThanOrEqual(48);
+  }
+
+  // Result is shown in words as well as colour: hit, miss, next.
+  await hit.click();
+  await expect(page.getByText("Next target: 7 cm")).toBeVisible();
+  await miss.click();
+  await hit.click();
+  await expect(page.getByText("Round 1 finished")).toBeVisible();
+  await expect(
+    page.getByText("8 points in total · 1 of 2 rounds"),
+  ).toBeVisible();
+
+  // Next round continues with the same shooter.
+  await page.getByRole("button", { name: "Next round (R2)" }).click();
+  await expect(page.getByText("Next target: 5 cm")).toBeVisible();
+
+  // Back at the list, the shooter is still to shoot (1 of 2 rounds).
+  await page.getByRole("button", { name: "Change shooter" }).click();
+  await expect(page.getByText("1/2")).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Done · 0/ })).toBeVisible();
+
+  // No sideways scrolling.
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth > window.innerWidth,
+    ),
+  ).toBe(false);
 });

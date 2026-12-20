@@ -1,8 +1,11 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { StatusBadge } from "@/components/status-badge";
+import { PageHeader } from "@/components/ds";
 import { buttonVariants } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { Link } from "@/i18n/navigation";
 import { requireViewer } from "@/lib/auth";
+import { loadBoardConfig, loadProgress } from "@/lib/scoring-data";
 import { createClient } from "@/lib/supabase/server";
 
 export default async function ScoreIndexPage({
@@ -27,28 +30,48 @@ export default async function ScoreIndexPage({
     (x) => viewer.isAdmin || x.owner_id === viewer.id || assigned.has(x.id),
   );
 
+  const cards = await Promise.all(
+    list.map(async (x) => {
+      const config = await loadBoardConfig(supabase, x.id, viewer.id, () => "");
+      const progress = await loadProgress(supabase, config);
+      const finished = config.entries.filter((e) => {
+        const cat = config.categories.find((c) => c.id === e.categoryId);
+        return (
+          !!cat &&
+          cat.rounds.length > 0 &&
+          (progress[e.id]?.rounds ?? 0) >= cat.rounds.length
+        );
+      }).length;
+      return { ...x, shooters: config.entries.length, finished };
+    }),
+  );
+
   return (
     <div className="flex flex-col gap-5">
-      <h1 className="text-2xl font-semibold">{t("title")}</h1>
-      {list.length === 0 ? (
-        <p className="text-muted-foreground">{t("none")}</p>
+      <PageHeader
+        className="px-0"
+        title={t("title")}
+        subtitle={t("subtitle")}
+      />
+      {cards.length === 0 ? (
+        <p className="text-body text-muted-foreground">{t("none")}</p>
       ) : (
-        <ul className="flex flex-col gap-3">
-          {list.map((x) => (
-            <li
-              key={x.id}
-              className="flex flex-wrap items-center justify-between gap-2 rounded-lg border p-4"
-            >
-              <div className="flex items-center gap-2">
-                <span className="font-medium">{x.name}</span>
+        <ul className="flex flex-col gap-4">
+          {cards.map((x) => (
+            <li key={x.id}>
+              <Card tone="live" className="gap-3 px-4">
                 <StatusBadge status={x.status} />
-              </div>
-              <Link
-                href={`/score/${x.id}`}
-                className={buttonVariants({ size: "lg" })}
-              >
-                {t("open")}
-              </Link>
+                <h2 className="text-lead font-bold">{x.name}</h2>
+                <p className="text-label text-muted-foreground">
+                  {t("indexMeta", { n: x.shooters, done: x.finished })}
+                </p>
+                <Link
+                  href={`/score/${x.id}`}
+                  className={buttonVariants({ size: "primary" })}
+                >
+                  {t("start")}
+                </Link>
+              </Card>
             </li>
           ))}
         </ul>

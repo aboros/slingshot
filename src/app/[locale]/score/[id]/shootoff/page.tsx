@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { buttonVariants } from "@/components/ui/button";
+import { AppBar, ChevronLeftIcon } from "@/components/ds";
 import { Link, redirect } from "@/i18n/navigation";
 import { requireViewer } from "@/lib/auth";
 import {
@@ -21,6 +21,7 @@ import {
   shootoffShotsPoints,
   type Shootoff,
 } from "@/rules";
+import { ScoreNav } from "../../score-nav";
 import { ShootoffPanel, type GroupView } from "./shootoff-panel";
 
 export default async function ShootoffPage({
@@ -38,8 +39,8 @@ export default async function ShootoffPage({
     .eq("id", id)
     .maybeSingle();
   if (!tournament) notFound();
-  if ((await accessLevel(supabase, viewer, tournament)) === "none")
-    redirect({ href: "/score", locale });
+  const level = await accessLevel(supabase, viewer, tournament);
+  if (level === "none") redirect({ href: "/score", locale });
 
   const config = await loadBoardConfig(supabase, id, viewer.id, (c) =>
     c.kind ? tc(c.kind as "men" | "women" | "kids") : (c.name ?? ""),
@@ -179,31 +180,37 @@ export default async function ShootoffPage({
   }
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-2xl font-semibold">
-          {t("shootoffTitle")} · {tournament.name}
-        </h1>
-        <Link
-          href={`/score/${id}`}
-          className={buttonVariants({ variant: "outline" })}
-        >
-          {t("backToScoring")}
-        </Link>
-      </div>
-      <p className="text-sm text-muted-foreground">{t("shootoffHint")}</p>
+    <div className="flex min-h-[calc(100dvh-8rem)] flex-col gap-4">
+      <AppBar
+        className="-mx-4 -mt-4"
+        title={t("shootoffTitle")}
+        subtitle={tournament.name}
+        back={
+          <Link
+            href={`/score/${id}`}
+            aria-label={t("backToScoring")}
+            className="-ml-2 flex size-touch items-center justify-center"
+          >
+            <ChevronLeftIcon strokeWidth={2.2} />
+          </Link>
+        }
+      />
+      <p className="text-label text-muted-foreground">{t("shootoffHint")}</p>
       {staleCount > 0 && (
-        <p role="status" className="text-sm text-destructive">
+        <p
+          role="status"
+          className="rounded-lg bg-warn-soft p-3 text-label font-semibold text-warn-text"
+        >
           {t("shootoffStale", { n: staleCount })}
         </p>
       )}
       {tournament.status !== "live" && (
-        <p role="alert" className="text-sm text-destructive">
+        <p role="alert" className="text-body font-semibold text-miss">
           {t("notLive")}
         </p>
       )}
       {groups.length === 0 ? (
-        <p className="text-muted-foreground">{t("noTies")}</p>
+        <p className="text-body text-muted-foreground">{t("noTies")}</p>
       ) : (
         <div className="flex flex-col gap-4">
           {groups.map((g) => (
@@ -211,6 +218,11 @@ export default async function ShootoffPage({
           ))}
         </div>
       )}
+      <ScoreNav
+        tournamentId={id}
+        active="shootoff"
+        manager={level === "manager"}
+      />
     </div>
   );
 }
