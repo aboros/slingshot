@@ -3,6 +3,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { PrintButton } from "@/components/print-button";
 import { Link } from "@/i18n/navigation";
 import { loadResults } from "@/lib/results-data";
+import { getTournamentHead } from "@/lib/public-head";
 import { createClient } from "@/lib/supabase/server";
 import { targetLabel } from "@/lib/targets";
 
@@ -14,11 +15,7 @@ export default async function PrintShotsPage({
   const t = await getTranslations("Print");
   const tc = await getTranslations("Categories");
   const supabase = await createClient();
-  const { data: tn } = await supabase
-    .from("tournaments")
-    .select("name, event_date, status")
-    .eq("id", id)
-    .maybeSingle();
+  const tn = await getTournamentHead(id);
   if (!tn || tn.status === "draft") notFound();
   const { config, data, categories } = await loadResults(supabase, id, (c) =>
     c.kind ? tc(c.kind as "men" | "women" | "kids") : (c.name ?? ""),

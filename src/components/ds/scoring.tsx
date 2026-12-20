@@ -1,6 +1,7 @@
 import * as React from "react";
 import { cn } from "@/lib/utils";
 import { CheckIcon, CrossIcon } from "./icons";
+import { Spinner } from "./spinner";
 
 /**
  * Big Hit / Miss button. `large` fills the scoring screen (min 200px),
@@ -10,11 +11,14 @@ import { CheckIcon, CrossIcon } from "./icons";
 export function ScoreButton({
   kind,
   size = "large",
+  loading = false,
   children,
   className,
   ...props
 }: Omit<React.ComponentProps<"button">, "children"> & {
   kind: "hit" | "miss";
+  /** The write is running: spinner instead of the icon, `aria-busy`, not dimmed (the other button is) */
+  loading?: boolean;
   size?: "large" | "compact";
   /** The label, translated by the caller */
   children: React.ReactNode;
@@ -24,6 +28,7 @@ export function ScoreButton({
   return (
     <button
       type="button"
+      aria-busy={loading || undefined}
       className={cn(
         "flex flex-1 items-center justify-center font-bold",
         compact
@@ -32,12 +37,16 @@ export function ScoreButton({
         kind === "hit"
           ? "bg-hit text-background"
           : "border-[3px] border-miss bg-miss-soft text-miss",
-        "disabled:opacity-50",
+        "disabled:opacity-50 aria-busy:disabled:opacity-100",
         className,
       )}
       {...props}
     >
-      <Icon className={compact ? "size-8" : "size-11"} strokeWidth={2.6} />
+      {loading ? (
+        <Spinner size={compact ? 32 : 44} className="text-current" />
+      ) : (
+        <Icon className={compact ? "size-8" : "size-11"} strokeWidth={2.6} />
+      )}
       {children}
     </button>
   );

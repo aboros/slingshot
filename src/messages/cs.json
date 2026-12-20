@@ -417,6 +417,7 @@
     "nextShooter": "Další střelec",
     "shooting": "Další terč: {target}, za {points} bodů",
     "hit": "Zásah",
+    "saving": "Ukládání výstřelu…",
     "miss": "Minul",
     "forfeit": "Přeskočit kolo",
     "forfeitConfirm": "Potvrdit: přeskočit kolo",

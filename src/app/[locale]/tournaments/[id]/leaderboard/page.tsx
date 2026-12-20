@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { getTournamentHead } from "@/lib/public-head";
 import { loadLiveData } from "@/lib/leaderboard-data";
 import { loadBoardConfig } from "@/lib/scoring-data";
 import { createClient } from "@/lib/supabase/server";
@@ -13,12 +14,8 @@ export default async function LeaderboardPage({
   setRequestLocale(locale);
   const tc = await getTranslations("Categories");
   const supabase = await createClient();
-  // Public and read-only: RLS hides Draft tournaments from everyone but their managers.
-  const { data: tournament } = await supabase
-    .from("tournaments")
-    .select("id, name, status")
-    .eq("id", id)
-    .maybeSingle();
+  // Public and read-only. Existence and Draft are checked in layout.tsx.
+  const tournament = await getTournamentHead(id);
   if (!tournament || tournament.status === "draft") notFound();
 
   const config = await loadBoardConfig(supabase, id, "", (c) =>

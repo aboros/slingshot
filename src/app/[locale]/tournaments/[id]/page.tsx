@@ -5,10 +5,18 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { StatusBadge } from "@/components/status-badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Accordion, BackLink, ListRow, TitleBlock } from "@/components/ds";
+import {
+  Accordion,
+  BackLink,
+  LoadingRegion,
+  SkeletonRow,
+  TitleBlock,
+} from "@/components/ds";
+import { Suspense } from "react";
+import { Standings } from "./standings";
 import { Link } from "@/i18n/navigation";
 import { getViewer } from "@/lib/auth";
-import { loadResults, podium } from "@/lib/results-data";
+import { getTournamentHead } from "@/lib/public-head";
 import { createClient } from "@/lib/supabase/server";
 import { signUp, withdraw } from "../actions";
 
@@ -20,15 +28,12 @@ export default async function TournamentPage({
   setRequestLocale(locale);
   const t = await getTranslations("Tournaments");
   const tc = await getTranslations("Categories");
+  const tl = await getTranslations("Common");
   const sp = await searchParams;
   const result = typeof sp.result === "string" ? sp.result : null;
 
   const supabase = await createClient();
-  const { data: tournament } = await supabase
-    .from("tournaments")
-    .select("id, name, event_date, venue, status, owner_id")
-    .eq("id", id)
-    .maybeSingle();
+  const tournament = await getTournamentHead(id);
   if (!tournament) notFound();
 
   const { data: categories } = await supabase
@@ -50,15 +55,6 @@ export default async function TournamentPage({
     )
     .eq("tournament_id", id)
     .limit(1000);
-
-  const results =
-    tournament.status === "finished"
-      ? (
-          await loadResults(supabase, id, (c) =>
-            c.kind ? tc(c.kind as "men" | "women" | "kids") : (c.name ?? ""),
-          )
-        ).categories
-      : [];
 
   const viewer = await getViewer();
   const { data: me } = viewer
@@ -84,7 +80,6 @@ export default async function TournamentPage({
     .filter(Boolean)
     .join(" · ");
   const isOk = result && ["signedUp", "withdrawn"].includes(result);
-  const standings = results.filter((c) => podium(c.rows).length > 0);
   const signable = (categories ?? []).filter((c) => c.kind !== "kids");
 
   return (
@@ -258,35 +253,22 @@ export default async function TournamentPage({
         </Link>
       )}
 
-      {(tournament.status === "live" || tournament.status === "finished") &&
-        standings.map((c) => (
-          <section key={c.id} className="flex flex-col gap-1">
-            <h2 className="text-body font-bold">
-              {t(tournament.status === "live" ? "topNow" : "podium", {
-                category: c.label,
-              })}
-            </h2>
-            <ol className="-mx-4 flex flex-col">
-              {podium(c.rows).map((r) => (
-                <li key={r.entryId}>
-                  <ListRow
-                    rank={r.rank}
-                    rankTone={r.rank === 1 ? "accent" : "default"}
-                    name={
-                      r.isChild ? (
-                        r.name
-                      ) : (
-                        <Link href={`/players/${r.playerId}`}>{r.name}</Link>
-                      )
-                    }
-                    meta={r.country ? (names.of(r.country) ?? r.country) : null}
-                    points={r.points}
-                  />
-                </li>
-              ))}
-            </ol>
-          </section>
-        ))}
+      {tournament.status === "finished" && (
+        <Suspense
+          fallback={
+            <LoadingRegion
+              label={tl("loading")}
+              className="flex flex-col gap-3"
+            >
+              <SkeletonRow className="-mx-4" />
+              <SkeletonRow className="-mx-4" />
+              <SkeletonRow className="-mx-4" />
+            </LoadingRegion>
+          }
+        >
+          <Standings id={id} locale={locale} status={tournament.status} />
+        </Suspense>
+      )}
 
       <section className="flex flex-col gap-3">
         <h2 className="text-body font-bold">{t("entries")}</h2>
