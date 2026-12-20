@@ -3,6 +3,7 @@
 import { useActionState, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
+import { SubmitButton } from "@/components/ds/submit-button";
 import { CheckRow, Field, Notice, fieldControlClass } from "@/components/ds";
 import { Textarea } from "@/components/ui/textarea";
 import { resizeToJpeg } from "@/lib/image";
@@ -34,7 +35,7 @@ export function ProfileForm({
 }) {
   const t = useTranslations("Profile");
   const locale = useLocale();
-  const [state, action, pending] = useActionState(saveProfile, initial);
+  const [state, action] = useActionState(saveProfile, initial);
   const [photoPath, setPhotoPath] = useState(values.photoPath);
   const [preview, setPreview] = useState(photoUrl);
   const [uploading, setUploading] = useState(false);
@@ -180,9 +181,9 @@ export function ProfileForm({
 
       {errorKey && <Notice tone="error">{t(`errors.${errorKey}`)}</Notice>}
       {state.status === "saved" && <Notice tone="ok">{t("saved")}</Notice>}
-      <Button type="submit" size="primary" disabled={pending || uploading}>
-        {pending ? t("saving") : t("save")}
-      </Button>
+      <SubmitButton size="primary" disabled={uploading}>
+        {t("save")}
+      </SubmitButton>
     </form>
   );
 }

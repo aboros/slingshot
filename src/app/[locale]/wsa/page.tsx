@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { Button } from "@/components/ui/button";
+import { SubmitButton } from "@/components/ds/submit-button";
 import {
   Accordion,
   ChipLink,
@@ -92,9 +92,7 @@ export default async function WsaPage({
               />
             </Field>
           </div>
-          <Button type="submit" size="primary">
-            {t("apply")}
-          </Button>
+          <SubmitButton size="primary">{t("apply")}</SubmitButton>
           <nav className="flex flex-wrap gap-2" aria-label={t("shortcuts")}>
             <ChipLink href={`${range(year)}&cat=${cat}`}>
               {t("thisYear")}

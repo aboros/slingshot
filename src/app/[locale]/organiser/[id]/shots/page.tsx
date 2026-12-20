@@ -1,6 +1,6 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { ChipLink } from "@/components/ds";
-import { Button } from "@/components/ui/button";
+import { SubmitButton } from "@/components/ds/submit-button";
 import { requireViewer } from "@/lib/auth";
 import { loadBoardConfig } from "@/lib/scoring-data";
 import { createClient } from "@/lib/supabase/server";
@@ -177,24 +177,16 @@ export default async function ShotsPage({
                                 name="hit"
                                 value={String(!s.hit)}
                               />
-                              <Button
-                                type="submit"
-                                variant="outline"
-                                size="touch"
-                              >
+                              <SubmitButton variant="outline" size="touch">
                                 {s.hit ? t("setMiss") : t("setHit")}
-                              </Button>
+                              </SubmitButton>
                             </form>
                             <form action={voidShot}>
                               {hidden}
                               <input type="hidden" name="shot" value={s.id} />
-                              <Button
-                                type="submit"
-                                variant="outline"
-                                size="touch"
-                              >
+                              <SubmitButton variant="outline" size="touch">
                                 {t("clear")}
-                              </Button>
+                              </SubmitButton>
                             </form>
                           </span>
                         )}
@@ -206,18 +198,18 @@ export default async function ShotsPage({
                   <form action={voidForfeit}>
                     {hidden}
                     <input type="hidden" name="forfeit" value={fo.id} />
-                    <Button type="submit" variant="outline" size="touch">
+                    <SubmitButton variant="outline" size="touch">
                       {t("undoForfeit")}
-                    </Button>
+                    </SubmitButton>
                   </form>
                 )}
                 {live && !fo && rs.length === 0 && (
                   <form action={addForfeit}>
                     {hidden}
                     <input type="hidden" name="round" value={r.number} />
-                    <Button type="submit" variant="outline" size="touch">
+                    <SubmitButton variant="outline" size="touch">
                       {t("forfeit")}
-                    </Button>
+                    </SubmitButton>
                   </form>
                 )}
               </div>

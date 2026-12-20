@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { SubmitButton } from "@/components/ds/submit-button";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import {
   Accordion,
@@ -12,7 +13,7 @@ import {
   SearchField,
   fieldControlClass,
 } from "@/components/ds";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Link } from "@/i18n/navigation";
 import { countryOptions } from "@/lib/countries";
@@ -227,14 +228,9 @@ export default async function AdminPlayerPage({
           >
             {t("cancel")}
           </Link>
-          <Button
-            type="submit"
-            variant="destructive"
-            size="primary"
-            className="flex-1"
-          >
+          <SubmitButton variant="destructive" size="primary" className="flex-1">
             {t("mergeButton")}
-          </Button>
+          </SubmitButton>
         </div>
       </form>
     );
@@ -290,9 +286,7 @@ export default async function AdminPlayerPage({
               maxLength={1000}
             />
           </Field>
-          <Button type="submit" size="primary">
-            {t("save")}
-          </Button>
+          <SubmitButton size="primary">{t("save")}</SubmitButton>
         </form>
       </Accordion>
 
@@ -306,9 +300,9 @@ export default async function AdminPlayerPage({
           <p className="text-label text-muted-foreground">
             {t("clearChildHint")}
           </p>
-          <Button type="submit" variant="outline" size="touch">
+          <SubmitButton variant="outline" size="touch">
             {t("clearChild")}
-          </Button>
+          </SubmitButton>
         </form>
       )}
 
@@ -335,9 +329,7 @@ export default async function AdminPlayerPage({
                     className={fieldControlClass}
                   />
                 </Field>
-                <Button type="submit" size="primary">
-                  {t("linkButton")}
-                </Button>
+                <SubmitButton size="primary">{t("linkButton")}</SubmitButton>
               </>
             )}
           </form>

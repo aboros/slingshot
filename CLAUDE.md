@@ -186,6 +186,17 @@ Source: Paper "Button states" (issue #24). Only `Button` / `buttonVariants()` ch
 - The state classes use `[&:is(:hover,[data-force=hover])]`-style selectors, so the preview page can force a state with `data-force="hover|pressed|focus|disabled"`. Do not use `data-force` outside `/dev/components`.
 - The preview page has a "Button states" matrix (variant x state, light and dark); `e2e/components.spec.ts` checks disabled, the focus ring and pressed.
 
+## UI redesign: loading feedback, primitives (UI-6, PR 1)
+
+Source: issue #25. PR 1 of 2 (primitives); PR 2 adds `loading.tsx`, `<Suspense>` and the `[id]/layout.tsx` existence checks (the "no `loading.tsx`" rule under M6 is rewritten there).
+
+- **Components** (`src/components/ds/`, re-exported from `@/components/ds`): `Spinner` (decorative, or a status region when given `label`), `Skeleton` (line/block/circle), `SkeletonRow`, `SkeletonCard`, `LoadingRegion` (`role="status"`, `aria-busy`, sr-only label; wrap a whole loading screen once), `ProgressBar` (determinate with `value`, otherwise indeterminate), `SubmitButton`. Skeletons carry no text; the label comes from `Common.loading`, passed in by the caller.
+- **Motion:** `skeleton-pulse` (55% to 100% opacity) and `progress-grow` live in `globals.css`; the spinner uses `animate-spin`. All three stop under `prefers-reduced-motion`.
+- **Button `loading` prop:** spinner before the label, label and variant colours kept, `aria-busy`, not clickable. It is implemented with Base UI `disabled` + `focusableWhenDisabled`, so the element has `aria-disabled` but not the `disabled` attribute (and no grey disabled look). Do not pass an event handler from `Button` itself: it is rendered in server components.
+- **Server Action forms** use `SubmitButton` (`useFormStatus`) instead of `<Button type="submit">`, including inside `useActionState` forms. Client code with its own pending state (`useTransition`) uses `<Button loading={...}>`. Keep the label while loading; do not swap it for "Saving…".
+- **Navigation feedback:** `Link` from `@/i18n/navigation` is our wrapper (`src/i18n/link.tsx`) that reports `useLinkStatus` pending to `NavProgress` (`src/components/nav-progress.tsx`), the bar under the site header. `useLinkStatus` only works inside a `Link`, hence the wrapper; `redirect`/`usePathname`/etc. are still next-intl's.
+- The preview page has a "Loading" section; `e2e/components.spec.ts` and `e2e/auth.spec.ts` cover the busy state and reduced motion.
+
 ## i18n
 
 - No hard-coded user-facing strings. Every new string is added to **all four locales** in the same PR.

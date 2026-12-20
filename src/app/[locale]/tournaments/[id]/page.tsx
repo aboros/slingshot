@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
+import { SubmitButton } from "@/components/ds/submit-button";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { StatusBadge } from "@/components/status-badge";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Accordion, BackLink, ListRow, TitleBlock } from "@/components/ds";
 import { Link } from "@/i18n/navigation";
@@ -152,8 +153,7 @@ export default async function TournamentPage({
                   {mine && (
                     <input type="hidden" name="entryId" value={mine.id} />
                   )}
-                  <Button
-                    type="submit"
+                  <SubmitButton
                     size="primary"
                     variant={mine ? "outline" : "default"}
                     className="flex-1"
@@ -161,7 +161,7 @@ export default async function TournamentPage({
                     {mine
                       ? t("withdrawFrom", { category: label(c) })
                       : t("signUpFor", { category: label(c) })}
-                  </Button>
+                  </SubmitButton>
                 </form>
               );
             })}

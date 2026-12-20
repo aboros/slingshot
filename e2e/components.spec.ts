@@ -81,3 +81,41 @@ test("button states: disabled is not clickable, keyboard focus shows a ring, pre
     .poll(() => pressedEl.evaluate((el) => getComputedStyle(el).boxShadow))
     .toContain("inset");
 });
+
+test("loading: Button loading is busy and not clickable, skeletons are announced", async ({
+  page,
+}) => {
+  await page.goto("/en/dev/components");
+  const light = page.locator("#preview-light");
+  const btn = light.getByTestId("btn-default-loading");
+  await expect(btn).toHaveAttribute("aria-busy", "true");
+  // aria-disabled (not the disabled attribute): keeps the variant look.
+  await expect(btn).not.toHaveAttribute("disabled");
+  await expect(btn.locator("svg")).toBeVisible();
+  // Keeps its label and variant colours (not the disabled look).
+  await expect(btn).toContainText("Loading default");
+  expect(await btn.evaluate((el) => getComputedStyle(el).pointerEvents)).toBe(
+    "none",
+  );
+  // A loading region is a status with a screen-reader label.
+  const region = light.getByRole("status").filter({ hasText: "Loading" });
+  await expect(region.last()).toHaveAttribute("aria-busy", "true");
+  await expect(
+    light.getByRole("progressbar", { name: "Progress 40%" }),
+  ).toHaveAttribute("aria-valuenow", "40");
+});
+
+test("loading: skeleton pulse and spinner stop under reduced motion", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/en/dev/components");
+  const skeleton = page.locator("#preview-light .skeleton-pulse").first();
+  expect(
+    await skeleton.evaluate((el) => getComputedStyle(el).animationName),
+  ).toBe("none");
+  const spinner = page.locator("#preview-light svg.animate-spin").first();
+  expect(
+    await spinner.evaluate((el) => getComputedStyle(el).animationName),
+  ).toBe("none");
+});

@@ -2,6 +2,7 @@
   "Common": {
     "appName": "SlingshotWorld",
     "tagline": "Bodování a živé výsledky turnajů ve střelbě z praku.",
+    "loading": "Načítání…",
     "language": "Jazyk"
   },
   "Nav": {
@@ -33,7 +34,6 @@
     "description": "Zadejte svůj e-mail a pošleme vám přihlašovací odkaz. Heslo nepotřebujete.",
     "emailLabel": "E-mailová adresa",
     "submit": "Poslat přihlašovací odkaz",
-    "sending": "Odesílání…",
     "adultsOnly": "Účty jsou jen pro dospělé. Děti účty nemají; přidávají je pořadatelé.",
     "englishEmail": "Přihlašovací e-mail je v angličtině.",
     "sentTitle": "Zkontrolujte e-mail",
@@ -61,7 +61,6 @@
     "showBio": "Zobrazit můj medailonek veřejně",
     "showLinks": "Zobrazit mé odkazy veřejně",
     "save": "Uložit profil",
-    "saving": "Ukládání…",
     "saved": "Profil byl uložen.",
     "errors": {
       "invalidName": "Zadej zobrazované jméno (1–100 znaků).",
@@ -227,7 +226,6 @@
     "lineEmpty": "Kolo potřebuje alespoň jeden terč.",
     "addRound": "Přidat kolo (kopie posledního)",
     "save": "Uložit pravidla",
-    "saving": "Ukládání…",
     "saved": "Pravidla byla uložena.",
     "errors": {
       "invalid": "Pravidla nejsou platná.",

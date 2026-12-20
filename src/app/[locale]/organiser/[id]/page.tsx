@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { Button } from "@/components/ui/button";
+import { SubmitButton } from "@/components/ds/submit-button";
 import {
   Accordion,
   CheckRow,
@@ -95,30 +95,25 @@ export default async function ManageOverviewPage({
             {!x.approval_requested_at ? (
               <form action={requestApproval}>
                 {hidden}
-                <Button type="submit" size="primary" className="w-full">
+                <SubmitButton size="primary" className="w-full">
                   {t("requestApproval")}
-                </Button>
+                </SubmitButton>
               </form>
             ) : (
               <form action={requestApproval}>
                 {hidden}
                 <input type="hidden" name="withdraw" value="1" />
-                <Button
-                  type="submit"
-                  variant="outline"
-                  size="touch"
-                  className="w-full"
-                >
+                <SubmitButton variant="outline" size="touch" className="w-full">
                   {t("withdrawRequest")}
-                </Button>
+                </SubmitButton>
               </form>
             )}
             {viewer.isAdmin && (
               <form action={approveTournament}>
                 {hidden}
-                <Button type="submit" size="primary" className="w-full">
+                <SubmitButton size="primary" className="w-full">
                   {t("approve")}
-                </Button>
+                </SubmitButton>
               </form>
             )}
           </>
@@ -128,9 +123,7 @@ export default async function ManageOverviewPage({
             {hidden}
             <p className="text-label text-muted-foreground">{t("openHint")}</p>
             {confirm("startConfirm")}
-            <Button type="submit" size="primary">
-              {t("start")}
-            </Button>
+            <SubmitButton size="primary">{t("start")}</SubmitButton>
           </form>
         )}
         {x.status === "live" && (
@@ -138,9 +131,9 @@ export default async function ManageOverviewPage({
             <p className="text-label text-muted-foreground">{t("liveHint")}</p>
             <form action={finishTournament}>
               {hidden}
-              <Button type="submit" size="primary" className="w-full">
+              <SubmitButton size="primary" className="w-full">
                 {t("finish")}
-              </Button>
+              </SubmitButton>
             </form>
             {viewer.isAdmin && (
               <form
@@ -152,9 +145,9 @@ export default async function ManageOverviewPage({
                   {t("undoStartHint")}
                 </p>
                 {confirm("undoStartConfirm")}
-                <Button type="submit" variant="outline" size="touch">
+                <SubmitButton variant="outline" size="touch">
                   {t("undoStart")}
-                </Button>
+                </SubmitButton>
               </form>
             )}
           </div>
@@ -167,14 +160,9 @@ export default async function ManageOverviewPage({
             {viewer.isAdmin && (
               <form action={reopenTournament}>
                 {hidden}
-                <Button
-                  type="submit"
-                  variant="outline"
-                  size="touch"
-                  className="w-full"
-                >
+                <SubmitButton variant="outline" size="touch" className="w-full">
                   {t("reopen")}
-                </Button>
+                </SubmitButton>
               </form>
             )}
           </div>
@@ -216,9 +204,7 @@ export default async function ManageOverviewPage({
               className={fieldControlClass}
             />
           </Field>
-          <Button type="submit" size="primary">
-            {t("save")}
-          </Button>
+          <SubmitButton size="primary">{t("save")}</SubmitButton>
         </form>
       </Accordion>
 
@@ -246,9 +232,9 @@ export default async function ManageOverviewPage({
             />
           </Field>
           <input type="hidden" name="venue" value="" />
-          <Button type="submit" variant="outline" size="touch">
+          <SubmitButton variant="outline" size="touch">
             {t("duplicateButton")}
-          </Button>
+          </SubmitButton>
         </form>
       </Accordion>
 
@@ -260,9 +246,9 @@ export default async function ManageOverviewPage({
           {hidden}
           <h2 className="text-body font-bold">{t("delete")}</h2>
           {confirm("deleteConfirm")}
-          <Button type="submit" variant="danger-outline" size="touch">
+          <SubmitButton variant="danger-outline" size="touch">
             {t("deleteButton")}
-          </Button>
+          </SubmitButton>
         </form>
       )}
     </div>

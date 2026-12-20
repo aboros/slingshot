@@ -1,4 +1,5 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { SubmitButton } from "@/components/ds/submit-button";
 import {
   Accordion,
   Badge,
@@ -9,7 +10,7 @@ import {
   SearchField,
   fieldControlClass,
 } from "@/components/ds";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Link } from "@/i18n/navigation";
 import { countryOptions } from "@/lib/countries";
@@ -150,9 +151,7 @@ export default async function AdminPlayersPage({
           <Field label={t("note")} htmlFor="note" hint={t("noteHint")}>
             <Textarea id="note" name="note" maxLength={1000} />
           </Field>
-          <Button type="submit" size="primary">
-            {t("add")}
-          </Button>
+          <SubmitButton size="primary">{t("add")}</SubmitButton>
         </form>
       </Accordion>
     </div>

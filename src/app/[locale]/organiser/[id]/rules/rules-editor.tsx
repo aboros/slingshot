@@ -16,6 +16,7 @@ import {
   fieldControlClass,
 } from "@/components/ds";
 import { Button } from "@/components/ui/button";
+import { SubmitButton } from "@/components/ds/submit-button";
 import {
   ALL_TARGETS,
   SIZE_TARGETS,
@@ -52,7 +53,7 @@ export function RulesEditor({
 }) {
   const t = useTranslations("Rules");
   const locale = useLocale();
-  const [state, action, pending] = useActionState(saveRules, initial);
+  const [state, action] = useActionState(saveRules, initial);
   const [points, setPoints] = useState<Record<number, number>>(initialPoints);
   const [rounds, setRounds] = useState<RoundInput[]>(initialRounds);
   // The round editor works on a draft; Done applies it, Cancel drops it.
@@ -374,16 +375,13 @@ export function RulesEditor({
       {state.status === "saved" && <Notice tone="ok">{t("saved")}</Notice>}
 
       <ActionBar className="sticky bottom-0 -mx-4 -mb-4">
-        <Button
-          type="submit"
+        <SubmitButton
           size="primary"
           className="flex-1"
-          disabled={
-            disabled || pending || rounds.some((r) => r.line.length === 0)
-          }
+          disabled={disabled || rounds.some((r) => r.line.length === 0)}
         >
-          {pending ? t("saving") : t("save")}
-        </Button>
+          {t("save")}
+        </SubmitButton>
       </ActionBar>
     </form>
   );

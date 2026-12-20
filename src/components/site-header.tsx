@@ -1,6 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { LanguageSwitcher } from "@/components/language-switcher";
+import { NavProgress } from "@/components/nav-progress";
 import { MenuIcon } from "@/components/ds/icons";
 import { getViewer } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
@@ -32,7 +33,7 @@ export async function SiteHeader() {
     { href: "/admin/players", label: tn("players"), show: !!viewer?.isAdmin },
   ].filter((l) => l.show);
   return (
-    <header className="border-b print:hidden">
+    <header className="relative border-b print:hidden">
       <div className="mx-auto flex w-full max-w-3xl items-center gap-2 px-4 pt-3 pb-2">
         <Link href="/" className="flex-1 text-lead font-bold tracking-tight">
           {t("appName")}
@@ -61,6 +62,7 @@ export async function SiteHeader() {
           </nav>
         </details>
       </div>
+      <NavProgress label={t("loading")} />
     </header>
   );
 }

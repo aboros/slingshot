@@ -1,6 +1,7 @@
 import { Button as ButtonPrimitive } from "@base-ui/react/button";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
+import { Spinner } from "@/components/ds/spinner";
 
 const buttonCva = cva(
   "group/button inline-flex shrink-0 items-center justify-center rounded-lg border-[1.5px] border-transparent bg-clip-padding text-sm font-medium whitespace-nowrap transition-all outline-none select-none disabled:pointer-events-none aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
@@ -45,18 +46,41 @@ const buttonCva = cva(
   },
 );
 
+/**
+ * `loading` is for an action that is running: a spinner replaces the icon
+ * space before the label, the button keeps its colours and label, is not
+ * clickable (Base UI `focusableWhenDisabled`) and announces `aria-busy`. It is not `disabled`, so it keeps the variant's
+ * look as in Paper.
+ */
 function Button({
   className,
   variant = "default",
   size = "default",
+  loading = false,
+  children,
+  disabled,
   ...props
-}: ButtonPrimitive.Props & VariantProps<typeof buttonCva>) {
+}: ButtonPrimitive.Props &
+  VariantProps<typeof buttonCva> & { loading?: boolean }) {
   return (
     <ButtonPrimitive
       data-slot="button"
-      className={cn(buttonVariants({ variant, size, className }))}
+      data-loading={loading ? "" : undefined}
+      aria-busy={loading || undefined}
+      className={cn(
+        buttonVariants({ variant, size, className }),
+        loading && "pointer-events-none",
+      )}
+      // Base UI blocks clicks and Enter/Space and sets aria-disabled, but keeps
+      // the button focusable and without the `disabled` attribute (so the
+      // variant's own look stays, not the grey disabled one).
+      disabled={disabled || loading}
+      focusableWhenDisabled={loading || undefined}
       {...props}
-    />
+    >
+      {loading && <Spinner size={20} className="text-current" />}
+      {children as React.ReactNode}
+    </ButtonPrimitive>
   );
 }
 

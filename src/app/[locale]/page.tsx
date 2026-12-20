@@ -1,5 +1,6 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { SubmitButton } from "@/components/ds/submit-button";
+import { buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { HeroCard } from "@/components/ds";
 import { Link } from "@/i18n/navigation";
@@ -95,9 +96,9 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
             </p>
             <form action={signOut}>
               <input type="hidden" name="locale" value={locale} />
-              <Button type="submit" variant="outline" size="touch">
+              <SubmitButton variant="outline" size="touch">
                 {tn("signOut")}
-              </Button>
+              </SubmitButton>
             </form>
           </div>
         </Card>
