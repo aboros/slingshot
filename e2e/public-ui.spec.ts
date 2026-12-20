@@ -32,7 +32,7 @@ test("leaderboard on a phone: category chips, filter sheet and big enough touch 
   await page.goto(`/en/tournaments/${id}/leaderboard`);
 
   for (const chip of [
-    page.getByRole("button", { name: "Men" }),
+    page.getByRole("button", { name: "Men", exact: true }),
     page.getByRole("button", { name: "Filters" }),
   ]) {
     expect((await chip.boundingBox())!.height).toBeGreaterThanOrEqual(48);
