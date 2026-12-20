@@ -147,7 +147,7 @@ Source: the Paper file "Slingshot World - Proposal" (issue #19). Delivered in fo
 - **No literal colours or pixel sizes in components**: use tokens. Where Paper uses a one-off size (for example the 72px avatar) it is an arbitrary value next to the component it belongs to.
 - **Components:** shadcn primitives in `src/components/ui/` (`Button` gained `touch|md|primary` sizes and a `danger-outline` variant; `Card` gained `tone`), the rest of the Paper set in `src/components/ds/` (`basics`, `layout`, `scoring`, `icons`, all re-exported from `@/components/ds`). `SiteHeader` is `src/components/site-header.tsx` with the dropdown `LanguageSwitcher`. Build a pattern once there; do not rebuild it in a page.
 - **`cn`:** import it from `@/lib/utils`, not from `cn`. It registers the font-size tokens, otherwise the class merger mistakes `text-body` for a colour and drops the real colour class.
-- **Dropdowns** (menu, language, accordion) are native `<details>`: no JavaScript, keyboard and screen-reader friendly.
+- **Dropdowns** (language, accordion) are native `<details>`: no JavaScript, keyboard and screen-reader friendly. The header menu is a side sheet (see "UI redesign: side menu").
 - **Preview page:** `/[locale]/dev/components` shows every component in light and dark. It is a 404 in production unless `COMPONENT_PREVIEW=1`; `pnpm dev` and the e2e server have it. Its sample text is not translated (developer tool, not product UI). Check new components there.
 - Components that need words (labels, `aria-label`s) take them as props, already translated by the caller.
 
@@ -205,6 +205,12 @@ Source: issue #25. PR 1 of 2 covers the primitives; PR 2 (screens) is described 
 - **Suspense:** the finished-tournament podium (`tournaments/[id]/standings.tsx`) and the shooter's stats and history (`players/[id]/history.tsx`) stream in their own boundaries. The leaderboard gets no skeleton for live updates.
 - **Scoring board:** the pressed Hit/Miss shows a spinner (`ScoreButton` `loading`) and an sr-only `Score.saving` status while the insert runs. Shots are still not optimistic: nothing looks recorded until the re-read.
 - A client navigation to a route that was not prefetched keeps the old page and shows only the header progress bar; the skeleton appears when the loading shell was prefetched or on a full page load.
+
+## UI redesign: side menu (issue #29)
+
+- The header menu is a right-hand sheet on a native modal `<dialog>` (like the leaderboard `FilterSheet`; no dependency, `showModal()` gives focus trap, Escape and focus return). `SiteHeader` (server) computes the links by role and the footer (Sign out form with the existing `signOut` action, or a Sign in link) and passes them to the client `HeaderMenu` (`src/components/header-menu.tsx`), which owns the open state, marks the current page (`aria-current="page"`) and closes on a link tap and on route change.
+- `SideMenu`, `MenuItem`, `MenuLabel` live in `src/components/ds/menu.tsx`. New token `scrim` (`bg-scrim`, `backdrop:bg-scrim`; light `#0b122080`, dark `#000000b3`). The slide-in is the `.side-sheet` keyframes in `globals.css` (off under reduced motion). Page scroll is locked through `document.body.style.overflow` while open.
+- The language switcher stays in the header. `Nav.close` and `Nav.admin` were added in all four locales. Preview: "Side menu" on `/dev/components`; e2e in `e2e/menu.spec.ts`.
 
 ## i18n
 

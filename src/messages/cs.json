@@ -16,7 +16,9 @@
     "organiser": "Pořadatel",
     "score": "Bodování",
     "wsa": "Žebříček WSA",
-    "menu": "Nabídka"
+    "menu": "Nabídka",
+    "close": "Zavřít",
+    "admin": "Admin"
   },
   "Home": {
     "signedInAs": "Přihlášen jako {email}",

@@ -16,7 +16,9 @@
     "organiser": "Organizator",
     "score": "Punctare",
     "wsa": "Clasament WSA",
-    "menu": "Meniu"
+    "menu": "Meniu",
+    "close": "Închide",
+    "admin": "Admin"
   },
   "Home": {
     "signedInAs": "Autentificat ca {email}",
