@@ -30,6 +30,7 @@ test("touch sizes: scoring targets are at least 48px, Hit and Miss at least 88px
   expect(await height("Miss")).toBeGreaterThanOrEqual(88);
   expect(await height("Primary")).toBeGreaterThanOrEqual(48);
   for (const el of await light.locator("[data-slot=button]").all()) {
+    if (!(await el.isVisible())) continue; // e.g. inside the closed side sheet
     expect((await el.boundingBox())!.height).toBeGreaterThanOrEqual(48);
   }
 });
