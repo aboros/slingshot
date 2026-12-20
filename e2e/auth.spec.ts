@@ -41,3 +41,24 @@ test("an invalid sign-in link shows an explanation", async ({ page }) => {
     page.getByRole("alert").filter({ hasText: "invalid or has expired" }),
   ).toBeVisible();
 });
+
+test("a submit button shows its busy state while the action runs", async ({
+  page,
+}) => {
+  // Hold the Server Action request so the pending state is observable.
+  await page.route("**/en/login", async (route) => {
+    if (route.request().method() === "POST") {
+      await new Promise((r) => setTimeout(r, 1500));
+    }
+    await route.continue();
+  });
+  await page.goto("/en/login");
+  await page.getByLabel("Email").fill(`busy-${Date.now()}@example.com`);
+  const submit = page.locator("form button[type=submit]");
+  await submit.click();
+  await expect(submit).toHaveAttribute("aria-busy", "true");
+  await submit.click({ force: true }); // swallowed: no second request
+  await expect(submit).toHaveCount(0, {
+    timeout: 10_000,
+  });
+});

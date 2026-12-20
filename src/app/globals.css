@@ -265,3 +265,38 @@
     padding: 0;
   }
 }
+
+/* Loading feedback (UI-6). Skeletons pulse between 55% and 100% opacity; the
+   navigation bar grows slowly towards 85%. Both hold still under reduced motion. */
+@keyframes skeleton-pulse {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@keyframes progress-grow {
+  from {
+    width: 0;
+  }
+  to {
+    width: 85%;
+  }
+}
+.skeleton-pulse {
+  opacity: 0.55;
+}
+.progress-grow {
+  width: 60%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .skeleton-pulse {
+    animation: skeleton-pulse 1.4s ease-in-out infinite;
+  }
+  .progress-grow {
+    width: 0;
+    animation: progress-grow 8s cubic-bezier(0.1, 0.6, 0.2, 1) forwards;
+  }
+}

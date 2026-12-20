@@ -2,7 +2,7 @@
 
 import { useActionState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { Button } from "@/components/ui/button";
+import { SubmitButton } from "@/components/ds/submit-button";
 import { Field, fieldControlClass } from "@/components/ds";
 import { sendMagicLink, type LoginState } from "./actions";
 
@@ -11,7 +11,7 @@ const initialState: LoginState = { status: "idle" };
 export function LoginForm() {
   const t = useTranslations("Login");
   const locale = useLocale();
-  const [state, action, pending] = useActionState(sendMagicLink, initialState);
+  const [state, action] = useActionState(sendMagicLink, initialState);
 
   if (state.status === "sent") {
     return (
@@ -47,9 +47,7 @@ export function LoginForm() {
           {t(state.error)}
         </p>
       )}
-      <Button type="submit" size="primary" disabled={pending}>
-        {pending ? t("sending") : t("submit")}
-      </Button>
+      <SubmitButton size="primary">{t("submit")}</SubmitButton>
     </form>
   );
 }

@@ -30,6 +30,13 @@ import {
   TitleBlock,
   Toggle,
   Notice,
+  LoadingRegion,
+  ProgressBar,
+  Skeleton,
+  SkeletonCard,
+  SkeletonRow,
+  Spinner,
+  SubmitButton,
 } from "@/components/ds";
 
 // Developer-only page: it shows every shared component in light and dark so
@@ -93,9 +100,53 @@ function ButtonStates() {
   );
 }
 
+function LoadingStates() {
+  return (
+    <Section title="Loading">
+      {BUTTON_VARIANTS.map((variant) => (
+        <Button
+          key={variant}
+          size="touch"
+          variant={variant}
+          loading
+          data-testid={`btn-${variant}-loading`}
+        >
+          Loading {variant}
+        </Button>
+      ))}
+      <form action="">
+        <SubmitButton size="touch" className="w-full">
+          Submit button
+        </SubmitButton>
+      </form>
+      <div className="flex items-center gap-4">
+        <Spinner size={16} />
+        <Spinner size={24} />
+        <Spinner size={40} label="Loading" />
+      </div>
+      <ProgressBar value={40} label="Progress 40%" />
+      <ProgressBar value={80} label="Progress 80%" />
+      <ProgressBar label="Progress, indeterminate" />
+      <div className="flex items-center gap-4">
+        <Skeleton shape="line" width={120} height={16} />
+        <Skeleton shape="block" width={80} height={48} />
+        <Skeleton shape="circle" width={48} />
+      </div>
+      <LoadingRegion label="Loading" className="flex flex-col gap-3">
+        <SkeletonCard />
+        <div className="-mx-4">
+          <SkeletonRow />
+          <SkeletonRow />
+        </div>
+      </LoadingRegion>
+    </Section>
+  );
+}
+
 function Gallery() {
   return (
     <>
+      <LoadingStates />
       <ButtonStates />
       <Section title="Button">
         <Button size="primary">Primary</Button>

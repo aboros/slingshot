@@ -1,4 +1,5 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { SubmitButton } from "@/components/ds/submit-button";
 import {
   Accordion,
   Badge,
@@ -7,7 +8,7 @@ import {
   PageHeader,
   SearchField,
 } from "@/components/ds";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import { getViewer } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
@@ -99,9 +100,9 @@ export default async function AdminUsersPage({
                     label={t("organiser")}
                     defaultChecked={u.is_organiser}
                   />
-                  <Button type="submit" size="primary" className="mt-2">
+                  <SubmitButton size="primary" className="mt-2">
                     {t("save")}
-                  </Button>
+                  </SubmitButton>
                 </form>
               </Accordion>
             </li>

@@ -6,7 +6,7 @@ import {
   Notice,
   fieldControlClass,
 } from "@/components/ds";
-import { Button } from "@/components/ui/button";
+import { SubmitButton } from "@/components/ds/submit-button";
 import { Textarea } from "@/components/ui/textarea";
 import { countryOptions } from "@/lib/countries";
 import { createClient } from "@/lib/supabase/server";
@@ -149,13 +149,9 @@ export default async function EntriesPage({
                         <form action={removeEntry}>
                           {hidden}
                           <input type="hidden" name="entryId" value={e.id} />
-                          <Button
-                            type="submit"
-                            variant="danger-outline"
-                            size="touch"
-                          >
+                          <SubmitButton variant="danger-outline" size="touch">
                             {t("removeEntry")}
-                          </Button>
+                          </SubmitButton>
                         </form>
                       )}
                     </li>
@@ -212,9 +208,7 @@ export default async function EntriesPage({
                 ))}
               </select>
             </Field>
-            <Button type="submit" size="primary">
-              {t("addGuestButton")}
-            </Button>
+            <SubmitButton size="primary">{t("addGuestButton")}</SubmitButton>
           </form>
         </Accordion>
       )}

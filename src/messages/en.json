@@ -2,6 +2,7 @@
   "Common": {
     "appName": "SlingshotWorld",
     "tagline": "Scoring and live results for competitive slingshot tournaments.",
+    "loading": "Loading…",
     "language": "Language"
   },
   "Nav": {
@@ -33,7 +34,6 @@
     "description": "Enter your email and we will send you a sign-in link. No password needed.",
     "emailLabel": "Email address",
     "submit": "Send sign-in link",
-    "sending": "Sending…",
     "adultsOnly": "Accounts are for adults only. Children have no accounts; organisers add them.",
     "englishEmail": "The sign-in email is in English.",
     "sentTitle": "Check your email",
@@ -61,7 +61,6 @@
     "showBio": "Show my bio publicly",
     "showLinks": "Show my links publicly",
     "save": "Save profile",
-    "saving": "Saving…",
     "saved": "Profile saved.",
     "errors": {
       "invalidName": "Enter a display name (1–100 characters).",
@@ -227,7 +226,6 @@
     "lineEmpty": "A round needs at least one target.",
     "addRound": "Add round (copy of the last)",
     "save": "Save rules",
-    "saving": "Saving…",
     "saved": "Rules saved.",
     "errors": {
       "invalid": "The rules are not valid.",

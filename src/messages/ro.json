@@ -2,6 +2,7 @@
   "Common": {
     "appName": "SlingshotWorld",
     "tagline": "Punctaj și rezultate live pentru turneele de praștie.",
+    "loading": "Se încarcă…",
     "language": "Limbă"
   },
   "Nav": {
@@ -33,7 +34,6 @@
     "description": "Introdu adresa de e-mail și îți trimitem un link de autentificare. Nu ai nevoie de parolă.",
     "emailLabel": "Adresă de e-mail",
     "submit": "Trimite linkul de autentificare",
-    "sending": "Se trimite…",
     "adultsOnly": "Conturile sunt doar pentru adulți. Copiii nu au conturi; organizatorii îi adaugă.",
     "englishEmail": "E-mailul de autentificare este în limba engleză.",
     "sentTitle": "Verifică-ți e-mailul",
@@ -61,7 +61,6 @@
     "showBio": "Arată public biografia mea",
     "showLinks": "Arată public linkurile mele",
     "save": "Salvează profilul",
-    "saving": "Se salvează…",
     "saved": "Profilul a fost salvat.",
     "errors": {
       "invalidName": "Introdu un nume afișat (1–100 de caractere).",
@@ -227,7 +226,6 @@
     "lineEmpty": "O rundă are nevoie de cel puțin o țintă.",
     "addRound": "Adaugă rundă (copie a ultimei)",
     "save": "Salvează regulile",
-    "saving": "Se salvează…",
     "saved": "Regulile au fost salvate.",
     "errors": {
       "invalid": "Regulile nu sunt valide.",

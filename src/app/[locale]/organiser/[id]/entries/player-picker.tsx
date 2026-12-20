@@ -3,7 +3,7 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Badge, SearchField } from "@/components/ds";
-import { Button } from "@/components/ui/button";
+import { SubmitButton } from "@/components/ds/submit-button";
 import { matchesName } from "@/lib/name-search";
 import { addEntry, playerDetails, type PlayerDetail } from "../../actions";
 
@@ -181,15 +181,14 @@ export function PlayerPicker({
                   ✓ {t("alreadyEntered")}
                 </span>
               ) : (
-                <Button
-                  type="submit"
+                <SubmitButton
                   size="touch"
                   name="playerId"
                   value={p.id}
                   data-add={p.id}
                 >
                   {t("addEntry")}
-                </Button>
+                </SubmitButton>
               )}
             </li>
           );

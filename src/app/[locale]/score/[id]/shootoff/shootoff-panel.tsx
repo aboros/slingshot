@@ -104,7 +104,7 @@ export function ShootoffPanel({ group }: { group: GroupView }) {
           <p className="text-body">
             {group.entries.map((e) => e.name).join(", ")}
           </p>
-          <Button size="primary" disabled={busy} onClick={start}>
+          <Button size="primary" loading={busy} onClick={start}>
             {t("startShootoff")}
           </Button>
         </>
@@ -159,7 +159,7 @@ export function ShootoffPanel({ group }: { group: GroupView }) {
                   <Button
                     variant="outline"
                     size="touch"
-                    disabled={busy}
+                    loading={busy}
                     onClick={() => undo(last.id)}
                   >
                     {t("undo")}
@@ -169,7 +169,7 @@ export function ShootoffPanel({ group }: { group: GroupView }) {
             );
           })}
           {so.canRepeat && (
-            <Button size="primary" disabled={busy} onClick={repeat}>
+            <Button size="primary" loading={busy} onClick={repeat}>
               {t("anotherRound")}
             </Button>
           )}

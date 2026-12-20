@@ -1,5 +1,5 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { Button } from "@/components/ui/button";
+import { SubmitButton } from "@/components/ds/submit-button";
 import { Field, Notice, fieldControlClass } from "@/components/ds";
 import { createClient } from "@/lib/supabase/server";
 import { addScorer, removeScorer } from "../../actions";
@@ -56,9 +56,9 @@ export default async function ScorersPage({
                 <form action={removeScorer}>
                   {hidden}
                   <input type="hidden" name="userId" value={s.user_id} />
-                  <Button type="submit" variant="danger-outline" size="touch">
+                  <SubmitButton variant="danger-outline" size="touch">
                     {t("removeScorer")}
-                  </Button>
+                  </SubmitButton>
                 </form>
               </li>
             ))}
@@ -80,9 +80,7 @@ export default async function ScorersPage({
               placeholder="name@example.com"
               className={fieldControlClass}
             />
-            <Button type="submit" size="primary">
-              {t("addScorerButton")}
-            </Button>
+            <SubmitButton size="primary">{t("addScorerButton")}</SubmitButton>
           </div>
         </Field>
       </form>

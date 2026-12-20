@@ -1,6 +1,6 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { StatusBadge } from "@/components/status-badge";
-import { Button } from "@/components/ui/button";
+import { SubmitButton } from "@/components/ds/submit-button";
 import {
   Accordion,
   Field,
@@ -128,9 +128,7 @@ export default async function OrganiserPage({
               className={fieldControlClass}
             />
           </Field>
-          <Button type="submit" size="primary">
-            {t("createButton")}
-          </Button>
+          <SubmitButton size="primary">{t("createButton")}</SubmitButton>
         </form>
       </Accordion>
 

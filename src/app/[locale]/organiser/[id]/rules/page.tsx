@@ -1,4 +1,5 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { SubmitButton } from "@/components/ds/submit-button";
 import {
   CheckRow,
   ChipLink,
@@ -7,7 +8,7 @@ import {
   RadioCard,
   fieldControlClass,
 } from "@/components/ds";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import { getViewer } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
@@ -166,9 +167,9 @@ export default async function RulesPage({
           >
             {t("cancel")}
           </Link>
-          <Button type="submit" size="primary" className="flex-1">
+          <SubmitButton size="primary" className="flex-1">
             {t("addCategoryButton")}
-          </Button>
+          </SubmitButton>
         </div>
       </form>
     );
@@ -205,9 +206,9 @@ export default async function RulesPage({
           >
             {t("cancel")}
           </Link>
-          <Button type="submit" size="primary" className="flex-1">
+          <SubmitButton size="primary" className="flex-1">
             {t("copyButton")}
-          </Button>
+          </SubmitButton>
         </div>
       </form>
     );
@@ -268,14 +269,13 @@ export default async function RulesPage({
             <form action={removeCategory}>
               {hidden}
               <input type="hidden" name="categoryId" value={selected.id} />
-              <Button
-                type="submit"
+              <SubmitButton
                 variant="danger-outline"
                 size="touch"
                 className="w-full"
               >
                 {t("removeCategory")}
-              </Button>
+              </SubmitButton>
             </form>
           )}
         </>
