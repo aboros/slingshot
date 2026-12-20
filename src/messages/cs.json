@@ -22,7 +22,11 @@
     "roles": "Vaše role",
     "admin": "Administrátor",
     "organiser": "Pořadatel",
-    "noRoles": "Žádná zvláštní role"
+    "noRoles": "Žádná zvláštní role",
+    "headline": "Živé výsledky pro sport s prakem.",
+    "liveNow": "PRÁVĚ ŽIVĚ",
+    "openLeaderboard": "Otevřít pořadí",
+    "allTournaments": "Všechny turnaje"
   },
   "Login": {
     "title": "Přihlášení",
@@ -178,7 +182,20 @@
     "printResults": "Tisk výsledků",
     "printDiplomas": "Tisk diplomů",
     "printShots": "Tisk výstřel po výstřelu",
-    "finalResults": "Konečné výsledky"
+    "finalResults": "Konečné výsledky",
+    "filterAll": "Vše",
+    "filters": "Filtrovat podle stavu",
+    "entriesCount": "{count, plural, one {# přihláška} few {# přihlášky} other {# přihlášek}}",
+    "viewLeaderboard": "Zobrazit pořadí →",
+    "viewResults": "Zobrazit výsledky →",
+    "openLiveLeaderboard": "Otevřít živé pořadí",
+    "topNow": "První 3 teď · {category}",
+    "podium": "Stupně vítězů · {category}",
+    "signUpAs": "Přihlásit jako {name}",
+    "signUpHint": "Vyber kategorii. Do začátku turnaje se můžeš odhlásit.",
+    "signUpFor": "Přihlásit: {category}",
+    "withdrawFrom": "Odhlásit: {category}",
+    "entries": "Přihlášení"
   },
   "Rules": {
     "points": "Body za terč",
@@ -424,7 +441,13 @@
     "displayMode": "Režim zobrazení",
     "categories": "Kategorie",
     "minRounds": "Minimum dokončených kol",
-    "wsaOnly": "Jen kola WSA"
+    "wsaOnly": "Jen kola WSA",
+    "title": "Pořadí",
+    "afterRoundN": "po {n}. kole",
+    "filters": "Filtry",
+    "all": "Vše",
+    "done": "Hotovo",
+    "roundsOf": "{n} z {total} kol"
   },
   "Print": {
     "print": "Tisk",
@@ -454,13 +477,19 @@
     "average": "Průměrná úspěšnost",
     "tournaments": "Turnaje",
     "shots": "Výstřely",
-    "breakdown": "Podle turnajů"
+    "breakdown": "Podle turnajů",
+    "period": "Období",
+    "categories": "Kategorie",
+    "tournamentsN": "{count, plural, one {# turnaj} few {# turnaje} other {# turnajů}}",
+    "shotsN": "{count} výstřelů"
   },
   "Shooter": {
     "history": "Výsledky",
     "noHistory": "Zatím žádné výsledky.",
     "rankOf": "{rank}. z {of}",
-    "pointsN": "{n} bodů"
+    "pointsN": "{n} bodů",
+    "tournaments": "turnajů",
+    "podiums": "stupňů vítězů"
   },
   "Errors": {
     "notFoundTitle": "Stránka nenalezena",

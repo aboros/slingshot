@@ -90,17 +90,18 @@ test("an organiser takes a tournament from Draft to Live, and nobody can add ent
   const shooterPage = await (await browser.newContext({ baseURL })).newPage();
   await signIn(shooterPage, shooter.email);
   await shooterPage.goto(`/en/tournaments/${id}`);
-  const menSection = shooterPage.locator("section", {
-    has: shooterPage.getByRole("heading", { name: "Men", exact: true }),
-  });
-  await menSection.getByRole("button", { name: "Sign up" }).click();
+  await shooterPage.getByRole("button", { name: "Sign up: Men" }).click();
   await expect(shooterPage.getByText("You are signed up.")).toBeVisible();
   await expect(
-    shooterPage.getByRole("button", { name: "Sign up" }),
+    shooterPage.getByRole("button", { name: /^Sign up/ }),
   ).toHaveCount(0);
-  await expect(menSection.getByText("E2E Shooter")).toBeVisible();
+  // The entries list is an accordion per category.
+  await shooterPage.locator("summary", { hasText: "Men" }).click();
   await expect(
-    menSection.getByRole("button", { name: "Withdraw sign-up" }),
+    shooterPage.getByRole("link", { name: "E2E Shooter" }),
+  ).toBeVisible();
+  await expect(
+    shooterPage.getByRole("button", { name: "Withdraw: Men" }),
   ).toBeVisible();
 
   // --- Organiser: Start (needs the confirmation), then entries are locked.

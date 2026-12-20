@@ -1,5 +1,6 @@
 import * as React from "react";
 import { cn } from "@/lib/utils";
+import { Link } from "@/i18n/navigation";
 import { CheckIcon, SearchIcon } from "./icons";
 
 /** Filter pill or round tab. A real button: pass onClick or wrap in a Link. */
@@ -30,6 +31,35 @@ export function Chip({
     >
       {children}
     </button>
+  );
+}
+
+/** A Chip that is a link (filters kept in the URL). */
+export function ChipLink({
+  selected = false,
+  shape = "pill",
+  className,
+  children,
+  ...props
+}: React.ComponentProps<typeof Link> & {
+  selected?: boolean;
+  shape?: "pill" | "tab";
+}) {
+  return (
+    <Link
+      aria-current={selected ? "true" : undefined}
+      className={cn(
+        "inline-flex h-touch shrink-0 items-center gap-1.5 border-[1.5px] text-body font-semibold",
+        shape === "pill" ? "rounded-pill px-4" : "rounded-xl px-5",
+        selected
+          ? "border-transparent bg-foreground text-background"
+          : "border-border bg-transparent text-foreground",
+        className,
+      )}
+      {...props}
+    >
+      {children}
+    </Link>
   );
 }
 

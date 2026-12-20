@@ -1,10 +1,20 @@
 "use client";
 
 import "flag-icons/css/flag-icons.min.css";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
+import {
+  Badge,
+  CheckRow,
+  Chip,
+  DisplayRow,
+  ListRow,
+  PageHeader,
+} from "@/components/ds";
+import { FilterIcon } from "@/components/ds/icons";
+import { cn } from "@/lib/utils";
 import { Link } from "@/i18n/navigation";
 import {
   entryInputs,
@@ -264,150 +274,284 @@ export function Leaderboard({ tournament, config, initial, locale }: Props) {
     [options, pathname, router],
   );
 
-  useAutoScroll(options.display);
-
   const flagNames = useMemo(
     () => new Intl.DisplayNames([locale], { type: "region" }),
     [locale],
   );
   const big = options.display;
+  const scrollRef = useRef<HTMLDivElement>(null);
+  useAutoScroll(big, scrollRef);
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const allRows = rows.flatMap((g) => g.rows);
+  const live = connected ? t("live") : t("reconnecting");
+  const subtitle = [
+    t("title"),
+    options.afterRound !== null
+      ? t("afterRoundN", { n: options.afterRound })
+      : null,
+  ]
+    .filter(Boolean)
+    .join(" · ");
 
-  return (
-    <div
-      className={big ? "flex flex-col gap-6 text-xl" : "flex flex-col gap-5"}
-    >
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className={big ? "text-4xl font-bold" : "text-2xl font-semibold"}>
-          {tournament.name}
-        </h1>
-        <span className="text-sm text-muted-foreground" role="status">
-          {connected ? t("live") : t("reconnecting")}
-        </span>
+  const flag = (r: Row) =>
+    r.country && (
+      <span
+        role="img"
+        aria-label={flagNames.of(r.country) ?? r.country}
+        title={flagNames.of(r.country) ?? r.country}
+        className={`fi fi-${r.country.toLowerCase()} mr-2`}
+      />
+    );
+  const nameOf = (r: Row) =>
+    r.isChild ? r.name : <Link href={`/players/${r.playerId}`}>{r.name}</Link>;
+
+  if (big) {
+    return (
+      <div
+        ref={scrollRef}
+        className="dark fixed inset-0 z-50 overflow-auto bg-background px-10 py-8 text-foreground"
+      >
+        <div className="mx-auto flex max-w-[1840px] flex-col gap-4">
+          <div className="flex items-start justify-between gap-6">
+            <div>
+              <h1 className="text-[40px] leading-[48px] font-bold tracking-tight">
+                {tournament.name}
+              </h1>
+              <p className="text-body text-muted-foreground">{subtitle}</p>
+            </div>
+            <div className="flex items-center gap-4">
+              <Badge tone={connected ? "live" : "warn"} role="status">
+                {live}
+              </Badge>
+              <span className="text-body text-muted-foreground">
+                csuzli.com
+              </span>
+              <button
+                type="button"
+                className="min-h-touch rounded-xl border-[1.5px] border-border px-4 text-body font-semibold"
+                onClick={() => setOptions({ display: false })}
+              >
+                {t("exitDisplay")}
+              </button>
+            </div>
+          </div>
+          {allRows.length === 0 ? (
+            <p className="text-heading text-muted-foreground">{t("empty")}</p>
+          ) : (
+            rows.map((g) =>
+              g.rows.length === 0 && g.category ? null : (
+                <section
+                  key={g.category?.id ?? "all"}
+                  className="flex flex-col"
+                >
+                  {g.category && rows.length > 1 && (
+                    <h2 className="py-3 text-heading font-bold">
+                      {g.category.label}
+                    </h2>
+                  )}
+                  {g.rows.map((r) => (
+                    <DisplayRow
+                      key={r.entryId}
+                      data-entry={r.entryId}
+                      className={
+                        flash.has(r.entryId) ? "bg-warn-soft" : undefined
+                      }
+                      rank={r.rank ?? "–"}
+                      rankTone={
+                        r.rank === 1
+                          ? "accent"
+                          : (r.rank ?? 99) > 3
+                            ? "muted"
+                            : "default"
+                      }
+                      leader={r.rank === 1}
+                      name={r.name}
+                      country={r.country ?? ""}
+                      round={`${r.roundsFinished}/${r.totalRounds}`}
+                      points={r.points}
+                    />
+                  ))}
+                </section>
+              ),
+            )
+          )}
+        </div>
       </div>
+    );
+  }
 
-      {!big && (
+  const selectedCat = options.cats.length === 1 ? options.cats[0] : null;
+  return (
+    <div className="flex flex-col gap-3">
+      <PageHeader
+        className="px-0"
+        title={tournament.name}
+        subtitle={subtitle}
+        trailing={
+          <Badge tone={connected ? "live" : "warn"} role="status">
+            {live}
+          </Badge>
+        }
+      />
+      <div className="-mx-4 flex gap-2 overflow-x-auto px-4">
+        {config.categories.length > 1 && (
+          <Chip
+            selected={options.cats.length === 0}
+            onClick={() => setOptions({ cats: [] })}
+          >
+            {t("all")}
+          </Chip>
+        )}
+        {config.categories.map((c) => (
+          <Chip
+            key={c.id}
+            selected={
+              config.categories.length === 1 ? true : selectedCat === c.id
+            }
+            onClick={() => setOptions({ cats: [c.id] })}
+          >
+            {c.label}
+          </Chip>
+        ))}
+        <Chip onClick={() => setSheetOpen(true)}>
+          <FilterIcon className="size-[18px]" />
+          {t("filters")}
+        </Chip>
+      </div>
+      <FilterSheet open={sheetOpen} onClose={() => setSheetOpen(false)}>
         <Controls
           options={options}
           config={config}
           maxRounds={maxRounds}
           onChange={setOptions}
         />
-      )}
-      {big && (
-        <button
-          type="button"
-          className="self-start text-xs text-muted-foreground underline"
-          onClick={() => setOptions({ display: false })}
-        >
-          {t("exitDisplay")}
-        </button>
-      )}
+      </FilterSheet>
 
-      {rows.every((g) => g.rows.length === 0) ? (
-        <p className="text-muted-foreground">{t("empty")}</p>
+      {allRows.length === 0 ? (
+        <p className="text-body text-muted-foreground">{t("empty")}</p>
       ) : (
         rows.map((g) =>
           g.rows.length === 0 && g.category ? null : (
-            <section
-              key={g.category?.id ?? "all"}
-              className="flex flex-col gap-2"
-            >
-              {g.category && (
-                <h2
-                  className={
-                    big ? "text-3xl font-semibold" : "text-lg font-semibold"
-                  }
-                >
+            <section key={g.category?.id ?? "all"} className="flex flex-col">
+              {g.category && rows.length > 1 && (
+                <h2 className="pt-2 pb-1 text-body font-bold">
                   {g.category.label}
                 </h2>
               )}
-              <div className="overflow-x-auto rounded-lg border">
-                <table className="w-full text-left">
-                  <thead className="bg-muted/50 text-sm">
-                    <tr>
-                      <th className="p-2">{t("rank")}</th>
-                      <th className="p-2">{t("name")}</th>
-                      {!g.category && <th className="p-2">{t("category")}</th>}
-                      <th className="p-2 text-right">{t("points")}</th>
-                      <th className="p-2 text-right">{t("rounds")}</th>
-                      <th className="hidden p-2 text-right sm:table-cell">
-                        {t("hitsShots")}
-                      </th>
-                      <th className="hidden p-2 text-right sm:table-cell">
-                        {t("hitRate")}
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {g.rows.map((r) => (
-                      <tr
-                        key={r.entryId}
-                        data-entry={r.entryId}
-                        className={
-                          "border-t transition-colors duration-700 " +
-                          (flash.has(r.entryId)
-                            ? "bg-yellow-100 dark:bg-yellow-900/40"
-                            : "")
-                        }
-                      >
-                        <td className="p-2 font-medium">{r.rank ?? "–"}</td>
-                        <td className="p-2">
-                          <span className="inline-flex items-center gap-2">
-                            {r.country && (
-                              <span
-                                role="img"
-                                aria-label={
-                                  flagNames.of(r.country) ?? r.country
-                                }
-                                title={flagNames.of(r.country) ?? r.country}
-                                className={`fi fi-${r.country.toLowerCase()}`}
-                              />
-                            )}
-                            {r.isChild ? (
-                              r.name
-                            ) : (
-                              <Link
-                                href={`/players/${r.playerId}`}
-                                className="underline-offset-2 hover:underline"
-                              >
-                                {r.name}
-                              </Link>
-                            )}
-                          </span>
-                        </td>
-                        {!g.category && <td className="p-2">{r.category}</td>}
-                        <td className="p-2 text-right font-semibold tabular-nums">
-                          {r.points}
-                          {r.shootoffPoints > 0 && (
-                            <span
-                              className="ml-1 text-xs font-normal text-muted-foreground"
-                              title={t("shootoffPoints")}
-                            >
-                              (+{r.shootoffPoints})
-                            </span>
-                          )}
-                        </td>
-                        <td className="p-2 text-right tabular-nums">
+              <ol className="-mx-4 flex flex-col">
+                {g.rows.map((r) => (
+                  <li key={r.entryId}>
+                    <details
+                      data-entry={r.entryId}
+                      className={cn(
+                        "group border-b transition-colors duration-700",
+                        flash.has(r.entryId) && "bg-warn-soft",
+                      )}
+                    >
+                      <summary className="cursor-pointer list-none [&::-webkit-details-marker]:hidden">
+                        <ListRow
+                          className="border-b-0"
+                          rank={r.rank ?? "–"}
+                          rankTone={
+                            r.rank === 1
+                              ? "accent"
+                              : (r.rank ?? 99) > 3
+                                ? "muted"
+                                : "default"
+                          }
+                          leader={r.rank === 1}
+                          name={
+                            <>
+                              {flag(r)}
+                              {nameOf(r)}
+                            </>
+                          }
+                          meta={[
+                            !g.category ? r.category : null,
+                            t("roundsOf", {
+                              n: r.roundsFinished,
+                              total: r.totalRounds,
+                            }),
+                          ]
+                            .filter(Boolean)
+                            .join(" · ")}
+                          points={r.points}
+                        />
+                      </summary>
+                      <dl className="grid grid-cols-2 gap-x-4 gap-y-1 px-4 pb-3 text-label text-muted-foreground">
+                        <dt>{t("rounds")}</dt>
+                        <dd className="text-right font-mono text-foreground">
                           {r.roundsFinished}/{r.totalRounds}
-                        </td>
-                        <td className="hidden p-2 text-right tabular-nums sm:table-cell">
+                        </dd>
+                        <dt>{t("hitsShots")}</dt>
+                        <dd className="text-right font-mono text-foreground">
                           {r.hits}/{r.shots}
-                        </td>
-                        <td className="hidden p-2 text-right tabular-nums sm:table-cell">
+                        </dd>
+                        <dt>{t("hitRate")}</dt>
+                        <dd className="text-right font-mono text-foreground">
                           {r.hitRate === null
                             ? "–"
                             : `${Math.round(r.hitRate * 100)}%`}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+                        </dd>
+                        {r.shootoffPoints > 0 && (
+                          <>
+                            <dt>{t("shootoffPoints")}</dt>
+                            <dd className="text-right font-mono text-foreground">
+                              +{r.shootoffPoints}
+                            </dd>
+                          </>
+                        )}
+                      </dl>
+                    </details>
+                  </li>
+                ))}
+              </ol>
             </section>
           ),
         )
       )}
     </div>
+  );
+}
+
+/** Bottom sheet on a native <dialog>: focus trap and Escape come for free. */
+function FilterSheet({
+  open,
+  onClose,
+  children,
+}: {
+  open: boolean;
+  onClose: () => void;
+  children: React.ReactNode;
+}) {
+  const t = useTranslations("Leaderboard");
+  const ref = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const d = ref.current;
+    if (!d) return;
+    if (open && !d.open) d.showModal();
+    if (!open && d.open) d.close();
+  }, [open]);
+  return (
+    <dialog
+      ref={ref}
+      aria-labelledby="lb-filters-title"
+      onClose={onClose}
+      onClick={(e) => {
+        if (e.target === ref.current) onClose();
+      }}
+      className="m-0 mt-auto max-h-[85vh] w-full max-w-none overflow-auto rounded-t-lg bg-background p-0 text-foreground backdrop:bg-foreground/40"
+    >
+      <div className="mx-auto flex max-w-3xl flex-col gap-4 px-4 pt-4 pb-8">
+        <h2 id="lb-filters-title" className="text-lead font-bold">
+          {t("filters")}
+        </h2>
+        {children}
+        <Button size="primary" onClick={onClose}>
+          {t("done")}
+        </Button>
+      </div>
+    </dialog>
   );
 }
 
@@ -429,30 +573,28 @@ function Controls({
         ? options.cats.filter((c) => c !== id)
         : [...options.cats, id],
     });
+  const select =
+    "h-touch rounded-xl border-[1.5px] border-border bg-background px-3 text-body";
   return (
-    <div className="flex flex-col gap-3 rounded-lg border p-3 text-sm">
+    <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center gap-2">
-        <Button
-          size="sm"
-          variant={options.afterRound === null ? "default" : "outline"}
-          aria-pressed={options.afterRound === null}
+        <Chip
+          selected={options.afterRound === null}
           onClick={() => onChange({ afterRound: null })}
         >
           {t("modeLive")}
-        </Button>
-        <Button
-          size="sm"
-          variant={options.afterRound !== null ? "default" : "outline"}
-          aria-pressed={options.afterRound !== null}
+        </Chip>
+        <Chip
+          selected={options.afterRound !== null}
           onClick={() => onChange({ afterRound: options.afterRound ?? 1 })}
         >
           {t("modeAfter")}
-        </Button>
+        </Chip>
         {options.afterRound !== null && (
-          <label className="flex items-center gap-2">
+          <label className="flex items-center gap-2 text-body">
             {t("afterRound")}
             <select
-              className="rounded border bg-background p-1"
+              className={select}
               value={options.afterRound}
               onChange={(e) => onChange({ afterRound: Number(e.target.value) })}
             >
@@ -464,82 +606,73 @@ function Controls({
             </select>
           </label>
         )}
-        <span className="mx-1 text-muted-foreground">|</span>
-        <Button
-          size="sm"
-          variant={options.view === "combined" ? "default" : "outline"}
-          aria-pressed={options.view === "combined"}
-          onClick={() =>
-            onChange({
-              view: options.view === "combined" ? "tables" : "combined",
-            })
-          }
-        >
-          {t("combined")}
-        </Button>
-        <Button
-          size="sm"
-          variant="outline"
-          onClick={() => onChange({ display: true })}
-        >
-          {t("displayMode")}
-        </Button>
       </div>
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-        <fieldset className="flex flex-wrap items-center gap-x-3">
-          <legend className="sr-only">{t("categories")}</legend>
-          {config.categories.map((c) => (
-            <label key={c.id} className="flex items-center gap-1">
-              <input
-                type="checkbox"
-                checked={
-                  options.cats.length === 0 || options.cats.includes(c.id)
-                }
-                onChange={() => {
-                  if (options.cats.length === 0)
-                    onChange({
-                      cats: config.categories
-                        .map((x) => x.id)
-                        .filter((x) => x !== c.id),
-                    });
-                  else toggleCat(c.id);
-                }}
-              />
-              {c.label}
-            </label>
+      <label className="flex items-center justify-between gap-3 text-body font-semibold">
+        {t("minRounds")}
+        <select
+          className={select}
+          value={options.minRounds}
+          onChange={(e) => onChange({ minRounds: Number(e.target.value) })}
+        >
+          {Array.from({ length: maxRounds + 1 }, (_, i) => i).map((n) => (
+            <option key={n} value={n}>
+              {n}
+            </option>
           ))}
-        </fieldset>
-        <label className="flex items-center gap-2">
-          {t("minRounds")}
-          <select
-            className="rounded border bg-background p-1"
-            value={options.minRounds}
-            onChange={(e) => onChange({ minRounds: Number(e.target.value) })}
-          >
-            {Array.from({ length: maxRounds + 1 }, (_, i) => i).map((n) => (
-              <option key={n} value={n}>
-                {n}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="flex items-center gap-1">
-          <input
-            type="checkbox"
-            checked={options.wsa}
-            onChange={(e) => onChange({ wsa: e.target.checked })}
+        </select>
+      </label>
+      <fieldset className="flex flex-col">
+        <legend className="sr-only">{t("categories")}</legend>
+        {config.categories.map((c) => (
+          <CheckRow
+            key={c.id}
+            label={c.label}
+            checked={options.cats.length === 0 || options.cats.includes(c.id)}
+            onChange={() => {
+              if (options.cats.length === 0)
+                onChange({
+                  cats: config.categories
+                    .map((x) => x.id)
+                    .filter((x) => x !== c.id),
+                });
+              else toggleCat(c.id);
+            }}
           />
-          {t("wsaOnly")}
-        </label>
-      </div>
+        ))}
+      </fieldset>
+      <CheckRow
+        label={t("wsaOnly")}
+        checked={options.wsa}
+        onChange={(e) => onChange({ wsa: e.target.checked })}
+      />
+      <CheckRow
+        label={t("combined")}
+        checked={options.view === "combined"}
+        onChange={() =>
+          onChange({
+            view: options.view === "combined" ? "tables" : "combined",
+          })
+        }
+      />
+      <Button
+        size="touch"
+        variant="outline"
+        onClick={() => onChange({ display: true })}
+      >
+        {t("displayMode")}
+      </Button>
     </div>
   );
 }
 
 /** Slowly scrolls long lists in display mode; pauses while someone interacts, loops at the end. */
-function useAutoScroll(enabled: boolean) {
+function useAutoScroll(
+  enabled: boolean,
+  ref: React.RefObject<HTMLDivElement | null>,
+) {
   useEffect(() => {
-    if (!enabled) return;
+    const el = ref.current;
+    if (!enabled || !el) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     let pausedUntil = 0;
     let raf = 0;
@@ -547,22 +680,22 @@ function useAutoScroll(enabled: boolean) {
     let endedAt = 0;
     const pause = () => (pausedUntil = performance.now() + 10_000);
     const events = ["touchstart", "wheel", "keydown", "mousedown"] as const;
-    events.forEach((e) => window.addEventListener(e, pause, { passive: true }));
+    events.forEach((e) => el.addEventListener(e, pause, { passive: true }));
     const tick = (now: number) => {
       const dt = now - last;
       last = now;
-      const max = document.documentElement.scrollHeight - window.innerHeight;
+      const max = el.scrollHeight - el.clientHeight;
       if (max > 4 && now > pausedUntil) {
-        if (window.scrollY >= max - 1) {
+        if (el.scrollTop >= max - 1) {
           if (!endedAt) endedAt = now;
           if (now - endedAt > 4000) {
-            window.scrollTo({ top: 0 });
+            el.scrollTo({ top: 0 });
             endedAt = 0;
             pausedUntil = now + 4000;
           }
         } else {
           endedAt = 0;
-          window.scrollBy(0, (dt / 1000) * 30);
+          el.scrollBy(0, (dt / 1000) * 30);
         }
       }
       raf = requestAnimationFrame(tick);
@@ -570,7 +703,7 @@ function useAutoScroll(enabled: boolean) {
     raf = requestAnimationFrame(tick);
     return () => {
       cancelAnimationFrame(raf);
-      events.forEach((e) => window.removeEventListener(e, pause));
+      events.forEach((e) => el.removeEventListener(e, pause));
     };
-  }, [enabled]);
+  }, [enabled, ref]);
 }

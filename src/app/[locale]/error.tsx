@@ -11,10 +11,15 @@ export default function ErrorPage({
 }) {
   const t = useTranslations("Errors");
   return (
-    <div role="alert" className="flex flex-col items-start gap-4">
-      <h1 className="text-2xl font-semibold">{t("errorTitle")}</h1>
-      <p className="text-muted-foreground">{t("errorText")}</p>
-      <Button onClick={reset}>{t("retry")}</Button>
+    <div
+      role="alert"
+      className="flex flex-col items-center gap-4 pt-30 text-center"
+    >
+      <h1 className="text-title font-bold tracking-tight">{t("errorTitle")}</h1>
+      <p className="text-body text-muted-foreground">{t("errorText")}</p>
+      <Button size="primary" className="self-stretch" onClick={reset}>
+        {t("retry")}
+      </Button>
     </div>
   );
 }

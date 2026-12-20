@@ -57,23 +57,21 @@ test("a finished tournament has results, WSA, diplomas and public shooter pages 
 
   // Tournament page: final results, adult linked, child not.
   await page.goto(`/en/tournaments/${id}`);
-  const results = page.locator("section", { hasText: "Final results" });
+  const results = page.locator("section", { hasText: "Podium · Men" });
   await expect(results.getByRole("link", { name: names[0] })).toBeVisible();
   await expect(results.getByText(names[1])).toBeVisible();
   await expect(results.getByRole("link", { name: names[1] })).toHaveCount(0);
 
   // WSA: Alpha 3/3 = 100%, Bravo 1/3 = 33.3%; breakdown opens.
   await page.goto("/en/wsa?from=&to=");
-  const alpha = page.locator("tr", { hasText: names[0] });
-  await expect(
-    alpha.getByRole("cell", { name: "100%", exact: true }),
-  ).toBeVisible();
+  const alpha = page.locator("li", { hasText: names[0] });
+  await expect(alpha.getByText("100%", { exact: true })).toBeVisible();
   await alpha.getByText("Per tournament").click();
   await expect(alpha.getByText("3/3")).toBeVisible();
   await expect(
     page
-      .locator("tr", { hasText: names[1] })
-      .getByRole("cell", { name: "33.3%", exact: true }),
+      .locator("li", { hasText: names[1] })
+      .getByText("33.3%", { exact: true }),
   ).toBeVisible();
 
   // Print pages.
@@ -89,17 +87,22 @@ test("a finished tournament has results, WSA, diplomas and public shooter pages 
   // Shooter pages: adult yes (with history), child 404.
   await page.goto(`/en/players/${playerOf(entries[0])}`);
   await expect(page.getByRole("heading", { name: names[0] })).toBeVisible();
-  await expect(page.getByText("1. of 2")).toBeVisible();
+  await expect(page.getByText(/1\. of 2/)).toBeVisible();
   const child = await page.goto(`/en/players/${playerOf(entries[1])}`);
   expect(child?.status()).toBe(404);
   await expect(page.getByText("Page not found")).toBeVisible();
 });
 
-test("the tournament list groups by status", async ({ browser }) => {
+test("the tournament list shows live first and filters by status", async ({
+  browser,
+}) => {
   const owner = await createUser("e2e-pub-list", { organiser: true });
   const { id } = await seedLiveTournament(owner.id, []);
   const page = await (await browser.newContext({ baseURL })).newPage();
   await page.goto("/en/tournaments");
-  await expect(page.getByRole("heading", { name: "Live" })).toBeVisible();
+  await expect(page.getByText("Live", { exact: true }).first()).toBeVisible();
   await expect(page.locator(`a[href$="/tournaments/${id}"]`)).toBeVisible();
+  // The status filter keeps only matching tournaments.
+  await page.goto("/en/tournaments?status=finished");
+  await expect(page.locator(`a[href$="/tournaments/${id}"]`)).toHaveCount(0);
 });

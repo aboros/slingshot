@@ -22,7 +22,11 @@
     "roles": "Your roles",
     "admin": "Admin",
     "organiser": "Organiser",
-    "noRoles": "No special roles"
+    "noRoles": "No special roles",
+    "headline": "Live results for slingshot sport.",
+    "liveNow": "LIVE NOW",
+    "openLeaderboard": "Open leaderboard",
+    "allTournaments": "All tournaments"
   },
   "Login": {
     "title": "Sign in",
@@ -178,7 +182,20 @@
     "printResults": "Print results",
     "printDiplomas": "Print diplomas",
     "printShots": "Print shot by shot",
-    "finalResults": "Final results"
+    "finalResults": "Final results",
+    "filterAll": "All",
+    "filters": "Filter by status",
+    "entriesCount": "{count, plural, one {# entry} other {# entries}}",
+    "viewLeaderboard": "View leaderboard →",
+    "viewResults": "View results →",
+    "openLiveLeaderboard": "Open live leaderboard",
+    "topNow": "Top 3 right now · {category}",
+    "podium": "Podium · {category}",
+    "signUpAs": "Sign up as {name}",
+    "signUpHint": "Choose a category. You can withdraw until the tournament starts.",
+    "signUpFor": "Sign up: {category}",
+    "withdrawFrom": "Withdraw: {category}",
+    "entries": "Entries"
   },
   "Rules": {
     "points": "Points per target",
@@ -424,7 +441,13 @@
     "displayMode": "Display mode",
     "categories": "Categories",
     "minRounds": "Minimum rounds finished",
-    "wsaOnly": "WSA rounds only"
+    "wsaOnly": "WSA rounds only",
+    "title": "Leaderboard",
+    "afterRoundN": "after round {n}",
+    "filters": "Filters",
+    "all": "All",
+    "done": "Done",
+    "roundsOf": "{n} of {total} rounds"
   },
   "Print": {
     "print": "Print",
@@ -454,13 +477,19 @@
     "average": "Average hit rate",
     "tournaments": "Tournaments",
     "shots": "Shots",
-    "breakdown": "Per tournament"
+    "breakdown": "Per tournament",
+    "period": "Period",
+    "categories": "Category",
+    "tournamentsN": "{count, plural, one {# tournament} other {# tournaments}}",
+    "shotsN": "{count} shots"
   },
   "Shooter": {
     "history": "Results",
     "noHistory": "No results yet.",
     "rankOf": "{rank}. of {of}",
-    "pointsN": "{n} points"
+    "pointsN": "{n} points",
+    "tournaments": "tournaments",
+    "podiums": "podiums"
   },
   "Errors": {
     "notFoundTitle": "Page not found",

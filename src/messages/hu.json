@@ -22,7 +22,11 @@
     "roles": "Szerepköreid",
     "admin": "Adminisztrátor",
     "organiser": "Szervező",
-    "noRoles": "Nincs külön szerepköröd"
+    "noRoles": "Nincs külön szerepköröd",
+    "headline": "Élő eredmények a parittyasporthoz.",
+    "liveNow": "MOST ÉL",
+    "openLeaderboard": "Ranglista megnyitása",
+    "allTournaments": "Összes verseny"
   },
   "Login": {
     "title": "Belépés",
@@ -178,7 +182,20 @@
     "printResults": "Eredmények nyomtatása",
     "printDiplomas": "Oklevelek nyomtatása",
     "printShots": "Lövésenkénti nyomtatás",
-    "finalResults": "Végeredmény"
+    "finalResults": "Végeredmény",
+    "filterAll": "Mind",
+    "filters": "Szűrés állapot szerint",
+    "entriesCount": "{count} nevező",
+    "viewLeaderboard": "Ranglista →",
+    "viewResults": "Eredmények →",
+    "openLiveLeaderboard": "Élő ranglista megnyitása",
+    "topNow": "Az első 3 most · {category}",
+    "podium": "Dobogó · {category}",
+    "signUpAs": "Jelentkezés mint {name}",
+    "signUpHint": "Válassz kategóriát. A verseny kezdetéig vissza lehet lépni.",
+    "signUpFor": "Jelentkezés: {category}",
+    "withdrawFrom": "Visszalépés: {category}",
+    "entries": "Nevezők"
   },
   "Rules": {
     "points": "Pontok céltáblánként",
@@ -424,7 +441,13 @@
     "displayMode": "Kijelzőmód",
     "categories": "Kategóriák",
     "minRounds": "Legalább befejezett kör",
-    "wsaOnly": "Csak WSA-körök"
+    "wsaOnly": "Csak WSA-körök",
+    "title": "Ranglista",
+    "afterRoundN": "a(z) {n}. kör után",
+    "filters": "Szűrők",
+    "all": "Mind",
+    "done": "Kész",
+    "roundsOf": "{n} / {total} kör"
   },
   "Print": {
     "print": "Nyomtatás",
@@ -454,13 +477,19 @@
     "average": "Átlagos találati arány",
     "tournaments": "Versenyek",
     "shots": "Lövések",
-    "breakdown": "Versenyenként"
+    "breakdown": "Versenyenként",
+    "period": "Időszak",
+    "categories": "Kategória",
+    "tournamentsN": "{count} verseny",
+    "shotsN": "{count} lövés"
   },
   "Shooter": {
     "history": "Eredmények",
     "noHistory": "Még nincs eredmény.",
     "rankOf": "{rank}. / {of}",
-    "pointsN": "{n} pont"
+    "pointsN": "{n} pont",
+    "tournaments": "verseny",
+    "podiums": "dobogó"
   },
   "Errors": {
     "notFoundTitle": "Az oldal nem található",
