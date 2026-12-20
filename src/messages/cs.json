@@ -85,7 +85,9 @@
     "error": "Role se nepodařilo aktualizovat.",
     "none": "Nenalezen žádný uživatel.",
     "previous": "Předchozí",
-    "next": "Další"
+    "next": "Další",
+    "subtitle": "Admin · role",
+    "shooter": "Střelec"
   },
   "AdminPlayers": {
     "title": "Hráči",
@@ -145,7 +147,21 @@
     "mergeConflictsBody": "Oba hráči mají přihlášku ve stejné kategorii v těchto turnajích. Nejdřív jednu z přihlášek odstraň (jde to jen u turnajů ve stavu Koncept nebo Otevřený).",
     "mergeSummary": "Sloučit {source} do {target}?",
     "mergeConfirm": "Rozumím, že to nelze vrátit zpět.",
-    "mergeButton": "Sloučit hráče"
+    "mergeButton": "Sloučit hráče",
+    "subtitle": "Admin · {n} hráčů",
+    "detailsTitle": "Podrobnosti",
+    "willBeRemoved": "BUDE ODSTRANĚN",
+    "stays": "ZŮSTANE",
+    "mergePlayers": "Sloučit hráče",
+    "mergeNote": "Všechny přihlášky a výsledky odstraněného záznamu přejdou k tomu, který zůstane. Nelze vrátit zpět.",
+    "mergeUnderstand": "Rozumím směru",
+    "tournamentsN": "{n, plural, one {# turnaj} few {# turnaje} other {# turnajů}}",
+    "noAccount": "bez účtu",
+    "cancel": "Zrušit",
+    "existingPlayer": "EXISTUJÍCÍ HRÁČ",
+    "linkConflictTitle": "Tento uživatel už má hráče",
+    "linkConflictBody": "Propojení není možné. Sloučte hosta se stávajícím hráčem.",
+    "mergeIntoIt": "Sloučit tento záznam s ním"
   },
   "Status": {
     "draft": "Koncept",
@@ -218,7 +234,23 @@
       "error": "Pravidla se nepodařilo uložit.",
       "forbidden": "Tato pravidla nemůžeš měnit.",
       "no_rounds": "Kategorie potřebuje alespoň jedno kolo."
-    }
+    },
+    "roundsCount": "Kola · {n}",
+    "roundShort": "Kolo {n}",
+    "editRound": "Upravit kolo {n}",
+    "targetsCount": "{n, plural, one {# terč} few {# terče} other {# terčů}}",
+    "maxPts": "Max. {n} b",
+    "multiplierHint": "Body se násobí",
+    "multiplierDown": "Snížit násobitel",
+    "multiplierUp": "Zvýšit násobitel",
+    "wsaHint": "Počítá se do žebříčku WSA",
+    "targetsInOrder": "Terče popořadě",
+    "ptsN": "{n} b",
+    "moveUp": "Posunout {target} nahoru",
+    "moveDown": "Posunout {target} dolů",
+    "pointsHintRound": "Body za terč platí pro celou kategorii. Upravíte je v části Body.",
+    "cancel": "Zrušit",
+    "done": "Hotovo"
   },
   "Organiser": {
     "title": "Pořadatel",
@@ -339,10 +371,31 @@
       "shot_not_found": "Tento výstřel už neexistuje.",
       "tournament_not_live": "Tímto způsobem lze měnit jen probíhající turnaj.",
       "round_has_shots": "Kolo s výstřely nelze vzdát.",
-      "round_forfeited": "Toto kolo je vzdáno."
+      "round_forfeited": "Toto kolo je vzdáno.",
+      "rulesCopied": "Pravidla byla zkopírována.",
+      "no_rounds": "Zdrojová kategorie nemá žádná kola.",
+      "copy_other_tournament": "Obě kategorie musí patřit k tomuto turnaji."
     },
     "navShots": "Opravy",
-    "navAudit": "Protokol"
+    "navAudit": "Protokol",
+    "manageSubtitle": "Organizátor",
+    "listSubtitle": "Vaše turnaje a jejich nastavení",
+    "categoriesNav": "Kategorie",
+    "addChip": "+ Přidat",
+    "copyChip": "Kopírovat z…",
+    "copyFrom": "Kopírovat pravidla z",
+    "copyHint": "Kopie, ne odkaz. Každou kategorii pak můžete upravit zvlášť.",
+    "startingRules": "Výchozí pravidla",
+    "startingRulesMeta": "1 kolo · 8-7-6-5-4 cm",
+    "copyMeta": "{rounds} kol · {wsa} WSA",
+    "wsaCopyNote": "Příznaky WSA se kopírují jen do kategorií Muži a Ženy.",
+    "copyTitle": "Kopírovat pravidla do {category}",
+    "copyConfirm": "Beru na vědomí, že to nahradí kola a body kategorie {category}.",
+    "copyButton": "Kopírovat pravidla",
+    "cancel": "Zrušit",
+    "enteredIn": "Přihlášení v kategorii {category} · {n}",
+    "matchesHint": "{n, plural, one {# shoda} few {# shody} other {# shod}} · ↑ ↓ pohyb, Enter přidá",
+    "alreadyEntered": "Přihlášen"
   },
   "Score": {
     "title": "Bodování",

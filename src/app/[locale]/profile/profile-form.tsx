@@ -3,9 +3,7 @@
 import { useActionState, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { NativeSelect } from "@/components/ui/native-select";
+import { CheckRow, Field, Notice, fieldControlClass } from "@/components/ds";
 import { Textarea } from "@/components/ui/textarea";
 import { resizeToJpeg } from "@/lib/image";
 import { createClient } from "@/lib/supabase/client";
@@ -66,137 +64,125 @@ export function ProfileForm({
   const errorKey = state.status === "error" ? state.error : null;
 
   return (
-    <form action={action} className="flex flex-col gap-5">
+    <form action={action} className="flex flex-col gap-6">
       <input type="hidden" name="locale" value={locale} />
       <input type="hidden" name="photoPath" value={photoPath ?? ""} />
 
-      <div className="flex flex-col gap-2">
-        <Label htmlFor="displayName">{t("displayName")}</Label>
-        <Input
+      <Field label={t("displayName")} htmlFor="displayName">
+        <input
           id="displayName"
           name="displayName"
           defaultValue={values.displayName}
           required
           maxLength={100}
+          className={fieldControlClass}
         />
-      </div>
+      </Field>
 
-      <div className="flex flex-col gap-2">
-        <Label htmlFor="country">{t("country")}</Label>
-        <NativeSelect id="country" name="country" defaultValue={values.country}>
+      <Field label={t("country")} htmlFor="country">
+        <select
+          id="country"
+          name="country"
+          defaultValue={values.country}
+          className={fieldControlClass}
+        >
           <option value="">{t("countryNone")}</option>
           {countries.map((c) => (
             <option key={c.code} value={c.code}>
               {c.name}
             </option>
           ))}
-        </NativeSelect>
+        </select>
+      </Field>
+
+      <div className="flex flex-col gap-1">
+        <Field label={t("bio")} htmlFor="bio" hint={t("bioHint")}>
+          <Textarea
+            id="bio"
+            name="bio"
+            defaultValue={values.bio}
+            maxLength={500}
+          />
+        </Field>
+        <CheckRow
+          name="showBio"
+          defaultChecked={values.showBio}
+          label={t("showBio")}
+        />
       </div>
 
-      <div className="flex flex-col gap-2">
-        <Label htmlFor="bio">{t("bio")}</Label>
-        <Textarea
-          id="bio"
-          name="bio"
-          defaultValue={values.bio}
-          maxLength={500}
-        />
-        <p className="text-sm text-muted-foreground">{t("bioHint")}</p>
-        <label className="flex items-center gap-2 text-sm">
-          <input
-            type="checkbox"
-            name="showBio"
-            defaultChecked={values.showBio}
-            className="size-4"
+      <div className="flex flex-col gap-1">
+        <Field label={t("links")} htmlFor="links" hint={t("linksHint")}>
+          <Textarea
+            id="links"
+            name="links"
+            defaultValue={values.links.join("\n")}
           />
-          {t("showBio")}
-        </label>
+        </Field>
+        <CheckRow
+          name="showLinks"
+          defaultChecked={values.showLinks}
+          label={t("showLinks")}
+        />
       </div>
 
-      <div className="flex flex-col gap-2">
-        <Label htmlFor="links">{t("links")}</Label>
-        <Textarea
-          id="links"
-          name="links"
-          defaultValue={values.links.join("\n")}
-        />
-        <p className="text-sm text-muted-foreground">{t("linksHint")}</p>
-        <label className="flex items-center gap-2 text-sm">
-          <input
-            type="checkbox"
-            name="showLinks"
-            defaultChecked={values.showLinks}
-            className="size-4"
-          />
-          {t("showLinks")}
-        </label>
-      </div>
-
-      <div className="flex flex-col gap-2">
-        <Label htmlFor="photo">{t("photo")}</Label>
-        {preview && (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={preview}
-            alt=""
-            className="size-24 rounded-full object-cover"
-          />
-        )}
-        <Input
-          id="photo"
-          type="file"
-          accept="image/jpeg,image/png,image/webp"
-          onChange={(e) => onFile(e.target.files?.[0])}
-          disabled={uploading}
-        />
-        <p className="text-sm text-muted-foreground">
-          {uploading ? t("photoUploading") : t("photoHint")}
-        </p>
-        {photoPath && (
-          <div>
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => {
-                setPhotoPath(null);
-                setPreview(null);
-              }}
-            >
-              {t("photoRemove")}
-            </Button>
+      <div className="flex flex-col gap-1">
+        <Field
+          label={t("photo")}
+          htmlFor="photo"
+          hint={uploading ? t("photoUploading") : t("photoHint")}
+        >
+          <div className="flex items-center gap-4">
+            {preview ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={preview}
+                alt=""
+                className="size-[72px] shrink-0 rounded-pill object-cover"
+              />
+            ) : (
+              <span
+                aria-hidden="true"
+                className="size-[72px] shrink-0 rounded-pill bg-surface"
+              />
+            )}
+            <input
+              id="photo"
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              onChange={(e) => onFile(e.target.files?.[0])}
+              disabled={uploading}
+              className="min-w-0 flex-1 text-label file:mr-3 file:h-touch file:rounded-xl file:border-[1.5px] file:border-border file:bg-transparent file:px-4 file:text-body file:font-semibold"
+            />
           </div>
+        </Field>
+        {photoPath && (
+          <Button
+            type="button"
+            variant="outline"
+            size="touch"
+            className="self-start"
+            onClick={() => {
+              setPhotoPath(null);
+              setPreview(null);
+            }}
+          >
+            {t("photoRemove")}
+          </Button>
         )}
-        {photoError && (
-          <p role="alert" className="text-sm text-destructive">
-            {t("photoFailed")}
-          </p>
-        )}
-        <label className="flex items-center gap-2 text-sm">
-          <input
-            type="checkbox"
-            name="showPhoto"
-            defaultChecked={values.showPhoto}
-            className="size-4"
-          />
-          {t("showPhoto")}
-        </label>
+        {photoError && <Notice tone="error">{t("photoFailed")}</Notice>}
+        <CheckRow
+          name="showPhoto"
+          defaultChecked={values.showPhoto}
+          label={t("showPhoto")}
+        />
       </div>
 
-      {errorKey && (
-        <p role="alert" className="text-sm text-destructive">
-          {t(`errors.${errorKey}`)}
-        </p>
-      )}
-      {state.status === "saved" && (
-        <p role="status" className="text-sm text-green-700 dark:text-green-400">
-          {t("saved")}
-        </p>
-      )}
-      <div>
-        <Button type="submit" disabled={pending || uploading}>
-          {pending ? t("saving") : t("save")}
-        </Button>
-      </div>
+      {errorKey && <Notice tone="error">{t(`errors.${errorKey}`)}</Notice>}
+      {state.status === "saved" && <Notice tone="ok">{t("saved")}</Notice>}
+      <Button type="submit" size="primary" disabled={pending || uploading}>
+        {pending ? t("saving") : t("save")}
+      </Button>
     </form>
   );
 }

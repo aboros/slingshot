@@ -656,6 +656,7 @@ export type Database = {
     Functions: {
       add_category: {
         Args: {
+          p_copy_from?: string;
           p_kind?: Database["public"]["Enums"]["generic_category"];
           p_name?: string;
           p_tournament: string;
@@ -678,6 +679,10 @@ export type Database = {
           is_organiser: boolean;
           player_id: string;
         }[];
+      };
+      copy_category_rules: {
+        Args: { p_from: string; p_to: string };
+        Returns: undefined;
       };
       correct_shot: {
         Args: { p_hit: boolean; p_shot: string };

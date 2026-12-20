@@ -1,7 +1,6 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { Field, Notice, fieldControlClass } from "@/components/ds";
 import { createClient } from "@/lib/supabase/server";
 import { addScorer, removeScorer } from "../../actions";
 
@@ -32,37 +31,32 @@ export default async function ScorersPage({
   return (
     <div className="flex flex-col gap-5">
       {result && (
-        <p
-          role={OK.has(result) ? "status" : "alert"}
-          className={
-            OK.has(result)
-              ? "text-sm text-green-700 dark:text-green-400"
-              : "text-sm text-destructive"
-          }
-        >
+        <Notice tone={OK.has(result) ? "ok" : "error"}>
           {t.has(`results.${result}`)
             ? t(`results.${result}`)
             : t("results.error")}
-        </p>
+        </Notice>
       )}
-      <p className="text-sm text-muted-foreground">{t("scorersHint")}</p>
+      <p className="text-label text-muted-foreground">{t("scorersHint")}</p>
 
-      <section className="flex flex-col gap-2 rounded-lg border p-4">
-        <h2 className="text-lg font-semibold">{t("scorers")}</h2>
+      <section className="flex flex-col gap-3">
+        <h2 className="text-lead font-bold">{t("scorers")}</h2>
         {(scorers ?? []).length === 0 ? (
-          <p className="text-sm text-muted-foreground">{t("noScorers")}</p>
+          <p className="text-body text-muted-foreground">{t("noScorers")}</p>
         ) : (
-          <ul className="flex flex-col gap-2">
+          <ul className="flex flex-col gap-3">
             {scorers!.map((s) => (
               <li
                 key={s.user_id}
-                className="flex items-center justify-between gap-2 text-sm"
+                className="flex min-h-hit items-center justify-between gap-3 rounded-lg border-[1.5px] p-4"
               >
-                <span>{s.display_name ?? t("noProfile")}</span>
+                <span className="text-[18px] font-semibold">
+                  {s.display_name ?? t("noProfile")}
+                </span>
                 <form action={removeScorer}>
                   {hidden}
                   <input type="hidden" name="userId" value={s.user_id} />
-                  <Button type="submit" variant="outline" size="sm">
+                  <Button type="submit" variant="danger-outline" size="touch">
                     {t("removeScorer")}
                   </Button>
                 </form>
@@ -72,20 +66,25 @@ export default async function ScorersPage({
         )}
       </section>
 
-      <form
-        action={addScorer}
-        className="flex flex-col gap-3 rounded-lg border p-4"
-      >
+      <form action={addScorer} className="flex flex-col gap-3">
         {hidden}
-        <h2 className="text-lg font-semibold">{t("addScorer")}</h2>
-        <p className="text-sm text-muted-foreground">{t("addScorerHint")}</p>
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="email">{t("userEmail")}</Label>
-          <Input id="email" name="email" type="email" required />
-        </div>
-        <div>
-          <Button type="submit">{t("addScorerButton")}</Button>
-        </div>
+        <h2 className="text-lead font-bold">{t("addScorer")}</h2>
+        <p className="text-label text-muted-foreground">{t("addScorerHint")}</p>
+        <Field label={t("userEmail")} htmlFor="email">
+          <div className="flex gap-3">
+            <input
+              id="email"
+              name="email"
+              type="email"
+              required
+              placeholder="name@example.com"
+              className={fieldControlClass}
+            />
+            <Button type="submit" size="primary">
+              {t("addScorerButton")}
+            </Button>
+          </div>
+        </Field>
       </form>
     </div>
   );

@@ -1,11 +1,5 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { PageHeader } from "@/components/ds";
 import { requireViewer } from "@/lib/auth";
 import { countryOptions } from "@/lib/countries";
 import { createClient } from "@/lib/supabase/server";
@@ -34,28 +28,27 @@ export default async function ProfilePage({
     : null;
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>{t("title")}</CardTitle>
-        <CardDescription>{t("description")}</CardDescription>
-      </CardHeader>
-      <CardContent>
-        <ProfileForm
-          countries={countryOptions(locale)}
-          photoUrl={photoUrl}
-          values={{
-            userId: viewer.id,
-            displayName: p?.display_name ?? "",
-            country: p?.country ?? "",
-            bio: p?.bio ?? "",
-            links: p?.links ?? [],
-            photoPath,
-            showPhoto: p?.show_photo ?? false,
-            showBio: p?.show_bio ?? false,
-            showLinks: p?.show_links ?? false,
-          }}
-        />
-      </CardContent>
-    </Card>
+    <div className="flex flex-col gap-5">
+      <PageHeader
+        className="px-0"
+        title={t("title")}
+        subtitle={t("description")}
+      />
+      <ProfileForm
+        countries={countryOptions(locale)}
+        photoUrl={photoUrl}
+        values={{
+          userId: viewer.id,
+          displayName: p?.display_name ?? "",
+          country: p?.country ?? "",
+          bio: p?.bio ?? "",
+          links: p?.links ?? [],
+          photoPath,
+          showPhoto: p?.show_photo ?? false,
+          showBio: p?.show_bio ?? false,
+          showLinks: p?.show_links ?? false,
+        }}
+      />
+    </div>
   );
 }

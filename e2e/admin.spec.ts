@@ -11,9 +11,11 @@ test("an admin promotes an organiser and links a guest player to a user, but can
   // Promote the target to organiser.
   await page.goto("/en/admin/users");
   await page.getByPlaceholder("Search by email or name").fill(target.email);
-  await page.getByRole("button", { name: "Search" }).click();
+  await page.getByPlaceholder("Search by email or name").press("Enter");
   const row = page.getByRole("listitem").filter({ hasText: target.email });
-  await row.getByLabel("Organiser").check();
+  // The roles sit in an expandable row; the checkbox is a styled label.
+  await row.locator("summary").click();
+  await row.locator("label", { hasText: "Organiser" }).click();
   await row.getByRole("button", { name: "Save" }).click();
   await expect(page.getByText("Roles updated.")).toBeVisible();
   const { data: profile } = await service
@@ -26,9 +28,11 @@ test("an admin promotes an organiser and links a guest player to a user, but can
   // Create a guest and link it to the user.
   const guestName = `Guest ${crypto.randomUUID().slice(0, 8)}`;
   await page.goto("/en/admin/players");
+  await page.locator("summary", { hasText: "Add a guest player" }).click();
   await page.getByLabel("Display name").fill(guestName);
   await page.getByRole("button", { name: "Add player" }).click();
   await expect(page.getByText("Player added.")).toBeVisible();
+  await page.locator("summary", { hasText: "Link to a user account" }).click();
   await page.getByLabel("User email").fill(target.email);
   await page.getByRole("button", { name: "Link", exact: true }).click();
   await expect(page.getByText("Player linked to the user.")).toBeVisible();
@@ -47,6 +51,7 @@ test("an admin promotes an organiser and links a guest player to a user, but can
     .select("id")
     .single();
   await page.goto(`/en/admin/players/${kid!.id}`);
+  await page.locator("summary", { hasText: "Link to a user account" }).click();
   await expect(
     page.getByText("A child cannot be linked to an account."),
   ).toBeVisible();

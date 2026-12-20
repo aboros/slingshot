@@ -1,8 +1,15 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import {
+  Accordion,
+  Badge,
+  Field,
+  LinkCard,
+  Notice,
+  PageHeader,
+  SearchField,
+  fieldControlClass,
+} from "@/components/ds";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { NativeSelect } from "@/components/ui/native-select";
 import { Textarea } from "@/components/ui/textarea";
 import { Link } from "@/i18n/navigation";
 import { countryOptions } from "@/lib/countries";
@@ -41,104 +48,64 @@ export default async function AdminPlayersPage({
   const countries = countryOptions(locale);
   const names = new Map(countries.map((c) => [c.code, c.name]));
 
+  const { count } = await supabase
+    .from("players")
+    .select("id", { count: "exact", head: true });
+
   return (
-    <div className="flex flex-col gap-6">
-      <h1 className="text-2xl font-semibold">{t("title")}</h1>
-      {result === "invalid" && (
-        <p role="alert" className="text-sm text-destructive">
-          {t("invalid")}
-        </p>
-      )}
-      {result === "error" && (
-        <p role="alert" className="text-sm text-destructive">
-          {t("errors.error")}
-        </p>
-      )}
+    <div className="flex flex-col gap-5">
+      <PageHeader
+        className="px-0"
+        title={t("title")}
+        subtitle={t("subtitle", { n: count ?? 0 })}
+      />
+      {result === "invalid" && <Notice tone="error">{t("invalid")}</Notice>}
+      {result === "error" && <Notice tone="error">{t("errors.error")}</Notice>}
 
-      <form
-        action={createPlayer}
-        className="flex flex-col gap-3 rounded-lg border p-4"
-      >
-        <h2 className="text-lg font-semibold">{t("create")}</h2>
-        <input type="hidden" name="locale" value={locale} />
-        <p className="text-sm text-muted-foreground">{t("publicNotice")}</p>
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="displayName">{t("displayName")}</Label>
-          <Input id="displayName" name="displayName" required maxLength={100} />
-        </div>
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="country">{t("country")}</Label>
-          <NativeSelect id="country" name="country" defaultValue="">
-            <option value="">{t("countryNone")}</option>
-            {countries.map((c) => (
-              <option key={c.code} value={c.code}>
-                {c.name}
-              </option>
-            ))}
-          </NativeSelect>
-        </div>
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="note">{t("note")}</Label>
-          <Textarea id="note" name="note" maxLength={1000} />
-          <p className="text-sm text-muted-foreground">{t("noteHint")}</p>
-        </div>
-        <div>
-          <Button type="submit">{t("add")}</Button>
-        </div>
-      </form>
-
-      <form className="flex gap-2" role="search">
-        <Input
+      <form role="search">
+        <SearchField
           name="q"
           defaultValue={q}
           placeholder={t("search")}
           aria-label={t("search")}
         />
-        <Button type="submit">{t("searchButton")}</Button>
       </form>
 
       {rows.length === 0 ? (
-        <p className="text-muted-foreground">{t("none")}</p>
+        <p className="text-body text-muted-foreground">{t("none")}</p>
       ) : (
-        <ul className="flex flex-col gap-2">
+        <ul className="flex flex-col gap-3">
           {rows.map((p) => (
             <li key={p.id}>
-              <Link
-                href={`/admin/players/${p.id}`}
-                className="flex flex-wrap items-center justify-between gap-2 rounded-lg border p-3 hover:bg-muted"
-              >
-                <span className="font-medium">{p.display_name}</span>
-                <span className="flex flex-wrap gap-2 text-xs text-muted-foreground">
-                  {p.country && (
-                    <span>{names.get(p.country) ?? p.country}</span>
-                  )}
-                  {p.is_child && (
-                    <span className="rounded bg-muted px-1.5 py-0.5">
-                      {t("child")}
-                    </span>
-                  )}
-                  {p.user_id && (
-                    <span className="rounded bg-muted px-1.5 py-0.5">
-                      {t("linked")}
-                    </span>
-                  )}
+              <LinkCard href={`/admin/players/${p.id}`}>
+                <span className="flex items-center gap-2">
+                  <span className="min-w-0 flex-1 text-body font-semibold">
+                    {p.display_name}
+                  </span>
+                  {p.is_child && <Badge tone="draft">{t("child")}</Badge>}
+                  {p.user_id && <Badge tone="open">{t("linked")}</Badge>}
                   {p.legacy_id && (
-                    <span className="rounded bg-muted px-1.5 py-0.5">
+                    <Badge tone="warn">
                       {t("legacy")} {p.legacy_id}
-                    </span>
+                    </Badge>
                   )}
                 </span>
-              </Link>
+                {p.country && (
+                  <span className="text-label text-muted-foreground">
+                    {names.get(p.country) ?? p.country}
+                  </span>
+                )}
+              </LinkCard>
             </li>
           ))}
         </ul>
       )}
 
-      <div className="flex gap-2">
+      <div className="flex gap-3">
         {page > 0 && (
           <Link
             href={{ pathname: "/admin/players", query: { q, page: page - 1 } }}
-            className={buttonVariants({ variant: "outline" })}
+            className={buttonVariants({ variant: "outline", size: "touch" })}
           >
             {t("previous")}
           </Link>
@@ -146,12 +113,48 @@ export default async function AdminPlayersPage({
         {hasNext && (
           <Link
             href={{ pathname: "/admin/players", query: { q, page: page + 1 } }}
-            className={buttonVariants({ variant: "outline" })}
+            className={buttonVariants({ variant: "outline", size: "touch" })}
           >
             {t("next")}
           </Link>
         )}
       </div>
+
+      <Accordion title={t("create")} subtitle={t("publicNotice")}>
+        <form action={createPlayer} className="flex flex-col gap-4 pt-1">
+          <input type="hidden" name="locale" value={locale} />
+          <Field label={t("displayName")} htmlFor="displayName">
+            <input
+              id="displayName"
+              name="displayName"
+              required
+              maxLength={100}
+              className={fieldControlClass}
+            />
+          </Field>
+          <Field label={t("country")} htmlFor="country">
+            <select
+              id="country"
+              name="country"
+              defaultValue=""
+              className={fieldControlClass}
+            >
+              <option value="">{t("countryNone")}</option>
+              {countries.map((c) => (
+                <option key={c.code} value={c.code}>
+                  {c.name}
+                </option>
+              ))}
+            </select>
+          </Field>
+          <Field label={t("note")} htmlFor="note" hint={t("noteHint")}>
+            <Textarea id="note" name="note" maxLength={1000} />
+          </Field>
+          <Button type="submit" size="primary">
+            {t("add")}
+          </Button>
+        </form>
+      </Accordion>
     </div>
   );
 }

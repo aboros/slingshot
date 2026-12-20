@@ -496,3 +496,171 @@ describe("entries are locked after Start", () => {
     }
   });
 });
+
+describe("copy_category_rules and add_category with a source (#18)", () => {
+  const setupMen = async (owner: TestUser) => {
+    const t = await newDraft(owner);
+    const men = (
+      await owner.client.rpc("add_category", { p_tournament: t, p_kind: "men" })
+    ).data as string;
+    expect(
+      (
+        await owner.client.rpc("set_category_rules", {
+          p_category: men,
+          p_points: { "3": 20, "8": 1 },
+          p_rounds: [
+            { line: [8, 7], multiplier: 1, is_wsa: true },
+            { line: [4, 4, 4], multiplier: 2, is_wsa: true },
+            { line: [101, 3], multiplier: 3, is_wsa: false },
+          ],
+        })
+      ).error,
+    ).toBeNull();
+    return { t, men };
+  };
+
+  it("copies rounds and points, keeps the WSA flags for Women, and is a copy not a link", async () => {
+    const { t, men } = await setupMen(org);
+    const women = (
+      await org.client.rpc("add_category", {
+        p_tournament: t,
+        p_kind: "women",
+        p_copy_from: men,
+      })
+    ).data as string;
+    const rounds = (
+      await admin
+        .from("rounds")
+        .select("round_number, target_line, multiplier, is_wsa")
+        .eq("category_id", women)
+        .order("round_number")
+    ).data!;
+    expect(rounds).toEqual([
+      { round_number: 1, target_line: [8, 7], multiplier: 1, is_wsa: true },
+      { round_number: 2, target_line: [4, 4, 4], multiplier: 2, is_wsa: true },
+      { round_number: 3, target_line: [101, 3], multiplier: 3, is_wsa: false },
+    ]);
+    const points = (
+      await admin
+        .from("category_points")
+        .select("target_type, points")
+        .eq("category_id", women)
+        .order("target_type")
+    ).data!;
+    expect(points).toEqual([
+      { target_type: 3, points: 20 },
+      { target_type: 8, points: 1 },
+    ]);
+    // Editing the copy leaves the source alone.
+    await org.client.rpc("set_category_rules", {
+      p_category: women,
+      p_points: { "3": 5 },
+      p_rounds: [{ line: [3], multiplier: 1, is_wsa: false }],
+    });
+    expect(
+      (await admin.from("rounds").select("round_number").eq("category_id", men))
+        .data,
+    ).toHaveLength(3);
+  });
+
+  it("copies into an existing category, shortening it, and drops WSA flags for Kids and custom", async () => {
+    const { t, men } = await setupMen(org);
+    const kids = (
+      await org.client.rpc("add_category", { p_tournament: t, p_kind: "kids" })
+    ).data as string;
+    expect(
+      (
+        await org.client.rpc("copy_category_rules", {
+          p_from: men,
+          p_to: kids,
+        })
+      ).error,
+    ).toBeNull();
+    const rounds = (
+      await admin
+        .from("rounds")
+        .select("round_number, is_wsa")
+        .eq("category_id", kids)
+        .order("round_number")
+    ).data!;
+    expect(rounds).toEqual([
+      { round_number: 1, is_wsa: false },
+      { round_number: 2, is_wsa: false },
+      { round_number: 3, is_wsa: false },
+    ]);
+    const custom = (
+      await org.client.rpc("add_category", {
+        p_tournament: t,
+        p_name: "Long range",
+        p_copy_from: men,
+      })
+    ).data as string;
+    expect(
+      (
+        await admin.from("rounds").select("is_wsa").eq("category_id", custom)
+      ).data!.every((r) => r.is_wsa === false),
+    ).toBe(true);
+    // Copying a shorter category over a longer one removes the extra rounds.
+    const short = (
+      await org.client.rpc("add_category", { p_tournament: t, p_kind: "women" })
+    ).data as string;
+    await org.client.rpc("copy_category_rules", { p_from: short, p_to: men });
+    expect(
+      (await admin.from("rounds").select("round_number").eq("category_id", men))
+        .data,
+    ).toHaveLength(1);
+  });
+
+  it("refuses other organisers, other tournaments and a locked tournament", async () => {
+    const { t, men } = await setupMen(org);
+    const women = (
+      await org.client.rpc("add_category", { p_tournament: t, p_kind: "women" })
+    ).data as string;
+    expect(
+      failure(
+        await other.client.rpc("copy_category_rules", {
+          p_from: men,
+          p_to: women,
+        }),
+      ),
+    ).toBeTruthy();
+    expect(
+      failure(
+        await other.client.rpc("add_category", {
+          p_tournament: t,
+          p_name: "X",
+          p_copy_from: men,
+        }),
+      ),
+    ).toBeTruthy();
+
+    const { men: elsewhere } = await setupMen(org);
+    expect(
+      failure(
+        await org.client.rpc("copy_category_rules", {
+          p_from: elsewhere,
+          p_to: women,
+        }),
+      ),
+    ).toMatch(/copy_other_tournament/);
+
+    await advance(t, "live");
+    expect(
+      failure(
+        await org.client.rpc("copy_category_rules", {
+          p_from: men,
+          p_to: women,
+        }),
+      ),
+    ).toBeTruthy();
+    // An admin may still change rules of a live tournament.
+    expect(
+      (
+        await boss.client.rpc("copy_category_rules", {
+          p_from: men,
+          p_to: women,
+        })
+      ).error,
+    ).toBeNull();
+  });
+});

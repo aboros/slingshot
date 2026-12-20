@@ -167,14 +167,49 @@ export async function addCategory(formData: FormData) {
   ) {
     return go(locale, path, "invalid");
   }
+  const copyFrom = str(formData, "copyFrom");
+  if (copyFrom && !z.string().uuid().safeParse(copyFrom).success) {
+    return go(locale, path, "invalid");
+  }
   const supabase = await createClient();
-  const { error } = await supabase.rpc("add_category", {
+  const { data, error } = await supabase.rpc("add_category", {
     p_tournament: id,
     ...(kind === "custom"
       ? { p_name: name }
       : { p_kind: kind as "men" | "women" | "kids" }),
+    // No source means "start from the starting rules".
+    ...(copyFrom ? { p_copy_from: copyFrom } : {}),
   });
-  return go(locale, path, resultFor(error) ?? "categoryAdded");
+  if (error || !data) return go(locale, path, resultFor(error));
+  return redirect({
+    href: { pathname: path, query: { result: "categoryAdded", cat: data } },
+    locale,
+  });
+}
+
+/** Copy the rounds and points of another category into this one (a copy, not a link). */
+export async function copyRules(formData: FormData) {
+  const locale = localeOf(formData);
+  const id = str(formData, "id");
+  const to = str(formData, "categoryId");
+  const from = str(formData, "from");
+  const path = `/organiser/${id}/rules`;
+  if (
+    !z.string().uuid().safeParse(to).success ||
+    !z.string().uuid().safeParse(from).success
+  ) {
+    return go(locale, path, "invalid");
+  }
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("copy_category_rules", {
+    p_from: from,
+    p_to: to,
+  });
+  if (error) return go(locale, path, resultFor(error));
+  return redirect({
+    href: { pathname: path, query: { result: "rulesCopied", cat: to } },
+    locale,
+  });
 }
 
 export async function removeCategory(formData: FormData) {
@@ -415,4 +450,50 @@ export async function voidForfeit(formData: FormData) {
     .update({ voided_at: new Date().toISOString() })
     .eq("id", str(formData, "forfeit"));
   return backToShots(locale, id, entry, resultFor(error) ?? "forfeitVoided");
+}
+
+// ---------------------------------------------------------------------------
+// Entries: details shown with the player search (PRD 8.7)
+// ---------------------------------------------------------------------------
+
+export type PlayerDetail = {
+  id: string;
+  note: string | null;
+  history: string[];
+};
+
+/** Private note and last tournaments of up to 20 players, to tell same-name guests apart. RLS decides what the caller may read. */
+export async function playerDetails(ids: string[]): Promise<PlayerDetail[]> {
+  const wanted = ids
+    .filter((i) => z.string().uuid().safeParse(i).success)
+    .slice(0, 20);
+  if (wanted.length === 0) return [];
+  const supabase = await createClient();
+  const [{ data: notes }, { data: past }] = await Promise.all([
+    supabase
+      .from("player_private_notes")
+      .select("player_id, note")
+      .in("player_id", wanted),
+    supabase
+      .from("entries")
+      .select("player_id, tournament_id")
+      .in("player_id", wanted),
+  ]);
+  const { data: ts } = await supabase
+    .from("tournaments")
+    .select("id, name, event_date")
+    .in("id", [...new Set((past ?? []).map((e) => e.tournament_id))])
+    .order("event_date", { ascending: false });
+  return wanted.map((id) => ({
+    id,
+    note: notes?.find((n) => n.player_id === id)?.note ?? null,
+    history: (ts ?? [])
+      .filter((x) =>
+        (past ?? []).some(
+          (e) => e.player_id === id && e.tournament_id === x.id,
+        ),
+      )
+      .slice(0, 5)
+      .map((x) => x.name),
+  }));
 }

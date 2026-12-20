@@ -64,17 +64,20 @@ export default async function AuditPage({
       {shown.length === 0 ? (
         <p className="text-body text-muted-foreground">{t("empty")}</p>
       ) : (
-        <ul className="flex flex-col divide-y rounded-lg border text-sm">
+        <ul className="flex flex-col gap-3">
           {shown.map((r) => (
-            <li key={r.id} className="flex flex-wrap gap-x-3 gap-y-1 p-3">
-              <time dateTime={r.at} className="text-muted-foreground">
-                {fmt.format(new Date(r.at))}
-              </time>
-              <span className="font-medium">{nameOf(r.actor)}</span>
-              <span>
+            <li
+              key={r.id}
+              className="flex flex-col gap-0.5 rounded-xl bg-surface p-3.5"
+            >
+              <span className="text-body font-semibold">
                 {r.action} {r.table_name}
+                {summary(r) && ` · ${summary(r)}`}
               </span>
-              <span className="text-muted-foreground">{summary(r)}</span>
+              <span className="text-label text-muted-foreground">
+                {nameOf(r.actor)} ·{" "}
+                <time dateTime={r.at}>{fmt.format(new Date(r.at))}</time>
+              </span>
             </li>
           ))}
         </ul>

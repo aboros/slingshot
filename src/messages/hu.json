@@ -85,7 +85,9 @@
     "error": "A szerepköröket nem sikerült frissíteni.",
     "none": "Nincs találat.",
     "previous": "Előző",
-    "next": "Következő"
+    "next": "Következő",
+    "subtitle": "Admin · szerepkörök",
+    "shooter": "Lövő"
   },
   "AdminPlayers": {
     "title": "Játékosok",
@@ -145,7 +147,21 @@
     "mergeConflictsBody": "Mindkét játékosnak van nevezése ugyanabban a kategóriában ezeken a versenyeken. Előbb töröld az egyik nevezést (csak Tervezet vagy Nyitott versenyen lehetséges).",
     "mergeSummary": "{source} egyesítése ebbe: {target}?",
     "mergeConfirm": "Tudomásul veszem, hogy ez nem vonható vissza.",
-    "mergeButton": "Játékosok egyesítése"
+    "mergeButton": "Játékosok egyesítése",
+    "subtitle": "Admin · {n} játékos",
+    "detailsTitle": "Adatok",
+    "willBeRemoved": "TÖRLŐDIK",
+    "stays": "MARAD",
+    "mergePlayers": "Játékosok összevonása",
+    "mergeNote": "A törölt rekord minden nevezése és eredménye a megmaradóhoz kerül. Ez nem vonható vissza.",
+    "mergeUnderstand": "Értem az irányt",
+    "tournamentsN": "{n} verseny",
+    "noAccount": "nincs fiók",
+    "cancel": "Mégse",
+    "existingPlayer": "MEGLÉVŐ JÁTÉKOS",
+    "linkConflictTitle": "Ennek a felhasználónak már van játékosa",
+    "linkConflictBody": "A kapcsolás nem lehetséges. Inkább vond össze a vendéget a meglévő játékossal.",
+    "mergeIntoIt": "Rekord összevonása vele"
   },
   "Status": {
     "draft": "Tervezet",
@@ -218,7 +234,23 @@
       "error": "A szabályokat nem sikerült menteni.",
       "forbidden": "Ezeket a szabályokat nem módosíthatod.",
       "no_rounds": "Egy kategóriában legalább egy fordulónak lennie kell."
-    }
+    },
+    "roundsCount": "Fordulók · {n}",
+    "roundShort": "{n}. forduló",
+    "editRound": "{n}. forduló szerkesztése",
+    "targetsCount": "{n} cél",
+    "maxPts": "Max. {n} pont",
+    "multiplierHint": "A pontok szorzódnak",
+    "multiplierDown": "Szorzó csökkentése",
+    "multiplierUp": "Szorzó növelése",
+    "wsaHint": "Beleszámít a WSA-rangsorba",
+    "targetsInOrder": "Célok sorrendben",
+    "ptsN": "{n} pont",
+    "moveUp": "{target} feljebb",
+    "moveDown": "{target} lejjebb",
+    "pointsHintRound": "A célonkénti pontok az egész kategóriára vonatkoznak. A Pontok résznél szerkeszthetők.",
+    "cancel": "Mégse",
+    "done": "Kész"
   },
   "Organiser": {
     "title": "Szervező",
@@ -339,10 +371,31 @@
       "shot_not_found": "Ez a lövés már nem létezik.",
       "tournament_not_live": "Csak élő versenyen módosítható így.",
       "round_has_shots": "Lövést tartalmazó kör nem adható fel.",
-      "round_forfeited": "Ez a kör fel van adva."
+      "round_forfeited": "Ez a kör fel van adva.",
+      "rulesCopied": "A szabályok átmásolva.",
+      "no_rounds": "A forráskategóriának nincs fordulója.",
+      "copy_other_tournament": "Mindkét kategóriának ehhez a versenyhez kell tartoznia."
     },
     "navShots": "Javítások",
-    "navAudit": "Napló"
+    "navAudit": "Napló",
+    "manageSubtitle": "Szervező",
+    "listSubtitle": "Versenyeid és beállításuk",
+    "categoriesNav": "Kategóriák",
+    "addChip": "+ Új",
+    "copyChip": "Másolás innen…",
+    "copyFrom": "Szabályok másolása innen",
+    "copyHint": "Másolat, nem hivatkozás. Utána minden kategória külön szerkeszthető.",
+    "startingRules": "Alapszabályok",
+    "startingRulesMeta": "1 forduló · 8-7-6-5-4 cm",
+    "copyMeta": "{rounds} forduló · {wsa} WSA",
+    "wsaCopyNote": "A WSA-jelölések csak a Férfi és Női kategóriákba másolódnak.",
+    "copyTitle": "Szabályok másolása: {category}",
+    "copyConfirm": "Tudomásul veszem, hogy ez felülírja a(z) {category} fordulóit és pontjait.",
+    "copyButton": "Szabályok másolása",
+    "cancel": "Mégse",
+    "enteredIn": "Nevezők: {category} · {n}",
+    "matchesHint": "{n} találat · ↑ ↓ mozgás, Enter hozzáadás",
+    "alreadyEntered": "Már nevezett"
   },
   "Score": {
     "title": "Pontozás",
