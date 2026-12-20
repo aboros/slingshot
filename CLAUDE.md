@@ -137,6 +137,20 @@ Do not do these. Prepare what is needed, document it, and ask the owner:
 - `not-found.tsx` and `error.tsx` live under `[locale]`. There is deliberately no `loading.tsx`: it would stream a 200 status before `notFound()`.
 - E2E: `e2e/public.spec.ts`.
 
+## UI redesign: tokens and components (UI-1)
+
+Source: the Paper file "Slingshot World - Proposal" (issue #19). Delivered in four PRs; this section covers PR 1.
+
+- **Tokens** live in `src/app/globals.css`: colours (light in `:root`, dark in `@media (prefers-color-scheme: dark)`; `.light`/`.dark` force a palette for a subtree), `text-label|body|lead|title|heading|display`, radii (`rounded-sm|md|lg|xl|2xl|pill`, named as in Paper, where `xl` is 12px), and touch sizes `h-touch` (48), `h-primary` (56), `min-h-hit` (88). Spacing is Tailwind's default scale, which equals Paper's `--space-*`.
+- **Colour names:** `background`, `surface`, `foreground`, `muted-foreground`, `border`, `brand` / `brand-soft` / `on-brand` (Paper's `accent`, renamed because shadcn already uses `accent` for hover surfaces), `hit`, `hit-soft`, `hit-text`, `miss`, `miss-soft`, `warn`, `warn-soft`, `warn-text`. shadcn names (`primary`, `muted`, `destructive`, ...) are aliases of these. Components never take a `dark` prop: they follow the palette of their scope. Display mode wraps its board in `.dark`.
+- **Dark mode** follows the device setting; there is no manual switch (not in the PRD).
+- **No literal colours or pixel sizes in components**: use tokens. Where Paper uses a one-off size (for example the 72px avatar) it is an arbitrary value next to the component it belongs to.
+- **Components:** shadcn primitives in `src/components/ui/` (`Button` gained `touch|md|primary` sizes and a `danger-outline` variant; `Card` gained `tone`), the rest of the Paper set in `src/components/ds/` (`basics`, `layout`, `scoring`, `icons`, all re-exported from `@/components/ds`). `SiteHeader` is `src/components/site-header.tsx` with the dropdown `LanguageSwitcher`. Build a pattern once there; do not rebuild it in a page.
+- **`cn`:** import it from `@/lib/utils`, not from `cn`. It registers the font-size tokens, otherwise the class merger mistakes `text-body` for a colour and drops the real colour class.
+- **Dropdowns** (menu, language, accordion) are native `<details>`: no JavaScript, keyboard and screen-reader friendly.
+- **Preview page:** `/[locale]/dev/components` shows every component in light and dark. It is a 404 in production unless `COMPONENT_PREVIEW=1`; `pnpm dev` and the e2e server have it. Its sample text is not translated (developer tool, not product UI). Check new components there.
+- Components that need words (labels, `aria-label`s) take them as props, already translated by the caller.
+
 ## i18n
 
 - No hard-coded user-facing strings. Every new string is added to **all four locales** in the same PR.

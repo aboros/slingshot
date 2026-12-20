@@ -5,6 +5,7 @@ import { latestLinkFor } from "./helpers";
 test("language switcher changes the locale in the URL", async ({ page }) => {
   await page.goto("/en");
   await expect(page.getByRole("link", { name: "Sign in" })).toBeVisible();
+  await page.getByText("EN", { exact: true }).click();
   await page.getByRole("link", { name: "Magyar" }).click();
   await expect(page).toHaveURL(/\/hu$/);
   await expect(page.getByRole("link", { name: "Belépés" })).toBeVisible();

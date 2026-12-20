@@ -53,6 +53,10 @@ admins are promoted by an admin in the app (M2).
 
 First Playwright run: `pnpm exec playwright install chromium`.
 
+### Component preview
+
+`pnpm dev` serves `/en/dev/components`, a developer-only page showing every shared UI component in light and dark. In a production build it is a 404 unless `COMPONENT_PREVIEW=1` is set (the Playwright server sets it). Leave it unset on Vercel.
+
 ## Importing the old app's data (admin, one time)
 
 The importer (`scripts/import-legacy/`, runs on Node 24 with no build step) converts the old app's exports into one tournament with status Finished. It is atomic (one database transaction) and idempotent (a tournament is identified by its file name, stored as `tournaments.legacy_key`; running it again does nothing).

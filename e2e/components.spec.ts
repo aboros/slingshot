@@ -1,0 +1,45 @@
+import { expect, test } from "@playwright/test";
+
+// The developer-only preview page (/dev/components) shows every shared
+// component in a light and a dark column. The e2e server sets
+// COMPONENT_PREVIEW=1 so it also renders in the production build.
+
+test("tokens: dark column uses the dark palette and light the light one", async ({
+  page,
+}) => {
+  await page.goto("/en/dev/components");
+  const bg = (id: string) =>
+    page
+      .locator(`#${id}`)
+      .evaluate((el) => getComputedStyle(el).backgroundColor);
+  expect(await bg("preview-light")).toBe("rgb(255, 255, 255)");
+  expect(await bg("preview-dark")).toBe("rgb(11, 18, 32)");
+});
+
+test("touch sizes: scoring targets are at least 48px, Hit and Miss at least 88px", async ({
+  page,
+}) => {
+  await page.goto("/en/dev/components");
+  const light = page.locator("#preview-light");
+  const height = async (name: string) =>
+    (await light
+      .getByRole("button", { name, exact: true })
+      .first()
+      .boundingBox())!.height;
+  expect(await height("Hit")).toBeGreaterThanOrEqual(88);
+  expect(await height("Miss")).toBeGreaterThanOrEqual(88);
+  expect(await height("Primary")).toBeGreaterThanOrEqual(48);
+  for (const el of await light.locator("[data-slot=button]").all()) {
+    expect((await el.boundingBox())!.height).toBeGreaterThanOrEqual(48);
+  }
+});
+
+test("status is not shown by colour alone", async ({ page }) => {
+  await page.goto("/en/dev/components");
+  await expect(
+    page.locator("#preview-light").getByText("Live", { exact: true }).first(),
+  ).toBeVisible();
+  await expect(
+    page.locator("#preview-light").getByText("Done").first(),
+  ).toBeVisible();
+});

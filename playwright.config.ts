@@ -19,5 +19,7 @@ export default defineConfig({
     url: `http://localhost:${port}`,
     reuseExistingServer: !process.env.CI,
     timeout: 180_000,
+    // Lets the developer-only component preview page render in the production build.
+    env: { COMPONENT_PREVIEW: "1" },
   },
 });

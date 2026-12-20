@@ -2,119 +2,206 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
-@custom-variant dark (&:is(.dark *));
+/* Dark follows the device setting (prefers-color-scheme). A `.dark` class
+   forces it, used by the component preview page to show both themes. */
+@custom-variant dark (&:where(.dark, .dark *));
 
+/*
+ * Design tokens, ported from the Paper "Slingshot World - Proposal" file.
+ * Semantic names below are the ones components use. Paper's `--color-accent`
+ * (brand blue) is called `brand` here because shadcn already uses `accent`
+ * for hover surfaces. Light values are in :root, dark values replace them in
+ * the `dark` blocks, so a component never needs a "dark" prop.
+ */
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
   --font-sans: var(--font-sans);
   --font-mono: var(--font-geist-mono);
   --font-heading: var(--font-sans);
-  --color-sidebar-ring: var(--sidebar-ring);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar: var(--sidebar);
-  --color-chart-5: var(--chart-5);
-  --color-chart-4: var(--chart-4);
-  --color-chart-3: var(--chart-3);
-  --color-chart-2: var(--chart-2);
-  --color-chart-1: var(--chart-1);
-  --color-ring: var(--ring);
-  --color-input: var(--input);
-  --color-border: var(--border);
-  --color-destructive: var(--destructive);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-accent: var(--accent);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
   --color-muted-foreground: var(--muted-foreground);
-  --color-muted: var(--muted);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-secondary: var(--secondary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-primary: var(--primary);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-popover: var(--popover);
-  --color-card-foreground: var(--card-foreground);
+  --color-border: var(--border);
+  --color-brand: var(--brand);
+  --color-brand-soft: var(--brand-soft);
+  --color-on-brand: var(--on-brand);
+  --color-hit: var(--hit);
+  --color-hit-soft: var(--hit-soft);
+  --color-hit-text: var(--hit-text);
+  --color-miss: var(--miss);
+  --color-miss-soft: var(--miss-soft);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+  --color-warn-text: var(--warn-text);
+
+  /* shadcn names, mapped onto the tokens above */
   --color-card: var(--card);
-  --radius-sm: calc(var(--radius) * 0.6);
-  --radius-md: calc(var(--radius) * 0.8);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.4);
-  --radius-2xl: calc(var(--radius) * 1.8);
-  --radius-3xl: calc(var(--radius) * 2.2);
-  --radius-4xl: calc(var(--radius) * 2.6);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  /* Type sizes: text-label, text-body, text-lead, text-title, ... */
+  --text-label: 14px;
+  --text-label--line-height: 18px;
+  --text-body: 16px;
+  --text-body--line-height: 20px;
+  --text-lead: 20px;
+  --text-lead--line-height: 24px;
+  --text-title: 28px;
+  --text-title--line-height: 34px;
+  --text-heading: 32px;
+  --text-heading--line-height: 40px;
+  --text-display: 40px;
+  --text-display--line-height: 44px;
+
+  /* Touch sizes: h-touch (48), h-primary (56), min-h-hit (88) */
+  --spacing-touch: 48px;
+  --spacing-primary: 56px;
+  --spacing-hit: 88px;
+
+  /* Radii, named as in Paper (note: xl is 12px, below lg) */
+  --radius-sm: 8px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-xl: 12px;
+  --radius-2xl: 14px;
+  --radius-pill: 999px;
 }
 
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  --background: #ffffff;
+  --surface: #f3f5f8;
+  --foreground: #0b1220;
+  --muted-foreground: #475467;
+  --border: #cbd2dc;
+  --brand: #1d4ed8;
+  --brand-soft: #e6edfd;
+  --on-brand: #ffffff;
+  --hit: #15803d;
+  --hit-soft: #dcf5e4;
+  --hit-text: #0f5a2b;
+  --miss: #b91c1c;
+  --miss-soft: #fbe4e4;
+  --warn: #b45309;
+  --warn-soft: #fdf0d9;
+  --warn-text: #7a3a06;
 }
 
+/* The shadcn aliases are declared again per scope, so they follow the
+   scope's own palette instead of the one resolved on :root. */
+:root,
+.light,
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  --card: var(--background);
+  --card-foreground: var(--foreground);
+  --popover: var(--background);
+  --popover-foreground: var(--foreground);
+  --primary: var(--brand);
+  --primary-foreground: var(--on-brand);
+  --secondary: var(--surface);
+  --secondary-foreground: var(--foreground);
+  --muted: var(--surface);
+  --accent: var(--surface);
+  --accent-foreground: var(--foreground);
+  --destructive: var(--miss);
+  --input: var(--border);
+  --ring: var(--brand);
+  --chart-1: var(--brand);
+  --chart-2: var(--hit);
+  --chart-3: var(--warn);
+  --chart-4: var(--miss);
+  --chart-5: var(--muted-foreground);
+  --sidebar: var(--surface);
+  --sidebar-foreground: var(--foreground);
+  --sidebar-primary: var(--brand);
+  --sidebar-primary-foreground: var(--on-brand);
+  --sidebar-accent: var(--brand-soft);
+  --sidebar-accent-foreground: var(--foreground);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--brand);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #0b1220;
+    --surface: #151d2e;
+    --foreground: #f3f5f8;
+    --muted-foreground: #a9b3c4;
+    --border: #2b364b;
+    --brand: #8badff;
+    --brand-soft: #1b2a4d;
+    --on-brand: #0b1220;
+    --hit: #4ade80;
+    --hit-soft: #12341f;
+    --hit-text: #4ade80;
+    --miss: #f87171;
+    --miss-soft: #3a1717;
+    --warn: #fbbf24;
+    --warn-soft: #3a2a0a;
+    --warn-text: #fde7b0;
+  }
+}
+.dark {
+  --background: #0b1220;
+  --surface: #151d2e;
+  --foreground: #f3f5f8;
+  --muted-foreground: #a9b3c4;
+  --border: #2b364b;
+  --brand: #8badff;
+  --brand-soft: #1b2a4d;
+  --on-brand: #0b1220;
+  --hit: #4ade80;
+  --hit-soft: #12341f;
+  --hit-text: #4ade80;
+  --miss: #f87171;
+  --miss-soft: #3a1717;
+  --warn: #fbbf24;
+  --warn-soft: #3a2a0a;
+  --warn-text: #fde7b0;
+  color-scheme: dark;
+}
+.light {
+  color-scheme: light;
+  --background: #ffffff;
+  --surface: #f3f5f8;
+  --foreground: #0b1220;
+  --muted-foreground: #475467;
+  --border: #cbd2dc;
+  --brand: #1d4ed8;
+  --brand-soft: #e6edfd;
+  --on-brand: #ffffff;
+  --hit: #15803d;
+  --hit-soft: #dcf5e4;
+  --hit-text: #0f5a2b;
+  --miss: #b91c1c;
+  --miss-soft: #fbe4e4;
+  --warn: #b45309;
+  --warn-soft: #fdf0d9;
+  --warn-text: #7a3a06;
 }
 
 @layer base {
