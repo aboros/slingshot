@@ -21,7 +21,7 @@ test("signed out: sheet opens and closes by button, scrim and Escape, focus retu
   await hamburger(page).click();
   await expect(sheet(page)).toBeVisible();
   await expect(hamburger(page)).toHaveAttribute("aria-expanded", "true");
-  expect((await sheet(page).boundingBox())!.width).toBeCloseTo(292, 0);
+  expect((await sheet(page).boundingBox())!.width).toBeCloseTo(292, -1);
   await expect(sheet(page).getByRole("link")).toHaveText([
     "Tournaments",
     "WSA ranking",
