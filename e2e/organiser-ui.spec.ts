@@ -220,3 +220,37 @@ test("organiser screens fit a phone: tabs scroll, no sideways overflow, 48px con
   const tab = page.getByRole("link", { name: "Overview" });
   expect((await tab.boundingBox())!.height).toBeGreaterThanOrEqual(48);
 });
+
+test("admin player searches find a name in any word order, without accents", async ({
+  browser,
+}) => {
+  const boss = await createUser("e2e-search-admin", { admin: true });
+  const tag = `q${crypto
+    .randomUUID()
+    .replace(/[^a-f]/g, "")
+    .slice(0, 8)}x`;
+  const name = `Csöngető Csaba ${tag}`;
+  await service.from("players").insert({ display_name: name });
+  const { data: other } = await service
+    .from("players")
+    .insert({ display_name: `Nagy Anna ${tag}` })
+    .select("id")
+    .single();
+  const page = await (await browser.newContext(mobile)).newPage();
+  await signIn(page, boss.email);
+
+  // Admin → Players: given name first, family name first, no accents.
+  for (const q of ["Csaba Csöngető", "Csöngető Csaba", "csongeto"]) {
+    await page.goto(`/en/admin/players?q=${encodeURIComponent(`${q} ${tag}`)}`);
+    await expect(page.getByText(name)).toBeVisible();
+    await expect(page.getByText(`Nagy Anna ${tag}`)).toHaveCount(0);
+  }
+
+  // The merge search on a player page uses the same matching.
+  for (const q of ["Csaba Csöngető", "csongeto"]) {
+    await page.goto(
+      `/en/admin/players/${other!.id}?mq=${encodeURIComponent(`${q} ${tag}`)}`,
+    );
+    await expect(page.getByText(name)).toBeVisible();
+  }
+});

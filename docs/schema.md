@@ -89,6 +89,15 @@ Migration `…_m2_profiles_players.sql`.
 - Admin-only functions (they check `private.is_admin()` themselves; callable by `authenticated`, refused otherwise): `admin_list_users` (with email, search, max 50 per call), `admin_link_player`, `merge_conflicts`, `merge_players`. Linking refuses children, already-linked players and users that already have a player. Merging moves entries, combines private notes, carries over `legacy_id` and `is_child`, and **refuses** anything that would lose data (same-category entry conflict, two legacy ids, over-long combined note, source with an account, child result linked to an account).
 - `players` is now audited (create, rename, link, clear `is_child`, merge, delete); these rows have no tournament, so only admins read them.
 
+## Player search (issue #17)
+
+Migration `…_player_search.sql`.
+
+- `players.search_name` is a generated, stored column: the display name lowercased, without accents (`unaccent`, extension in the `extensions` schema) and with punctuation turned into single spaces. It is computed by `private.search_text()`, an `IMMUTABLE` wrapper around `unaccent` with an explicit dictionary (needed for a generated column). Nothing writes it by hand.
+- `public.search_players(p_query, p_exclude, p_limit, p_offset)` returns player rows (id, display name, country, `is_child`, `user_id`, `legacy_id`) whose `search_name` contains **every** typed word anywhere, in any order, ordered by name. It is `SECURITY INVOKER`, so RLS on `players` still decides what a caller sees; `EXECUTE` is for `authenticated` only (not `anon`). Used by Admin → Players and the merge search.
+- The Add user picker and the scoring list filter in the browser with the same rule (`matchesName`, `src/lib/name-search.ts`). `src/lib/name-search.cases.ts` is a table of cases (Hungarian, Romanian, Czech) run through both implementations. Known difference: `unaccent` also folds letters without a Unicode decomposition (for example `ł` to `l`), which the TypeScript side does not; none of the supported languages needs it.
+- No trigram index: the search scans `search_name`, which is fine for thousands of players. Add a `pg_trgm` index if the table grows into the hundreds of thousands.
+
 ## Tournament setup (M3)
 
 Migration `…_m3_tournament_setup.sql`. The functions run as the caller (security invoker), so RLS, the rules lock and the sanity caps from M1 apply unchanged.

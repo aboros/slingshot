@@ -4,7 +4,7 @@ import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Badge, PlayerResultRow, SearchField } from "@/components/ds";
 import { SubmitButton } from "@/components/ds/submit-button";
-import { matchesName } from "@/lib/name-search";
+import { matchesPrepared, normalizeName, queryWords } from "@/lib/name-search";
 import { addEntry, playerDetails, type PlayerDetail } from "../../actions";
 
 export type PickerPlayer = {
@@ -44,13 +44,21 @@ export function PlayerPicker({
   const formRef = useRef<HTMLFormElement>(null);
   const enteredIds = useMemo(() => new Set(entered), [entered]);
 
-  const results = useMemo(
-    () =>
-      query.trim() === ""
-        ? []
-        : players.filter((p) => matchesName(query, p.name)),
-    [players, query],
+  // Names are normalised once, when the list arrives; a keystroke then only
+  // runs cheap substring checks on the prepared strings.
+  const prepared = useMemo(
+    () => players.map((p) => ({ player: p, key: normalizeName(p.name) })),
+    [players],
   );
+  const results = useMemo(() => {
+    const words = queryWords(query);
+    if (words.length === 0) return [];
+    const found: PickerPlayer[] = [];
+    for (const { player, key } of prepared) {
+      if (matchesPrepared(words, key)) found.push(player);
+    }
+    return found;
+  }, [prepared, query]);
   const shown = results.slice(0, MAX_RESULTS);
   const idsKey = shown.map((p) => p.id).join(",");
 

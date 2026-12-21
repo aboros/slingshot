@@ -21,7 +21,6 @@ import { countryOptions } from "@/lib/countries";
 import { createClient } from "@/lib/supabase/server";
 import { clearChild, linkPlayer, mergePlayer, updatePlayer } from "../actions";
 
-const escapeLike = (s: string) => s.replace(/[\\%_]/g, (c) => `\\${c}`);
 const OK = new Set(["created", "saved", "childCleared", "linked", "merged"]);
 
 export default async function AdminPlayerPage({
@@ -55,13 +54,11 @@ export default async function AdminPlayerPage({
   // Merge: candidates by search, then the chosen target with its conflicts.
   const candidates = mq
     ? ((
-        await supabase
-          .from("players")
-          .select("id, display_name, country, is_child, user_id, legacy_id")
-          .neq("id", id)
-          .ilike("display_name", `%${escapeLike(mq)}%`)
-          .order("display_name")
-          .limit(20)
+        await supabase.rpc("search_players", {
+          p_query: mq,
+          p_exclude: id,
+          p_limit: 20,
+        })
       ).data ?? [])
     : [];
   const targetPlayer = target

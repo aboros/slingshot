@@ -244,6 +244,7 @@ export type Database = {
           id: string;
           is_child: boolean;
           legacy_id: string | null;
+          search_name: string | null;
           updated_at: string;
           user_id: string | null;
         };
@@ -256,6 +257,7 @@ export type Database = {
           id?: string;
           is_child?: boolean;
           legacy_id?: string | null;
+          search_name?: never;
           updated_at?: string;
           user_id?: string | null;
         };
@@ -267,6 +269,7 @@ export type Database = {
           id?: string;
           is_child?: boolean;
           legacy_id?: string | null;
+          search_name?: never;
           updated_at?: string;
           user_id?: string | null;
         };
@@ -733,6 +736,22 @@ export type Database = {
           p_show_photo: boolean;
         };
         Returns: string;
+      };
+      search_players: {
+        Args: {
+          p_exclude?: string;
+          p_limit?: number;
+          p_offset?: number;
+          p_query: string;
+        };
+        Returns: {
+          country: string;
+          display_name: string;
+          id: string;
+          is_child: boolean;
+          legacy_id: string;
+          user_id: string;
+        }[];
       };
       set_category_rules: {
         Args: { p_category: string; p_points: Json; p_rounds: Json };
