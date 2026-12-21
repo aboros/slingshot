@@ -2,7 +2,13 @@ import * as React from "react";
 import { cn } from "@/lib/utils";
 import { Card } from "@/components/ui/card";
 import { Link } from "@/i18n/navigation";
-import { ChevronLeftIcon, ChevronRightIcon, ChevronUpIcon } from "./icons";
+import { buttonVariants } from "@/components/ui/button";
+import {
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  ChevronUpIcon,
+  CrossIcon,
+} from "./icons";
 
 type LinkHref = React.ComponentProps<typeof Link>["href"];
 
@@ -509,5 +515,70 @@ export function ActionBar({
     >
       {children}
     </div>
+  );
+}
+
+/**
+ * Full-screen task sheet (Paper "FullScreenSheet"): title and subtitle with a
+ * 48px close link on top, a scrolling body and a Back button in the footer.
+ * Covers the page, including the site header. `closeHref` is where the close
+ * link and the Back button go; the words come in as props, already translated.
+ */
+export function FullScreenSheet({
+  title,
+  subtitle,
+  closeHref,
+  closeLabel,
+  backLabel,
+  children,
+}: {
+  title: React.ReactNode;
+  subtitle?: React.ReactNode;
+  closeHref: LinkHref;
+  closeLabel: string;
+  backLabel: string;
+  children: React.ReactNode;
+}) {
+  const titleId = React.useId();
+  return (
+    <section
+      aria-labelledby={titleId}
+      className="fixed inset-0 z-50 flex flex-col bg-background text-foreground"
+    >
+      <div className="flex shrink-0 items-center gap-3 border-b py-2 pr-2 pl-4">
+        <div className="flex min-w-0 flex-1 flex-col">
+          <h1 id={titleId} className="text-lead leading-7 font-bold">
+            {title}
+          </h1>
+          {subtitle && (
+            <p className="text-label leading-5 text-muted-foreground">
+              {subtitle}
+            </p>
+          )}
+        </div>
+        <Link
+          href={closeHref}
+          aria-label={closeLabel}
+          className="flex size-touch shrink-0 items-center justify-center rounded-xl focus-visible:outline-2 focus-visible:outline-brand"
+        >
+          <CrossIcon strokeWidth={2.2} />
+        </Link>
+      </div>
+      <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-4">
+        {children}
+      </div>
+      <div className="shrink-0 border-t p-4">
+        <Link
+          href={closeHref}
+          className={buttonVariants({
+            variant: "outline",
+            size: "primary",
+            className: "w-full",
+          })}
+        >
+          {backLabel}
+        </Link>
+      </div>
+    </section>
   );
 }

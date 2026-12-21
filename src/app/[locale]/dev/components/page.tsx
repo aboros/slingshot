@@ -13,6 +13,8 @@ import {
   CheckRow,
   Chip,
   DisplayRow,
+  EntryRow,
+  PlayerResultRow,
   Field,
   fieldControlClass,
   HeroCard,
@@ -232,6 +234,50 @@ function Gallery() {
           Linking is not possible.
         </Notice>
         <Notice tone="info">Plain hint.</Notice>
+      </Section>
+
+      <Section title="Entries">
+        <ul className="flex flex-col gap-2">
+          <EntryRow
+            name="Jan Novák"
+            country="Czechia"
+            action={
+              <Button variant="danger-outline" size="touch">
+                Remove
+              </Button>
+            }
+          />
+          <EntryRow
+            name="Bence"
+            country="Hungary"
+            badge={<Badge tone="warn">Child</Badge>}
+          />
+        </ul>
+        <ul className="flex flex-col gap-3">
+          <PlayerResultRow
+            name="Csöngető Csaba"
+            country="Hungary"
+            history="Past tournaments: Spring Open 2025"
+            note="Private note: Budapest club"
+            action={<Button size="touch">Add</Button>}
+          />
+          <PlayerResultRow
+            state="active"
+            name="Csaba Kovács"
+            country="Romania"
+            action={<Button size="touch">Add</Button>}
+          />
+          <PlayerResultRow
+            state="entered"
+            name="Csaba Nagy"
+            country="Hungary"
+            action={
+              <span className="text-label font-semibold text-muted-foreground">
+                ✓ Entered
+              </span>
+            }
+          />
+        </ul>
       </Section>
 
       <Section title="Headers">

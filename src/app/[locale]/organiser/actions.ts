@@ -13,6 +13,31 @@ const go = (locale: string, path: string, result: string | null) =>
     locale,
   });
 
+/**
+ * Back to the entries screen. `cat` (the category the user was working in)
+ * keeps its accordion open; `add` keeps the Add user / Add guest sheet open so
+ * several players can be added in a row. Both come from hidden form fields.
+ */
+const goEntries = (
+  locale: string,
+  id: string,
+  formData: FormData,
+  result: string | null,
+) => {
+  const cat = z.string().uuid().safeParse(str(formData, "cat"));
+  const add = z.enum(["user", "guest"]).safeParse(str(formData, "add"));
+  const query: Record<string, string> = {};
+  if (cat.success) {
+    query.cat = cat.data;
+    if (add.success) query.add = add.data;
+  }
+  if (result) query.result = result;
+  return redirect({
+    href: { pathname: `/organiser/${id}/entries`, query },
+    locale,
+  });
+};
+
 const details = z.object({
   name: z.string().trim().min(1).max(200),
   date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
@@ -285,11 +310,7 @@ export async function addEntry(formData: FormData) {
     category_id: str(formData, "categoryId"),
     player_id: str(formData, "playerId"),
   });
-  return go(
-    locale,
-    `/organiser/${id}/entries`,
-    resultFor(error) ?? "entryAdded",
-  );
+  return goEntries(locale, id, formData, resultFor(error) ?? "entryAdded");
 }
 
 const guest = z.object({
@@ -301,13 +322,12 @@ const guest = z.object({
 export async function addGuestEntry(formData: FormData) {
   const locale = localeOf(formData);
   const id = str(formData, "id");
-  const path = `/organiser/${id}/entries`;
   const parsed = guest.safeParse({
     displayName: str(formData, "displayName"),
     country: str(formData, "country"),
     note: str(formData, "note"),
   });
-  if (!parsed.success) return go(locale, path, "invalid");
+  if (!parsed.success) return goEntries(locale, id, formData, "invalid");
   const supabase = await createClient();
   const { data: player, error } = await supabase
     .from("players")
@@ -317,7 +337,8 @@ export async function addGuestEntry(formData: FormData) {
     })
     .select("id")
     .single();
-  if (error || !player) return go(locale, path, resultFor(error));
+  if (error || !player)
+    return goEntries(locale, id, formData, resultFor(error));
   if (parsed.data.note)
     await supabase
       .from("player_private_notes")
@@ -327,7 +348,7 @@ export async function addGuestEntry(formData: FormData) {
     category_id: str(formData, "categoryId"),
     player_id: player.id,
   });
-  return go(locale, path, resultFor(entryError) ?? "guestAdded");
+  return goEntries(locale, id, formData, resultFor(entryError) ?? "guestAdded");
 }
 
 export async function removeEntry(formData: FormData) {
@@ -339,9 +360,10 @@ export async function removeEntry(formData: FormData) {
     .delete()
     .eq("id", str(formData, "entryId"))
     .select("id");
-  return go(
+  return goEntries(
     locale,
-    `/organiser/${id}/entries`,
+    id,
+    formData,
     error ? resultFor(error) : data?.length ? "entryRemoved" : "error",
   );
 }
