@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import {
   ActionBar,
@@ -10,10 +10,10 @@ import {
   ChevronLeftIcon,
   ChevronUpIcon,
   CrossIcon,
-  Notice,
   Stepper,
   Toggle,
   fieldControlClass,
+  useStatusMessage,
 } from "@/components/ds";
 import { Button } from "@/components/ui/button";
 import { SubmitButton } from "@/components/ds/submit-button";
@@ -54,6 +54,19 @@ export function RulesEditor({
   const t = useTranslations("Rules");
   const locale = useLocale();
   const [state, action] = useActionState(saveRules, initial);
+  const { show } = useStatusMessage();
+  useEffect(() => {
+    if (state.status === "saved") {
+      show({ tone: "success", message: t("saved") });
+    } else if (state.status === "error") {
+      show({
+        tone: "error",
+        message: t.has(`errors.${state.error}`)
+          ? t(`errors.${state.error}`)
+          : t("errors.error"),
+      });
+    }
+  }, [state, show, t]);
   const [points, setPoints] = useState<Record<number, number>>(initialPoints);
   const [rounds, setRounds] = useState<RoundInput[]>(initialRounds);
   // The round editor works on a draft; Done applies it, Cancel drops it.
@@ -364,15 +377,6 @@ export function RulesEditor({
           ))}
         </fieldset>
       </Accordion>
-
-      {state.status === "error" && (
-        <Notice tone="error">
-          {t.has(`errors.${state.error}`)
-            ? t(`errors.${state.error}`)
-            : t("errors.error")}
-        </Notice>
-      )}
-      {state.status === "saved" && <Notice tone="ok">{t("saved")}</Notice>}
 
       <ActionBar className="sticky bottom-0 -mx-4 -mb-4">
         <SubmitButton

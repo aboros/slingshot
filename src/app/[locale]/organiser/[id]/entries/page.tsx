@@ -4,6 +4,7 @@ import {
   Badge,
   Field,
   Notice,
+  ResultFlash,
   fieldControlClass,
 } from "@/components/ds";
 import { SubmitButton } from "@/components/ds/submit-button";
@@ -89,11 +90,14 @@ export default async function EntriesPage({
   return (
     <div className="flex flex-col gap-5">
       {result && (
-        <Notice tone={OK.has(result) ? "ok" : "error"}>
-          {t.has(`results.${result}`)
-            ? t(`results.${result}`)
-            : t("results.error")}
-        </Notice>
+        <ResultFlash
+          tone={OK.has(result) ? "success" : "error"}
+          message={
+            t.has(`results.${result}`)
+              ? t(`results.${result}`)
+              : t("results.error")
+          }
+        />
       )}
       {!open && <Notice tone="warn">{t("entriesLocked")}</Notice>}
 

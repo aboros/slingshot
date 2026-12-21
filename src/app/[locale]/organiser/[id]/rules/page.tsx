@@ -5,6 +5,7 @@ import {
   ChipLink,
   Field,
   Notice,
+  ResultFlash,
   RadioCard,
   fieldControlClass,
 } from "@/components/ds";
@@ -75,9 +76,12 @@ export default async function RulesPage({
   const base = `/organiser/${id}/rules`;
 
   const message = result && (
-    <Notice tone={OK.has(result) ? "ok" : "error"}>
-      {t.has(`results.${result}`) ? t(`results.${result}`) : t("results.error")}
-    </Notice>
+    <ResultFlash
+      tone={OK.has(result) ? "success" : "error"}
+      message={
+        t.has(`results.${result}`) ? t(`results.${result}`) : t("results.error")
+      }
+    />
   );
   const locknote = locked && (
     <Notice tone="warn">

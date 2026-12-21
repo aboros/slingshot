@@ -4,6 +4,7 @@ import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { routing } from "@/i18n/routing";
+import { StatusMessageProvider, StatusMessageSlot } from "@/components/ds";
 import { SiteHeader } from "@/components/site-header";
 import "../globals.css";
 
@@ -47,10 +48,13 @@ export default async function LocaleLayout({
     >
       <body className="flex min-h-full flex-col">
         <NextIntlClientProvider>
-          <SiteHeader />
-          <main className="mx-auto w-full max-w-3xl flex-1 p-4">
-            {children}
-          </main>
+          <StatusMessageProvider>
+            <SiteHeader />
+            <StatusMessageSlot />
+            <main className="mx-auto w-full max-w-3xl flex-1 p-4">
+              {children}
+            </main>
+          </StatusMessageProvider>
         </NextIntlClientProvider>
       </body>
     </html>

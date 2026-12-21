@@ -219,6 +219,14 @@ Source: issue #25. PR 1 of 2 covers the primitives; PR 2 (screens) is described 
 - Destinations: tournament list Live card goes to the leaderboard, Open and Finished to the detail page; the scoring list card to `/score/[id]`; WSA, history and podium rows to the player or tournament they named before. Children stay unlinked. Leaderboard rows are native `<details>` and keep tap-to-expand.
 - Preview: "Clickable card" and the clickable row on `/dev/components`; e2e in `e2e/clickable-cards.spec.ts`.
 
+## UI redesign: status message (issue #34)
+
+- **One component for feedback after an action:** `StatusMessage` (`src/components/ds/status-message.tsx`, from `@/components/ds`). Tones `success|error|warning|info` (existing tokens only), edge to edge with a 1.5px bottom border, 24px icon, text, 48px close button, 3px timer line. Errors are `role=alert`, the rest `role=status`.
+- **One slot:** `StatusMessageProvider` and `StatusMessageSlot` are mounted in `src/app/[locale]/layout.tsx`, between `SiteHeader` and `<main>`. The message is in page flow (pushes content down), shows 5 s (`STATUS_DURATION_MS`), slides in 250ms / out 200ms (`status-*` keyframes in `globals.css`; fade under reduced motion). Hover or focus inside pauses the timer; a new message replaces the current one; closing returns focus to the previous element.
+- **Triggering:** server pages that read `?result=<code>` render `<ResultFlash tone message />` (client; shows it once and removes `result` from the URL with `history.replaceState`). Client components call `const { show } = useStatusMessage(); show({ tone, message })` (profile form, rules editor, scoring writes). The text still comes from the existing result keys; `resultFor()` and the redirects are unchanged.
+- **Use `Notice`, not this,** for persistent page hints (locked entries, WSA note, merge conflicts) and validation next to a field (photo upload error).
+- Preview: "Status message" on `/dev/components` (buttons fire the live slot); e2e in `e2e/status-message.spec.ts`. There is no jsdom in the repo, so timer, pause, replacement and reduced motion are covered by Playwright, not component unit tests.
+
 ## i18n
 
 - No hard-coded user-facing strings. Every new string is added to **all four locales** in the same PR.

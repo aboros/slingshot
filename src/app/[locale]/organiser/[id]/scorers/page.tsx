@@ -1,6 +1,6 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { SubmitButton } from "@/components/ds/submit-button";
-import { Field, Notice, fieldControlClass } from "@/components/ds";
+import { Field, ResultFlash, fieldControlClass } from "@/components/ds";
 import { createClient } from "@/lib/supabase/server";
 import { addScorer, removeScorer } from "../../actions";
 
@@ -31,11 +31,14 @@ export default async function ScorersPage({
   return (
     <div className="flex flex-col gap-5">
       {result && (
-        <Notice tone={OK.has(result) ? "ok" : "error"}>
-          {t.has(`results.${result}`)
-            ? t(`results.${result}`)
-            : t("results.error")}
-        </Notice>
+        <ResultFlash
+          tone={OK.has(result) ? "success" : "error"}
+          message={
+            t.has(`results.${result}`)
+              ? t(`results.${result}`)
+              : t("results.error")
+          }
+        />
       )}
       <p className="text-label text-muted-foreground">{t("scorersHint")}</p>
 

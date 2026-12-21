@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { StatusDemo } from "./status-demo";
 import { setRequestLocale } from "next-intl/server";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -220,6 +221,9 @@ function Gallery() {
           <StatTile value="12" label="tournaments" />
           <StatTile value="48" label="points" />
         </div>
+      </Section>
+      <Section title="Status message">
+        <StatusDemo />
       </Section>
       <Section title="Notice">
         <Notice tone="ok">Saved.</Notice>

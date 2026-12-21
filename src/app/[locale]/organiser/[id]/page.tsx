@@ -9,7 +9,7 @@ import {
   Accordion,
   CheckRow,
   Field,
-  Notice,
+  ResultFlash,
   fieldControlClass,
 } from "@/components/ds";
 import { getViewer } from "@/lib/auth";
@@ -100,11 +100,14 @@ export default async function ManageOverviewPage({
   return (
     <div className="flex flex-col gap-5">
       {result && (
-        <Notice tone={OK.has(result) ? "ok" : "error"}>
-          {t.has(`results.${result}`)
-            ? t(`results.${result}`)
-            : t("results.error")}
-        </Notice>
+        <ResultFlash
+          tone={OK.has(result) ? "success" : "error"}
+          message={
+            t.has(`results.${result}`)
+              ? t(`results.${result}`)
+              : t("results.error")
+          }
+        />
       )}
 
       <section className="flex flex-col gap-3 rounded-2xl bg-surface p-4">

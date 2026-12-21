@@ -1,10 +1,16 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { SubmitButton } from "@/components/ds/submit-button";
-import { CheckRow, Field, Notice, fieldControlClass } from "@/components/ds";
+import {
+  CheckRow,
+  Field,
+  Notice,
+  fieldControlClass,
+  useStatusMessage,
+} from "@/components/ds";
 import { Textarea } from "@/components/ui/textarea";
 import { resizeToJpeg } from "@/lib/image";
 import { createClient } from "@/lib/supabase/client";
@@ -62,7 +68,14 @@ export function ProfileForm({
     }
   }
 
-  const errorKey = state.status === "error" ? state.error : null;
+  const { show } = useStatusMessage();
+  useEffect(() => {
+    if (state.status === "saved") {
+      show({ tone: "success", message: t("saved") });
+    } else if (state.status === "error") {
+      show({ tone: "error", message: t(`errors.${state.error}`) });
+    }
+  }, [state, show, t]);
 
   return (
     <form action={action} className="flex flex-col gap-6">
@@ -179,8 +192,6 @@ export function ProfileForm({
         />
       </div>
 
-      {errorKey && <Notice tone="error">{t(`errors.${errorKey}`)}</Notice>}
-      {state.status === "saved" && <Notice tone="ok">{t("saved")}</Notice>}
       <SubmitButton size="primary" disabled={uploading}>
         {t("save")}
       </SubmitButton>

@@ -317,3 +317,71 @@
     animation: sheet-in 200ms ease-out;
   }
 }
+
+/* Status message: slides down from behind the header, 5 s timer line. */
+.status-slot {
+  grid-template-rows: 1fr;
+}
+.status-slot .status-timer {
+  animation: status-drain 5s linear forwards;
+}
+.status-slot .status-timer[data-paused="true"] {
+  animation-play-state: paused;
+}
+@keyframes status-drain {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+@keyframes status-in {
+  from {
+    grid-template-rows: 0fr;
+    transform: translateY(-12px);
+  }
+  to {
+    grid-template-rows: 1fr;
+    transform: translateY(0);
+  }
+}
+@keyframes status-out {
+  from {
+    grid-template-rows: 1fr;
+    transform: translateY(0);
+  }
+  to {
+    grid-template-rows: 0fr;
+    transform: translateY(-12px);
+  }
+}
+@keyframes status-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes status-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .status-slot[data-state="entering"] {
+    animation: status-in 250ms ease-out;
+  }
+  .status-slot[data-state="leaving"] {
+    animation: status-out 200ms ease-in forwards;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .status-slot[data-state="entering"] {
+    animation: status-fade-in 200ms ease-out;
+  }
+  .status-slot[data-state="leaving"] {
+    animation: status-fade-out 200ms ease-in forwards;
+  }
+  .status-slot .status-timer {
+    animation-duration: 5s;
+  }
+}

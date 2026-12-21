@@ -5,7 +5,7 @@ import {
   Badge,
   Field,
   LinkCard,
-  Notice,
+  ResultFlash,
   PageHeader,
   SearchField,
   fieldControlClass,
@@ -60,8 +60,12 @@ export default async function AdminPlayersPage({
         title={t("title")}
         subtitle={t("subtitle", { n: count ?? 0 })}
       />
-      {result === "invalid" && <Notice tone="error">{t("invalid")}</Notice>}
-      {result === "error" && <Notice tone="error">{t("errors.error")}</Notice>}
+      {result === "invalid" && (
+        <ResultFlash tone="error" message={t("invalid")} />
+      )}
+      {result === "error" && (
+        <ResultFlash tone="error" message={t("errors.error")} />
+      )}
 
       <form role="search">
         <SearchField
