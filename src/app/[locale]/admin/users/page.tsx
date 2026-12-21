@@ -4,7 +4,7 @@ import {
   Accordion,
   Badge,
   CheckRow,
-  Notice,
+  ResultFlash,
   PageHeader,
   SearchField,
 } from "@/components/ds";
@@ -56,9 +56,13 @@ export default async function AdminUsersPage({
           aria-label={t("search")}
         />
       </form>
-      {result === "saved" && <Notice tone="ok">{t("saved")}</Notice>}
-      {result === "ownAdmin" && <Notice tone="error">{t("ownAdmin")}</Notice>}
-      {result === "error" && <Notice tone="error">{t("error")}</Notice>}
+      {result === "saved" && (
+        <ResultFlash tone="success" message={t("saved")} />
+      )}
+      {result === "ownAdmin" && (
+        <ResultFlash tone="error" message={t("ownAdmin")} />
+      )}
+      {result === "error" && <ResultFlash tone="error" message={t("error")} />}
 
       {rows.length === 0 ? (
         <p className="text-body text-muted-foreground">{t("none")}</p>

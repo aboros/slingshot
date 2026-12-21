@@ -9,6 +9,7 @@ import {
   Field,
   LinkCard,
   Notice,
+  ResultFlash,
   PageHeader,
   SearchField,
   fieldControlClass,
@@ -99,11 +100,14 @@ export default async function AdminPlayerPage({
 
   const message =
     result && OK.has(result) ? (
-      <Notice tone="ok">{t(`ok.${result}`)}</Notice>
+      <ResultFlash tone="success" message={t(`ok.${result}`)} />
     ) : result ? (
-      <Notice tone="error">
-        {t.has(`errors.${result}`) ? t(`errors.${result}`) : t("errors.error")}
-      </Notice>
+      <ResultFlash
+        tone="error"
+        message={
+          t.has(`errors.${result}`) ? t(`errors.${result}`) : t("errors.error")
+        }
+      />
     ) : null;
 
   const hidden = (

@@ -19,6 +19,7 @@ import {
   SearchField,
   ShooterRow,
   SlotTile,
+  useStatusMessage,
 } from "@/components/ds";
 import { matchesName } from "@/lib/name-search";
 import { createClient } from "@/lib/supabase/client";
@@ -161,9 +162,7 @@ function SlotPanel({
   const t = useTranslations("Score");
   const supabase = useMemo(() => createClient(), []);
   const [data, setData] = useState<Loaded | null>(null);
-  const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(
-    null,
-  );
+  const { show } = useStatusMessage();
   const [busy, setBusy] = useState(false);
   // Which button started the running shot write (shown as a spinner on it).
   const [saving, setSaving] = useState<"hit" | "miss" | null>(null);
@@ -261,13 +260,15 @@ function SlotPanel({
         (s) => s.round === slot.round && s.position === pos,
       );
       const who = await nameOf(taken?.scoredBy ?? null);
-      setMessage({ ok: false, text: t("slotTaken", { name: who }) });
+      show({ tone: "error", message: t("slotTaken", { name: who }) });
       return;
     }
     if (entry) await load(entry.id);
-    setMessage({
-      ok: false,
-      text: t.has(`errors.${code}`) ? t(`errors.${code}`) : t("errors.error"),
+    show({
+      tone: "error",
+      message: t.has(`errors.${code}`)
+        ? t(`errors.${code}`)
+        : t("errors.error"),
     });
   }
 
@@ -277,7 +278,7 @@ function SlotPanel({
     if (pos === null) return;
     setBusy(true);
     setSaving(hit ? "hit" : "miss");
-    setMessage(null);
+
     const { error } = await supabase.from("shots").insert({
       tournament_id: config.tournamentId,
       entry_id: entry.id,
@@ -297,7 +298,7 @@ function SlotPanel({
     const last = mine.sort((a, b) => b.position - a.position)[0];
     if (!last) return;
     setBusy(true);
-    setMessage(null);
+
     const { error } = await supabase
       .from("shots")
       .update({ voided_at: new Date().toISOString() })
@@ -315,7 +316,7 @@ function SlotPanel({
     }
     setConfirmForfeit(false);
     setBusy(true);
-    setMessage(null);
+
     const { error } = await supabase.from("forfeits").insert({
       tournament_id: config.tournamentId,
       entry_id: entry.id,
@@ -329,7 +330,7 @@ function SlotPanel({
   async function undoForfeit() {
     if (!entry || !forfeited || busy) return;
     setBusy(true);
-    setMessage(null);
+
     const { error } = await supabase
       .from("forfeits")
       .update({ voided_at: new Date().toISOString() })
@@ -364,14 +365,6 @@ function SlotPanel({
     category && round
       ? category.rounds.findIndex((r) => r.number === round.number) + 1
       : 0;
-  const messageBox = message && (
-    <p
-      role={message.ok ? "status" : "alert"}
-      className="rounded-lg bg-miss-soft p-3 text-label font-semibold text-miss"
-    >
-      {message.text}
-    </p>
-  );
 
   // --- Pick a shooter.
   if (!entry) {
@@ -487,7 +480,6 @@ function SlotPanel({
             <Button
               size="primary"
               onClick={() => {
-                setMessage(null);
                 onChange({ round: next });
               }}
             >
@@ -507,7 +499,6 @@ function SlotPanel({
             {t("undo")}
           </Button>
         </div>
-        {messageBox}
       </section>
     );
   }
@@ -566,7 +557,7 @@ function SlotPanel({
               }
               onClick={() => {
                 setConfirmForfeit(false);
-                setMessage(null);
+
                 onChange({ round: r.number });
               }}
             >
@@ -690,7 +681,6 @@ function SlotPanel({
           )}
         </>
       )}
-      {messageBox}
     </section>
   );
 }

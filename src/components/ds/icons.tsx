@@ -51,3 +51,9 @@ export const SearchIcon = (p: SVGProps<SVGSVGElement>) => (
 export const FilterIcon = (p: SVGProps<SVGSVGElement>) => (
   <Icon d="M4 6h16M7 12h10M10 18h4" {...p} />
 );
+export const InfoIcon = (p: SVGProps<SVGSVGElement>) => (
+  <Icon d="M12 11v6M12 7.5v.01M12 3a9 9 0 100 18 9 9 0 000-18z" {...p} />
+);
+export const AlertIcon = (p: SVGProps<SVGSVGElement>) => (
+  <Icon d="M12 4l9 16H3L12 4zM12 10v4M12 17v.01" {...p} />
+);

@@ -5,7 +5,7 @@ import {
   Accordion,
   Field,
   LinkCard,
-  Notice,
+  ResultFlash,
   PageHeader,
   fieldControlClass,
 } from "@/components/ds";
@@ -81,11 +81,14 @@ export default async function OrganiserPage({
         subtitle={t("listSubtitle")}
       />
       {result && (
-        <Notice tone={result === "deleted" ? "ok" : "error"}>
-          {t.has(`results.${result}`)
-            ? t(`results.${result}`)
-            : t("results.error")}
-        </Notice>
+        <ResultFlash
+          tone={result === "deleted" ? "success" : "error"}
+          message={
+            t.has(`results.${result}`)
+              ? t(`results.${result}`)
+              : t("results.error")
+          }
+        />
       )}
 
       {viewer.isAdmin && (
