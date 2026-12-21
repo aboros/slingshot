@@ -18,7 +18,6 @@ import { createClient } from "@/lib/supabase/server";
 import { createPlayer } from "./actions";
 
 const PAGE_SIZE = 50;
-const escapeLike = (s: string) => s.replace(/[\\%_]/g, (c) => `\\${c}`);
 
 export default async function AdminPlayersPage({
   params,
@@ -36,14 +35,13 @@ export default async function AdminPlayersPage({
   const result = typeof sp.result === "string" ? sp.result : null;
 
   const supabase = await createClient();
-  let query = supabase
-    .from("players")
-    .select("id, display_name, country, is_child, user_id, legacy_id")
-    .order("display_name")
-    .order("id")
-    .range(page * PAGE_SIZE, page * PAGE_SIZE + PAGE_SIZE);
-  if (q) query = query.ilike("display_name", `%${escapeLike(q)}%`);
-  const { data } = await query;
+  // Every typed word must appear in the name, any order, ignoring case and
+  // accents (database function `search_players`).
+  const { data } = await supabase.rpc("search_players", {
+    p_query: q,
+    p_limit: PAGE_SIZE + 1,
+    p_offset: page * PAGE_SIZE,
+  });
   const rows = (data ?? []).slice(0, PAGE_SIZE);
   const hasNext = (data ?? []).length > PAGE_SIZE;
   const countries = countryOptions(locale);

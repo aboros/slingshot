@@ -101,6 +101,7 @@ Do not do these. Prepare what is needed, document it, and ask the owner:
 - Country names come from `Intl.DisplayNames`; `src/lib/countries.ts` holds the ISO codes. Flag icons (SVG) are not shown yet; they arrive with the leaderboard (M5).
 - UI helpers: `Textarea` and `NativeSelect` in `src/components/ui/`.
 - Search lists return at most 50 rows per page (PostgREST caps responses at 1000).
+- **Player name search (issue #17):** one rule everywhere: every typed word must appear anywhere in the name (substring), in any order, ignoring case and accents. In the browser (`matchesName`, `normalizeName`, `queryWords`, `matchesPrepared` in `src/lib/name-search.ts`; lists that filter per keystroke normalise each name once and use `matchesPrepared`). In the database through `public.search_players()` on the generated column `players.search_name` (Admin → Players and the merge search call it with `supabase.rpc`). Do not use `ilike` on `display_name`. A change to the rule must change both sides; `src/lib/name-search.cases.ts` is the shared table of cases (unit test and `tests/rls/player-search.test.ts`). See `docs/schema.md`.
 - E2E helpers (`e2e/helpers.ts`): service-role client from `supabase status`, `createUser`, and `signIn` through the real magic-link flow.
 
 ## Tournament setup (M3)
@@ -163,7 +164,7 @@ Source: the Paper file "Slingshot World - Proposal" (issue #19). Delivered in fo
 ## UI redesign: scoring flow (UI-3)
 
 - Scoring screens use the UI-1 components: `ScoreButton` (Hit/Miss, at least 88px), `SlotTile` (done/miss/now/next; icon plus words for screen readers, never colour alone), `ShooterRow`, `ScoreSummary`, `AppBar`, `BottomNav`. The tab bar is `src/app/[locale]/score/score-nav.tsx` (Corrections only for managers; Board links to the public leaderboard).
-- The shooter list is split into "To shoot" and "Done" with progress. `loadProgress()` (`src/lib/scoring-data.ts`) derives rounds finished and points per entry through the rules module; the board gets it as a prop and calls `router.refresh()` when you go back to the list. Search is `matchesName()` (`src/lib/name-search.ts`): case, accents and word order do not matter; every typed word must match the start of a word.
+- The shooter list is split into "To shoot" and "Done" with progress. `loadProgress()` (`src/lib/scoring-data.ts`) derives rounds finished and points per entry through the rules module; the board gets it as a prop and calls `router.refresh()` when you go back to the list. Search is `matchesName()` (`src/lib/name-search.ts`): case, accents and word order do not matter; every typed word must appear in the name.
 - A finished round shows a full "Round n finished" screen with "Next round (Rn)", "Change shooter" and a quiet Undo (so a wrong last shot can still be undone).
 - Up to three shooters per device are kept (M4): a chip row appears above the board when there is more than one; "Add another shooter" is under the board. The write path (client Supabase writes, duplicate-slot message, re-read after every write) is unchanged.
 - Shoot-offs and corrections use the same buttons and nav; the audit log page only got token and touch-size fixes (it belongs to the organiser screens, UI-4).
