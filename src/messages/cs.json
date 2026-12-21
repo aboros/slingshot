@@ -314,13 +314,12 @@
     "child": "Dítě",
     "removeEntry": "Odebrat",
     "category": "Kategorie",
-    "addExisting": "Přidat existujícího hráče",
     "searchPlayers": "Hledat hráče podle jména",
     "search": "Hledat",
     "noPlayers": "Nenalezen žádný hráč.",
     "privateNote": "Soukromá poznámka",
     "pastTournaments": "Dřívější turnaje",
-    "addEntry": "Přidat do kategorie",
+    "addEntry": "Přidat",
     "addGuest": "Přidat hosta",
     "publicNotice": "Zobrazované jméno je veřejně vidět v žebříčcích a výsledcích. Stačí křestní jméno nebo přezdívka.",
     "displayName": "Zobrazované jméno",
@@ -398,8 +397,11 @@
     "copyButton": "Kopírovat pravidla",
     "cancel": "Zrušit",
     "enteredIn": "Přihlášení v kategorii {category} · {n}",
-    "matchesHint": "{n, plural, one {# shoda} few {# shody} other {# shod}} · ↑ ↓ pohyb, Enter přidá",
-    "alreadyEntered": "Přihlášen"
+    "matchesHint": "{n, plural, one {# shoda} few {# shody} other {# shod}}",
+    "alreadyEntered": "Přihlášen",
+    "addUser": "Přidat hráče",
+    "sheetClose": "Zavřít",
+    "sheetBack": "Zpět"
   },
   "Score": {
     "title": "Bodování",

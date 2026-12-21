@@ -2,13 +2,17 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import {
   Accordion,
   Badge,
+  EntryRow,
   Field,
+  FullScreenSheet,
   Notice,
   ResultFlash,
   fieldControlClass,
 } from "@/components/ds";
 import { SubmitButton } from "@/components/ds/submit-button";
+import { buttonVariants } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
+import { Link } from "@/i18n/navigation";
 import { countryOptions } from "@/lib/countries";
 import { createClient } from "@/lib/supabase/server";
 import { addGuestEntry, removeEntry } from "../../actions";
@@ -26,11 +30,13 @@ export default async function EntriesPage({
   const tc = await getTranslations("Categories");
   const sp = await searchParams;
   const result = typeof sp.result === "string" ? sp.result : null;
+  const catParam = typeof sp.cat === "string" ? sp.cat : null;
+  const addParam = sp.add === "user" || sp.add === "guest" ? sp.add : null;
 
   const supabase = await createClient();
   const { data: tournament } = await supabase
     .from("tournaments")
-    .select("status")
+    .select("status, name")
     .eq("id", id)
     .single();
   const open = tournament!.status === "draft" || tournament!.status === "open";
@@ -53,8 +59,11 @@ export default async function EntriesPage({
 
   // Player picker: the names are loaded once and filtered while typing.
   // Notes and past tournaments are fetched for the few visible results only.
+  const cats = categories ?? [];
+  const sheetCat =
+    open && addParam ? cats.find((c) => c.id === catParam) : undefined;
   const pickerPlayers: PickerPlayer[] = [];
-  if (open) {
+  if (sheetCat && addParam === "user") {
     const PAGE = 1000;
     for (let from = 0; ; from += PAGE) {
       const { data } = await supabase
@@ -85,98 +94,53 @@ export default async function EntriesPage({
       <input type="hidden" name="id" value={id} />
     </>
   );
-  const cats = categories ?? [];
 
-  return (
-    <div className="flex flex-col gap-5">
-      {result && (
-        <ResultFlash
-          tone={OK.has(result) ? "success" : "error"}
-          message={
-            t.has(`results.${result}`)
-              ? t(`results.${result}`)
-              : t("results.error")
-          }
-        />
-      )}
-      {!open && <Notice tone="warn">{t("entriesLocked")}</Notice>}
+  const base = `/organiser/${id}/entries` as const;
 
-      {open && cats.length > 0 && (
-        <section className="flex flex-col gap-3">
-          <h2 className="text-lead font-bold">{t("addExisting")}</h2>
+  // --- Add user / Add guest: a full-screen sheet for one category.
+  if (sheetCat && addParam) {
+    const message =
+      result &&
+      (t.has(`results.${result}`)
+        ? t(`results.${result}`)
+        : t("results.error"));
+    return (
+      <FullScreenSheet
+        title={addParam === "user" ? t("addUser") : t("addGuest")}
+        subtitle={`${label(sheetCat)} · ${tournament!.name}`}
+        closeHref={{ pathname: base, query: { cat: sheetCat.id } }}
+        closeLabel={t("sheetClose")}
+        backLabel={t("sheetBack")}
+      >
+        {message && (
+          <Notice tone={OK.has(result) ? "ok" : "error"}>{message}</Notice>
+        )}
+        {addParam === "user" ? (
           <PlayerPicker
             tournamentId={id}
-            categories={cats.map((c) => ({ id: c.id, label: label(c) }))}
+            categoryId={sheetCat.id}
             players={pickerPlayers}
-            entered={entered}
+            entered={(entries ?? [])
+              .filter((e) => e.category_id === sheetCat.id && e.player_id)
+              .map((e) => e.player_id!)}
           />
-        </section>
-      )}
-
-      <section className="flex flex-col gap-3">
-        {cats.map((c) => {
-          const list = (entries ?? []).filter((e) => e.category_id === c.id);
-          return (
-            <Accordion
-              key={c.id}
-              title={t("enteredIn", { category: label(c), n: list.length })}
-              subtitle={list
-                .slice(0, 3)
-                .map((e) => e.players?.display_name)
-                .join(", ")}
-            >
-              {list.length === 0 ? (
-                <p className="text-body text-muted-foreground">
-                  {t("noEntries")}
-                </p>
-              ) : (
-                <ul className="flex flex-col gap-2">
-                  {list.map((e) => (
-                    <li
-                      key={e.id}
-                      className="flex min-h-touch items-center justify-between gap-3"
-                    >
-                      <span className="flex flex-wrap items-center gap-2 text-body">
-                        <span className="font-semibold">
-                          {e.players?.display_name}
-                        </span>
-                        {e.players?.country && (
-                          <span className="text-label text-muted-foreground">
-                            {names.get(e.players.country) ?? e.players.country}
-                          </span>
-                        )}
-                        {e.players?.is_child && (
-                          <Badge tone="warn">{t("child")}</Badge>
-                        )}
-                      </span>
-                      {open && (
-                        <form action={removeEntry}>
-                          {hidden}
-                          <input type="hidden" name="entryId" value={e.id} />
-                          <SubmitButton variant="danger-outline" size="touch">
-                            {t("removeEntry")}
-                          </SubmitButton>
-                        </form>
-                      )}
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </Accordion>
-          );
-        })}
-      </section>
-
-      {open && cats.length > 0 && (
-        <Accordion title={t("addGuest")} subtitle={t("publicNotice")}>
-          <form action={addGuestEntry} className="flex flex-col gap-4 pt-1">
+        ) : (
+          <form action={addGuestEntry} className="flex flex-col gap-4">
             {hidden}
-            <Field label={t("displayName")} htmlFor="gname">
+            <input type="hidden" name="categoryId" value={sheetCat.id} />
+            <input type="hidden" name="cat" value={sheetCat.id} />
+            <input type="hidden" name="add" value="guest" />
+            <Field
+              label={t("displayName")}
+              htmlFor="gname"
+              hint={t("publicNotice")}
+            >
               <input
                 id="gname"
                 name="displayName"
                 required
                 maxLength={100}
+                autoFocus
                 className={fieldControlClass}
               />
             </Field>
@@ -198,24 +162,113 @@ export default async function EntriesPage({
             <Field label={t("note")} htmlFor="gnote" hint={t("noteHint")}>
               <Textarea id="gnote" name="note" maxLength={1000} />
             </Field>
-            <Field label={t("category")} htmlFor="gcat" hint={t("kidsHint")}>
-              <select
-                id="gcat"
-                name="categoryId"
-                required
-                className={fieldControlClass}
-              >
-                {cats.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {label(c)}
-                  </option>
-                ))}
-              </select>
-            </Field>
+            {sheetCat.kind === "kids" && (
+              <Notice tone="info">{t("kidsHint")}</Notice>
+            )}
             <SubmitButton size="primary">{t("addGuestButton")}</SubmitButton>
           </form>
-        </Accordion>
+        )}
+      </FullScreenSheet>
+    );
+  }
+
+  const openCat = cats.some((c) => c.id === catParam)
+    ? catParam
+    : (cats[0]?.id ?? null);
+
+  return (
+    <div className="flex flex-col gap-5">
+      {result && (
+        <ResultFlash
+          tone={OK.has(result) ? "success" : "error"}
+          message={
+            t.has(`results.${result}`)
+              ? t(`results.${result}`)
+              : t("results.error")
+          }
+        />
       )}
+      {!open && <Notice tone="warn">{t("entriesLocked")}</Notice>}
+
+      <section className="flex flex-col gap-3">
+        {cats.map((c) => {
+          const list = (entries ?? []).filter((e) => e.category_id === c.id);
+          return (
+            <Accordion
+              key={c.id}
+              defaultOpen={c.id === openCat}
+              title={t("enteredIn", { category: label(c), n: list.length })}
+              subtitle={list
+                .slice(0, 3)
+                .map((e) => e.players?.display_name)
+                .join(", ")}
+            >
+              {list.length === 0 ? (
+                <p className="text-body text-muted-foreground">
+                  {t("noEntries")}
+                </p>
+              ) : (
+                <ul className="flex flex-col gap-2">
+                  {list.map((e) => (
+                    <EntryRow
+                      key={e.id}
+                      name={e.players?.display_name}
+                      country={
+                        e.players?.country
+                          ? (names.get(e.players.country) ?? e.players.country)
+                          : null
+                      }
+                      badge={
+                        e.players?.is_child && (
+                          <Badge tone="warn">{t("child")}</Badge>
+                        )
+                      }
+                      action={
+                        open && (
+                          <form action={removeEntry}>
+                            {hidden}
+                            <input type="hidden" name="entryId" value={e.id} />
+                            <input type="hidden" name="cat" value={c.id} />
+                            <SubmitButton variant="danger-outline" size="touch">
+                              {t("removeEntry")}
+                            </SubmitButton>
+                          </form>
+                        )
+                      }
+                    />
+                  ))}
+                </ul>
+              )}
+              {open && (
+                <div className="flex gap-3 pt-2">
+                  <Link
+                    href={{ pathname: base, query: { add: "user", cat: c.id } }}
+                    className={buttonVariants({
+                      size: "touch",
+                      className: "flex-1",
+                    })}
+                  >
+                    {t("addUser")}
+                  </Link>
+                  <Link
+                    href={{
+                      pathname: base,
+                      query: { add: "guest", cat: c.id },
+                    }}
+                    className={buttonVariants({
+                      variant: "outline",
+                      size: "touch",
+                      className: "flex-1",
+                    })}
+                  >
+                    {t("addGuest")}
+                  </Link>
+                </div>
+              )}
+            </Accordion>
+          );
+        })}
+      </section>
     </div>
   );
 }

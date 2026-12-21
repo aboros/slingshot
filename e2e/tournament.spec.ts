@@ -55,16 +55,30 @@ test("an organiser takes a tournament from Draft to Live, and nobody can add ent
   await expect(orgPage.getByText("Rules saved.")).toBeVisible();
 
   await orgPage.getByRole("link", { name: "Entries" }).click();
-  await orgPage.locator("summary", { hasText: "Add a guest player" }).click();
-  await orgPage.getByLabel("Display name").fill(`Guest ${suffix}`);
-  await orgPage.locator("#gcat").selectOption({ label: "Men" });
-  await orgPage.getByRole("button", { name: "Add guest" }).click();
-  await expect(orgPage.getByText("Guest added.")).toBeVisible();
-  await orgPage.locator("summary", { hasText: "Add a guest player" }).click();
+  // The first category (Men) is open: its Add guest button opens the sheet.
+  await orgPage.getByRole("link", { name: "Add guest" }).click();
+  const sheet = orgPage.getByRole("region", { name: "Add guest" });
+  await expect(sheet).toBeVisible();
+  await sheet.getByLabel("Display name").fill(`Guest ${suffix}`);
+  await sheet.getByRole("button", { name: "Add guest" }).click();
+  // The sheet stays open, so several guests can be added in a row.
+  await expect(sheet.getByText("Guest added.")).toBeVisible();
+  await sheet.getByRole("link", { name: "Back", exact: true }).click();
+  const kids = orgPage.locator("details", {
+    has: orgPage.locator("summary", { hasText: "Entered in Kids" }),
+  });
+  await kids.locator("summary").click();
+  await kids.getByRole("link", { name: "Add guest" }).click();
   await orgPage.getByLabel("Display name").fill(kidName);
-  await orgPage.locator("#gcat").selectOption({ label: "Kids" });
-  await orgPage.getByRole("button", { name: "Add guest" }).click();
-  await orgPage.locator("summary", { hasText: "Entered in Kids" }).click();
+  await orgPage
+    .getByRole("region", { name: "Add guest" })
+    .getByRole("button", { name: "Add guest" })
+    .click();
+  await orgPage
+    .getByRole("region", { name: "Add guest" })
+    .getByRole("link", { name: "Back", exact: true })
+    .click();
+  // Back opens the category the guest was added to.
   await expect(orgPage.getByText(kidName).first()).toBeVisible();
   const { data: kid } = await service
     .from("players")
@@ -123,7 +137,19 @@ test("an organiser takes a tournament from Draft to Live, and nobody can add ent
 
   await orgPage.getByRole("link", { name: "Entries" }).click();
   await expect(orgPage.getByText(/Entries are locked/)).toBeVisible();
-  await expect(orgPage.getByRole("button", { name: "Add guest" })).toHaveCount(
+  await expect(
+    orgPage.getByRole("link", { name: /^Add (guest|user)$/ }),
+  ).toHaveCount(0);
+  await expect(orgPage.getByRole("button", { name: "Remove" })).toHaveCount(0);
+  // The sheet URL does not open a sheet on a locked tournament either.
+  const { data: menCat } = await service
+    .from("categories")
+    .select("id")
+    .eq("tournament_id", id)
+    .eq("kind", "men")
+    .single();
+  await orgPage.goto(`/en/organiser/${id}/entries?add=guest&cat=${menCat!.id}`);
+  await expect(orgPage.getByRole("region", { name: "Add guest" })).toHaveCount(
     0,
   );
 
