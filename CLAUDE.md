@@ -212,6 +212,13 @@ Source: issue #25. PR 1 of 2 covers the primitives; PR 2 (screens) is described 
 - `SideMenu`, `MenuItem`, `MenuLabel` live in `src/components/ds/menu.tsx`. New token `scrim` (`bg-scrim`, `backdrop:bg-scrim`; light `#0b122080`, dark `#000000b3`). The slide-in is the `.side-sheet` keyframes in `globals.css` (off under reduced motion). Page scroll is locked through `document.body.style.overflow` while open.
 - The language switcher stays in the header. `Nav.close` and `Nav.admin` were added in all four locales. Preview: "Side menu" on `/dev/components`; e2e in `e2e/menu.spec.ts`.
 
+## UI redesign: whole-card links (issue #35)
+
+- Cards and rows that link somewhere are one stretched link: `CardLink` (`src/components/ds/layout.tsx`) has an `::after` covering its positioned parent. `ClickableCard` (Card plus `relative`, hover, pressed and focus states) holds a `CardLink`; `ListRow` takes an `href` and wraps its name in one. `LinkCard` shares the same states. Build new clickable cards from these, not with `onClick` on a `div`.
+- Secondary controls inside a clickable card need `relative z-10` (the sign-up button on Open tournament cards). A card has one link plus one stop per secondary control.
+- Destinations: tournament list Live card goes to the leaderboard, Open and Finished to the detail page; the scoring list card to `/score/[id]`; WSA, history and podium rows to the player or tournament they named before. Children stay unlinked. Leaderboard rows are native `<details>` and keep tap-to-expand.
+- Preview: "Clickable card" and the clickable row on `/dev/components`; e2e in `e2e/clickable-cards.spec.ts`.
+
 ## i18n
 
 - No hard-coded user-facing strings. Every new string is added to **all four locales** in the same PR.

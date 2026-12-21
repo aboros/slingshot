@@ -1,5 +1,6 @@
 import * as React from "react";
 import { cn } from "@/lib/utils";
+import { Card } from "@/components/ui/card";
 import { Link } from "@/i18n/navigation";
 import { ChevronLeftIcon, ChevronRightIcon, ChevronUpIcon } from "./icons";
 
@@ -239,6 +240,59 @@ export function Accordion({
   );
 }
 
+/** Hover, pressed and keyboard-focus look shared by every clickable card and row. */
+const CARD_LINK_STATES =
+  "transition-colors hover:bg-surface active:bg-brand-soft has-[a:focus-visible]:outline-2 has-[a:focus-visible]:-outline-offset-2 has-[a:focus-visible]:outline-brand focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand";
+
+/** The one link of a clickable card: its `::after` covers the whole card. */
+export function CardLink({
+  href,
+  className,
+  children,
+}: {
+  href: LinkHref;
+  className?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <Link
+      href={href}
+      className={cn(
+        "outline-none after:absolute after:inset-0 after:content-['']",
+        className,
+      )}
+    >
+      {children}
+    </Link>
+  );
+}
+
+/**
+ * A card whose whole surface is its main action. Put one `CardLink` inside;
+ * secondary controls need `relative z-10` so they stay clickable.
+ */
+export function ClickableCard({
+  tone = "default",
+  className,
+  children,
+}: {
+  tone?: "default" | "live";
+  className?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <Card
+      tone={tone}
+      className={cn(
+        "relative transition-colors hover:bg-surface active:bg-brand-soft has-[a:focus-visible]:outline-2 has-[a:focus-visible]:-outline-offset-2 has-[a:focus-visible]:outline-brand",
+        className,
+      )}
+    >
+      {children}
+    </Card>
+  );
+}
+
 /** A whole card that links somewhere, with a chevron. */
 export function LinkCard({
   href,
@@ -256,6 +310,7 @@ export function LinkCard({
       href={href}
       className={cn(
         "flex min-h-16 items-center gap-3.5 rounded-lg px-4 py-3",
+        CARD_LINK_STATES,
         tone === "live"
           ? "border-2 border-hit"
           : "border-[1.5px] border-border",
@@ -277,6 +332,7 @@ export function ListRow({
   rankTone = "default",
   leader = false,
   wide = false,
+  href,
   className,
 }: {
   rank: React.ReactNode;
@@ -289,12 +345,15 @@ export function ListRow({
   leader?: boolean;
   /** Wider rank column for labels such as 1st or 3rd */
   wide?: boolean;
+  /** Makes the whole row one link (the name is its accessible name) */
+  href?: LinkHref;
   className?: string;
 }) {
   return (
     <div
       className={cn(
-        "flex h-19 shrink-0 items-center gap-3 border-b pr-4",
+        "relative flex h-19 shrink-0 items-center gap-3 border-b pr-4",
+        href && CARD_LINK_STATES,
         leader ? "border-l-4 bg-surface pl-3" : "pl-4",
         className,
       )}
@@ -311,7 +370,7 @@ export function ListRow({
       </div>
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         <div className="truncate text-[18px] leading-[22px] font-semibold">
-          {name}
+          {href ? <CardLink href={href}>{name}</CardLink> : name}
         </div>
         {meta && (
           <div className="text-label leading-[18px] text-muted-foreground">

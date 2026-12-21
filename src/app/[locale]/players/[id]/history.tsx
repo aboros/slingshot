@@ -1,7 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { ListRow, StatTile } from "@/components/ds";
 import { StatusBadge } from "@/components/status-badge";
-import { Link } from "@/i18n/navigation";
 import { loadResults } from "@/lib/results-data";
 import { createClient } from "@/lib/supabase/server";
 
@@ -88,11 +87,8 @@ export async function History({
                 <ListRow
                   rank={h.rank ?? "–"}
                   rankTone={h.rank === 1 ? "accent" : "default"}
-                  name={
-                    <Link href={`/tournaments/${h.tournamentId}`}>
-                      {h.tournament}
-                    </Link>
-                  }
+                  href={`/tournaments/${h.tournamentId}`}
+                  name={h.tournament}
                   meta={
                     <>
                       {fmt.format(new Date(h.date))} · {h.category}

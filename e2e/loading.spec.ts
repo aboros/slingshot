@@ -55,19 +55,23 @@ test("a live tournament still renders (200) and a slow navigation shows the prog
   await page.goto("/en/tournaments");
   // Hold the page data of the next navigation (not the prefetched shell).
   await page.route(
-    (url) => url.pathname === `/en/tournaments/${id}` && url.search !== "",
+    (url) =>
+      url.pathname === `/en/tournaments/${id}/leaderboard` && url.search !== "",
     async (route) => {
       await new Promise((r) => setTimeout(r, 2000));
       await route.continue();
     },
   );
-  await page.locator(`a[href="/en/tournaments/${id}"]`).first().click();
+  await page
+    .locator(`a[href="/en/tournaments/${id}/leaderboard"]`)
+    .first()
+    .click();
   // Not prefetched: the old page stays while the request runs, so the bar
   // under the header gives the feedback.
   await expect(page.getByRole("progressbar", { name: "Loading…" })).toBeVisible(
     { timeout: 1500 },
   );
-  await expect(page).toHaveURL(new RegExp(`/tournaments/${id}$`));
+  await expect(page).toHaveURL(new RegExp(`/tournaments/${id}/leaderboard$`));
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible({
     timeout: 10_000,
   });
