@@ -119,15 +119,12 @@ export default async function WsaPage({
                   className="border-b-0"
                   rank={r.rank}
                   rankTone={r.rank === 1 ? "accent" : "default"}
-                  name={
-                    source.linkable.has(r.playerId) ? (
-                      <Link href={`/players/${r.playerId}`}>
-                        {r.playerName}
-                      </Link>
-                    ) : (
-                      r.playerName
-                    )
+                  href={
+                    source.linkable.has(r.playerId)
+                      ? `/players/${r.playerId}`
+                      : undefined
                   }
+                  name={r.playerName}
                   meta={`${t("tournamentsN", { count: r.tournaments })} · ${t("shotsN", { count: r.shots })}`}
                   points={
                     <span className="text-[20px]">{pct.format(r.average)}</span>

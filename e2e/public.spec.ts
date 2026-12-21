@@ -101,7 +101,10 @@ test("the tournament list shows live first and filters by status", async ({
   const page = await (await browser.newContext({ baseURL })).newPage();
   await page.goto("/en/tournaments");
   await expect(page.getByText("Live", { exact: true }).first()).toBeVisible();
-  await expect(page.locator(`a[href$="/tournaments/${id}"]`)).toBeVisible();
+  // A Live card opens the leaderboard.
+  await expect(
+    page.locator(`a[href$="/tournaments/${id}/leaderboard"]`),
+  ).toBeVisible();
   // The status filter keeps only matching tournaments.
   await page.goto("/en/tournaments?status=finished");
   await expect(page.locator(`a[href$="/tournaments/${id}"]`)).toHaveCount(0);

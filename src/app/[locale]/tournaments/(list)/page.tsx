@@ -1,10 +1,17 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { buttonVariants } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import { Badge, ChipLink, PageHeader } from "@/components/ds";
+import {
+  Badge,
+  CardLink,
+  ChevronRightIcon,
+  ChipLink,
+  ClickableCard,
+  PageHeader,
+} from "@/components/ds";
 import { Link } from "@/i18n/navigation";
 import { entryCounts } from "@/lib/entry-count";
+import { cn } from "@/lib/utils";
 import { createClient } from "@/lib/supabase/server";
 
 const STATUSES = ["live", "open", "finished"] as const;
@@ -70,7 +77,7 @@ export default async function TournamentsPage({
             const entered = counts.get(x.id) ?? 0;
             return (
               <li key={x.id}>
-                <Card
+                <ClickableCard
                   tone={x.status === "live" ? "live" : "default"}
                   className="gap-2 px-4"
                 >
@@ -83,7 +90,15 @@ export default async function TournamentsPage({
                     </span>
                   </div>
                   <h2 className="text-lead font-bold">
-                    <Link href={`/tournaments/${x.id}`}>{x.name}</Link>
+                    <CardLink
+                      href={
+                        x.status === "live"
+                          ? `/tournaments/${x.id}/leaderboard`
+                          : `/tournaments/${x.id}`
+                      }
+                    >
+                      {x.name}
+                    </CardLink>
                   </h2>
                   <p className="text-body text-muted-foreground">
                     {[x.venue, t("entriesCount", { count: entered })]
@@ -93,25 +108,25 @@ export default async function TournamentsPage({
                   {x.status === "open" ? (
                     <Link
                       href={`/tournaments/${x.id}`}
-                      className={buttonVariants({ size: "touch" })}
+                      className={cn(
+                        buttonVariants({ size: "touch" }),
+                        "relative z-10",
+                      )}
                     >
                       {t("signUp")}
                     </Link>
                   ) : (
-                    <Link
-                      href={
-                        x.status === "live"
-                          ? `/tournaments/${x.id}/leaderboard`
-                          : `/tournaments/${x.id}`
-                      }
-                      className="flex h-touch items-center text-body font-semibold text-brand"
+                    <span
+                      aria-hidden="true"
+                      className="flex h-touch items-center gap-1 text-body font-semibold text-brand"
                     >
                       {x.status === "live"
                         ? t("viewLeaderboard")
                         : t("viewResults")}
-                    </Link>
+                      <ChevronRightIcon />
+                    </span>
                   )}
-                </Card>
+                </ClickableCard>
               </li>
             );
           })}

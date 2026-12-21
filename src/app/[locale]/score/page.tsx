@@ -1,9 +1,7 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { StatusBadge } from "@/components/status-badge";
-import { PageHeader } from "@/components/ds";
+import { CardLink, ClickableCard, PageHeader } from "@/components/ds";
 import { buttonVariants } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import { Link } from "@/i18n/navigation";
 import { requireViewer } from "@/lib/auth";
 import { loadBoardConfig, loadProgress } from "@/lib/scoring-data";
 import { createClient } from "@/lib/supabase/server";
@@ -59,19 +57,21 @@ export default async function ScoreIndexPage({
         <ul className="flex flex-col gap-4">
           {cards.map((x) => (
             <li key={x.id}>
-              <Card tone="live" className="gap-3 px-4">
+              <ClickableCard tone="live" className="gap-3 px-4">
                 <StatusBadge status={x.status} />
-                <h2 className="text-lead font-bold">{x.name}</h2>
+                <h2 className="text-lead font-bold">
+                  <CardLink href={`/score/${x.id}`}>{x.name}</CardLink>
+                </h2>
                 <p className="text-label text-muted-foreground">
                   {t("indexMeta", { n: x.shooters, done: x.finished })}
                 </p>
-                <Link
-                  href={`/score/${x.id}`}
+                <span
+                  aria-hidden="true"
                   className={buttonVariants({ size: "primary" })}
                 >
                   {t("start")}
-                </Link>
-              </Card>
+                </span>
+              </ClickableCard>
             </li>
           ))}
         </ul>

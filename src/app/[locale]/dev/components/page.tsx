@@ -16,6 +16,8 @@ import {
   fieldControlClass,
   HeroCard,
   ListRow,
+  CardLink,
+  ClickableCard,
   NavItem,
   PageHeader,
   ProfileHeader,
@@ -258,6 +260,22 @@ function Gallery() {
           </Button>
         </HeroCard>
       </Section>
+      <Section title="Clickable card">
+        <ClickableCard className="gap-2 px-4" tone="live">
+          <h3 className="text-lead font-bold">
+            <CardLink href="/dev/components">Whole card is the link</CardLink>
+          </h3>
+          <p className="text-body text-muted-foreground">
+            Secondary controls sit above the link.
+          </p>
+          <a
+            href="#"
+            className="relative z-10 flex h-touch items-center font-semibold text-brand"
+          >
+            Secondary action
+          </a>
+        </ClickableCard>
+      </Section>
       <Section title="Leaderboard">
         <div className="-mx-4 flex flex-col">
           <ListRow
@@ -270,7 +288,8 @@ function Gallery() {
           />
           <ListRow
             rank="2"
-            name="Péter Kovács"
+            href="/dev/components"
+            name="Péter Kovács (clickable row)"
             meta="HU · Round 3 of 5"
             points="44"
           />

@@ -1,6 +1,5 @@
 import { getTranslations } from "next-intl/server";
 import { ListRow } from "@/components/ds";
-import { Link } from "@/i18n/navigation";
 import { loadResults, podium } from "@/lib/results-data";
 import { createClient } from "@/lib/supabase/server";
 
@@ -34,13 +33,8 @@ export async function Standings({
               <ListRow
                 rank={r.rank}
                 rankTone={r.rank === 1 ? "accent" : "default"}
-                name={
-                  r.isChild ? (
-                    r.name
-                  ) : (
-                    <Link href={`/players/${r.playerId}`}>{r.name}</Link>
-                  )
-                }
+                href={r.isChild ? undefined : `/players/${r.playerId}`}
+                name={r.name}
                 meta={r.country ? (names.of(r.country) ?? r.country) : null}
                 points={r.points}
               />
