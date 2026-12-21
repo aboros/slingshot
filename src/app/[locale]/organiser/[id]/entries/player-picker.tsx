@@ -1,64 +1,61 @@
 "use client";
 
-import { useEffect, useId, useMemo, useRef, useState } from "react";
-import { useLocale, useTranslations } from "next-intl";
-import { Badge, PlayerResultRow, SearchField } from "@/components/ds";
-import { SubmitButton } from "@/components/ds/submit-button";
-import { matchesPrepared, normalizeName, queryWords } from "@/lib/name-search";
-import { addEntry, playerDetails, type PlayerDetail } from "../../actions";
+import { useEffect, useId, useMemo, useState } from "react";
+import { useTranslations } from "next-intl";
+import { Badge, Notice, PlayerResultRow, SearchField } from "@/components/ds";
+import { Button } from "@/components/ui/button";
+import { matchesPrepared, queryWords } from "@/lib/name-search";
+import { playerDetails, type PlayerDetail } from "../../actions";
 
-export type PickerPlayer = {
+/** A player with the normalised name the search runs on (see `normalizeName`). */
+export type PreparedPlayer = {
   id: string;
   name: string;
   country: string | null;
   isChild: boolean;
+  key: string;
 };
 
 const MAX_RESULTS = 8;
 
 /**
- * Body of the "Add user" sheet: filters while typing (no reload), arrow keys
+ * Body of the "Add user" sheet: filters while typing (no request), arrow keys
  * move through the results and Enter adds the highlighted player to the
  * sheet's category. Players already entered in that category are shown as
- * entered. The list of players is filtered here; notes and past tournaments
- * are fetched only for the few results on screen.
+ * entered. The names come from the entries screen, which loads and prepares
+ * them once (`players` is null until then); notes and past tournaments are
+ * fetched only for the few results on screen.
  */
 export function PlayerPicker({
-  tournamentId,
-  categoryId,
   players,
+  loadFailed,
   entered,
+  countryName,
+  onAdd,
 }: {
-  tournamentId: string;
-  categoryId: string;
-  players: PickerPlayer[];
+  players: PreparedPlayer[] | null;
+  loadFailed: boolean;
   /** Ids of the players already entered in this category */
-  entered: string[];
+  entered: Set<string>;
+  countryName: (code: string | null) => string | null;
+  onAdd: (player: PreparedPlayer) => void;
 }) {
   const t = useTranslations("Organiser");
-  const locale = useLocale();
+  const tc = useTranslations("Common");
   const listId = useId();
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
   const [details, setDetails] = useState<Record<string, PlayerDetail>>({});
-  const formRef = useRef<HTMLFormElement>(null);
-  const enteredIds = useMemo(() => new Set(entered), [entered]);
 
-  // Names are normalised once, when the list arrives; a keystroke then only
-  // runs cheap substring checks on the prepared strings.
-  const prepared = useMemo(
-    () => players.map((p) => ({ player: p, key: normalizeName(p.name) })),
-    [players],
-  );
   const results = useMemo(() => {
     const words = queryWords(query);
-    if (words.length === 0) return [];
-    const found: PickerPlayer[] = [];
-    for (const { player, key } of prepared) {
-      if (matchesPrepared(words, key)) found.push(player);
+    if (words.length === 0 || !players) return [];
+    const found: PreparedPlayer[] = [];
+    for (const p of players) {
+      if (matchesPrepared(words, p.key)) found.push(p);
     }
     return found;
-  }, [prepared, query]);
+  }, [players, query]);
   const shown = results.slice(0, MAX_RESULTS);
   const idsKey = shown.map((p) => p.id).join(",");
 
@@ -82,8 +79,6 @@ export function PlayerPicker({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [idsKey]);
 
-  const isEntered = (p: PickerPlayer) => enteredIds.has(p.id);
-
   function onKeyDown(e: React.KeyboardEvent) {
     if (shown.length === 0) return;
     if (e.key === "ArrowDown") {
@@ -95,21 +90,12 @@ export function PlayerPicker({
     } else if (e.key === "Enter") {
       e.preventDefault();
       const p = shown[Math.min(active, shown.length - 1)];
-      if (p && !isEntered(p)) {
-        formRef.current
-          ?.querySelector<HTMLButtonElement>(`[data-add="${p.id}"]`)
-          ?.click();
-      }
+      if (p && !entered.has(p.id)) onAdd(p);
     }
   }
 
   return (
-    <form ref={formRef} action={addEntry} className="flex flex-col gap-3">
-      <input type="hidden" name="locale" value={locale} />
-      <input type="hidden" name="id" value={tournamentId} />
-      <input type="hidden" name="categoryId" value={categoryId} />
-      <input type="hidden" name="cat" value={categoryId} />
-      <input type="hidden" name="add" value="user" />
+    <div className="flex flex-col gap-3">
       <SearchField
         role="combobox"
         aria-expanded={shown.length > 0}
@@ -126,7 +112,13 @@ export function PlayerPicker({
         onKeyDown={onKeyDown}
       />
 
-      {query.trim() !== "" && (
+      {loadFailed && <Notice tone="error">{t("results.error")}</Notice>}
+      {!players && !loadFailed && query.trim() !== "" && (
+        <p role="status" className="text-label text-muted-foreground">
+          {tc("loading")}
+        </p>
+      )}
+      {players && query.trim() !== "" && (
         <p role="status" className="text-label text-muted-foreground">
           {results.length === 0
             ? t("noPlayers")
@@ -137,7 +129,7 @@ export function PlayerPicker({
       <ul id={listId} role="listbox" className="flex flex-col gap-3">
         {shown.map((p, i) => {
           const d = details[p.id];
-          const done = isEntered(p);
+          const done = entered.has(p.id);
           return (
             <PlayerResultRow
               key={p.id}
@@ -146,7 +138,7 @@ export function PlayerPicker({
               onMouseEnter={() => setActive(i)}
               state={done ? "entered" : i === active ? "active" : "default"}
               name={p.name}
-              country={p.country}
+              country={countryName(p.country)}
               badge={p.isChild && <Badge tone="warn">{t("child")}</Badge>}
               history={
                 d && d.history.length > 0
@@ -160,20 +152,15 @@ export function PlayerPicker({
                     ✓ {t("alreadyEntered")}
                   </span>
                 ) : (
-                  <SubmitButton
-                    size="touch"
-                    name="playerId"
-                    value={p.id}
-                    data-add={p.id}
-                  >
+                  <Button size="touch" onClick={() => onAdd(p)}>
                     {t("addEntry")}
-                  </SubmitButton>
+                  </Button>
                 )
               }
             />
           );
         })}
       </ul>
-    </form>
+    </div>
   );
 }
