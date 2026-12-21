@@ -80,6 +80,26 @@ test("two devices score different shooters at once, a duplicate slot is rejected
   await orgPage.goto(`/en/organiser/${id}/audit`);
   await expect(orgPage.getByText("INSERT shots").first()).toBeVisible();
   await expect(orgPage.getByText("voided").first()).toBeVisible();
+
+  // --- Finish needs the confirmation, shows progress, then results are final.
+  await orgPage.goto(`/en/organiser/${id}`);
+  await expect(
+    orgPage.getByText(/shooters have finished every round/),
+  ).toBeVisible();
+  await orgPage.getByRole("button", { name: "Finish tournament" }).click(); // blocked by the required checkbox
+  await expect(
+    orgPage.getByText("The tournament is finished.", { exact: true }),
+  ).toHaveCount(0);
+  await orgPage
+    .locator("label", { hasText: /I understand that finishing stops scoring/ })
+    .click();
+  await orgPage.getByRole("button", { name: "Finish tournament" }).click();
+  await expect(
+    orgPage.getByText("The tournament is finished.", { exact: true }).first(),
+  ).toBeVisible();
+  await expect(
+    orgPage.getByRole("link", { name: "View results" }),
+  ).toBeVisible();
 });
 
 test("a shooter's round can be forfeited and undone", async ({ browser }) => {
