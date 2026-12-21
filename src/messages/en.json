@@ -16,7 +16,9 @@
     "organiser": "Organiser",
     "score": "Scoring",
     "wsa": "WSA ranking",
-    "menu": "Menu"
+    "menu": "Menu",
+    "close": "Close",
+    "admin": "Admin"
   },
   "Home": {
     "signedInAs": "Signed in as {email}",

@@ -123,6 +123,7 @@
   --miss-soft-pressed: #f5cfcf;
   --control: #ffffff;
   --control-quiet: #f3f5f8;
+  --scrim: #0b122080;
 }
 
 /* The shadcn aliases are declared again per scope, so they follow the
@@ -184,6 +185,7 @@
     --miss-soft-pressed: #4d2020;
     --control: #151d2e;
     --control-quiet: #0b1220;
+    --scrim: #000000b3;
   }
 }
 .dark {
@@ -210,6 +212,7 @@
   --miss-soft-pressed: #4d2020;
   --control: #151d2e;
   --control-quiet: #0b1220;
+  --scrim: #000000b3;
   color-scheme: dark;
 }
 .light {
@@ -237,6 +240,7 @@
   --miss-soft-pressed: #f5cfcf;
   --control: #ffffff;
   --control-quiet: #f3f5f8;
+  --scrim: #0b122080;
 }
 
 @layer base {
@@ -298,5 +302,18 @@
   .progress-grow {
     width: 0;
     animation: progress-grow 8s cubic-bezier(0.1, 0.6, 0.2, 1) forwards;
+  }
+}
+@keyframes sheet-in {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .side-sheet[open] {
+    animation: sheet-in 200ms ease-out;
   }
 }

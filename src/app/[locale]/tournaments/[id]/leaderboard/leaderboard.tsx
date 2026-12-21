@@ -52,6 +52,7 @@ const RESYNC_MS = 30_000;
 
 export function Leaderboard({ tournament, config, initial, locale }: Props) {
   const t = useTranslations("Leaderboard");
+  const tStatus = useTranslations("Status");
   const router = useRouter();
   const pathname = usePathname();
   const sp = useSearchParams();
@@ -283,7 +284,15 @@ export function Leaderboard({ tournament, config, initial, locale }: Props) {
   useAutoScroll(big, scrollRef);
   const [sheetOpen, setSheetOpen] = useState(false);
   const allRows = rows.flatMap((g) => g.rows);
-  const live = connected ? t("live") : t("reconnecting");
+  const finished = tournament.status === "finished";
+  // The chip reports the tournament status; only a live board reports the
+  // connection ("Reconnecting").
+  const live = finished
+    ? tStatus("finished")
+    : connected
+      ? t("live")
+      : t("reconnecting");
+  const chipTone = finished ? "finished" : connected ? "live" : "warn";
   const subtitle = [
     t("title"),
     options.afterRound !== null
@@ -320,7 +329,7 @@ export function Leaderboard({ tournament, config, initial, locale }: Props) {
               <p className="text-body text-muted-foreground">{subtitle}</p>
             </div>
             <div className="flex items-center gap-4">
-              <Badge tone={connected ? "live" : "warn"} role="status">
+              <Badge tone={chipTone} role="status">
                 {live}
               </Badge>
               <span className="text-body text-muted-foreground">
@@ -388,7 +397,7 @@ export function Leaderboard({ tournament, config, initial, locale }: Props) {
         title={tournament.name}
         subtitle={subtitle}
         trailing={
-          <Badge tone={connected ? "live" : "warn"} role="status">
+          <Badge tone={chipTone} role="status">
             {live}
           </Badge>
         }

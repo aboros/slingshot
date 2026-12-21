@@ -1,14 +1,18 @@
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { NavProgress } from "@/components/nav-progress";
-import { MenuIcon } from "@/components/ds/icons";
+import { HeaderMenu } from "@/components/header-menu";
+import { SubmitButton } from "@/components/ds";
+import { buttonVariants } from "@/components/ui/button";
+import { signOut } from "@/app/[locale]/login/actions";
 import { getViewer } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 
 export async function SiteHeader() {
   const t = await getTranslations("Common");
   const tn = await getTranslations("Nav");
+  const locale = await getLocale();
   const viewer = await getViewer();
   const supabase = await createClient();
   const { count: assigned } = viewer
@@ -29,9 +33,25 @@ export async function SiteHeader() {
     { href: "/wsa", label: tn("wsa"), show: true },
     { href: "/score", label: tn("score"), show: canScore },
     { href: "/profile", label: tn("profile"), show: !!viewer },
-    { href: "/admin/users", label: tn("users"), show: !!viewer?.isAdmin },
-    { href: "/admin/players", label: tn("players"), show: !!viewer?.isAdmin },
   ].filter((l) => l.show);
+  const adminLinks = viewer?.isAdmin
+    ? [
+        { href: "/admin/users", label: tn("users") },
+        { href: "/admin/players", label: tn("players") },
+      ]
+    : [];
+  const footer = viewer ? (
+    <form action={signOut}>
+      <input type="hidden" name="locale" value={locale} />
+      <SubmitButton variant="outline" size="primary" className="w-full">
+        {tn("signOut")}
+      </SubmitButton>
+    </form>
+  ) : (
+    <Link href="/login" className={buttonVariants({ size: "primary" })}>
+      {tn("signIn")}
+    </Link>
+  );
   return (
     <header className="relative border-b print:hidden">
       <div className="mx-auto flex w-full max-w-3xl items-center gap-2 px-4 pt-3 pb-2">
@@ -39,28 +59,15 @@ export async function SiteHeader() {
           {t("appName")}
         </Link>
         <LanguageSwitcher />
-        <details className="group relative">
-          <summary
-            aria-label={tn("menu")}
-            className="flex h-touch w-12 cursor-pointer list-none items-center justify-center rounded-xl border-[1.5px] border-border [&::-webkit-details-marker]:hidden"
-          >
-            <MenuIcon className="size-[22px]" strokeWidth={2.2} />
-          </summary>
-          <nav
-            aria-label={tn("main")}
-            className="absolute right-0 z-20 mt-2 flex min-w-56 flex-col rounded-xl border-[1.5px] border-border bg-background p-1"
-          >
-            {links.map((l) => (
-              <Link
-                key={l.href}
-                href={l.href}
-                className="flex h-touch items-center rounded-lg px-3 text-body font-medium"
-              >
-                {l.label}
-              </Link>
-            ))}
-          </nav>
-        </details>
+        <HeaderMenu
+          links={links}
+          adminLinks={adminLinks}
+          adminLabel={tn("admin")}
+          title={tn("menu")}
+          closeLabel={tn("close")}
+          navLabel={tn("main")}
+          footer={footer}
+        />
       </div>
       <NavProgress label={t("loading")} />
     </header>

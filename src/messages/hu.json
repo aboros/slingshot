@@ -16,7 +16,9 @@
     "organiser": "Szervező",
     "score": "Pontozás",
     "wsa": "WSA-rangsor",
-    "menu": "Menü"
+    "menu": "Menü",
+    "close": "Bezárás",
+    "admin": "Admin"
   },
   "Home": {
     "signedInAs": "Bejelentkezve: {email}",

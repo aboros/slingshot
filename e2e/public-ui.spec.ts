@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { createUser, seedLiveTournament } from "./helpers";
+import { createUser, seedLiveTournament, service } from "./helpers";
 
 const baseURL = "http://localhost:3000";
 const mobile = { viewport: { width: 390, height: 844 }, baseURL };
@@ -64,4 +64,26 @@ test("the tournament list chips keep the filter in the URL", async ({
   await expect(
     page.getByRole("link", { name: "Open", exact: true }),
   ).toHaveAttribute("aria-current", "true");
+});
+
+test("leaderboard chip follows the tournament status: Live while live, Finished once finished", async ({
+  browser,
+}) => {
+  const owner = await createUser("e2e-ui-chip", { organiser: true });
+  const { id } = await seedLiveTournament(owner.id, [], 1);
+  const page = await (await browser.newContext(mobile)).newPage();
+  const chip = page
+    .getByRole("status")
+    .filter({ hasText: /^(Live|Finished)$/ });
+
+  await page.goto(`/en/tournaments/${id}/leaderboard`);
+  await expect(chip).toHaveText("Live");
+
+  const { error } = await service
+    .from("tournaments")
+    .update({ status: "finished" })
+    .eq("id", id);
+  expect(error).toBeNull();
+  await page.goto(`/en/tournaments/${id}/leaderboard`);
+  await expect(chip).toHaveText("Finished");
 });
