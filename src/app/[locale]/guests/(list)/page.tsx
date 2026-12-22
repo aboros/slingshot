@@ -4,7 +4,10 @@ import { createClient } from "@/lib/supabase/server";
 import { PageHeader, ResultFlash } from "@/components/ds";
 import { GuestsList, type GuestRow } from "./guests-list";
 
-/** The guests the signed-in organiser or admin owns (decision 5: children included). */
+/**
+ * The guests the signed-in organiser owns (decision 5: children included).
+ * Admins see every guest, with its owner (issue #51).
+ */
 export default async function GuestsPage({
   params,
   searchParams,
@@ -22,12 +25,14 @@ export default async function GuestsPage({
     display_name: string;
     country: string | null;
     is_child: boolean;
+    owner_id: string | null;
   }[] = [];
   for (let from = 0; ; from += 1000) {
-    const { data } = await supabase
+    let q = supabase
       .from("players")
-      .select("id, display_name, country, is_child")
-      .eq("owner_id", viewer.id)
+      .select("id, display_name, country, is_child, owner_id");
+    q = viewer.isAdmin ? q.is("user_id", null) : q.eq("owner_id", viewer.id);
+    const { data } = await q
       .order("display_name")
       .order("id")
       .range(from, from + 999);
@@ -43,6 +48,12 @@ export default async function GuestsPage({
     for (const c of data ?? []) counts.set(c.player_id, Number(c.tournaments));
   }
 
+  const ownerNames = new Map<string, string>();
+  if (viewer.isAdmin) {
+    const { data } = await supabase.rpc("list_staff");
+    for (const o of data ?? []) ownerNames.set(o.id, o.display_name ?? o.email);
+  }
+
   const names = new Intl.DisplayNames([locale], { type: "region" });
   const rows: GuestRow[] = owned.map((p) => ({
     id: p.id,
@@ -51,6 +62,8 @@ export default async function GuestsPage({
     countryName: p.country ? (names.of(p.country) ?? p.country) : null,
     isChild: p.is_child,
     tournaments: counts.get(p.id) ?? 0,
+    mine: p.owner_id === viewer.id,
+    ownerName: p.owner_id ? (ownerNames.get(p.owner_id) ?? null) : null,
   }));
   const result = typeof sp.result === "string" ? sp.result : null;
 
@@ -58,13 +71,17 @@ export default async function GuestsPage({
     <div className="flex flex-col gap-5">
       <PageHeader
         className="px-0"
-        title={t("title")}
-        subtitle={t("subtitle", { n: rows.length })}
+        title={viewer.isAdmin ? t("titleAll") : t("title")}
+        subtitle={
+          viewer.isAdmin
+            ? t("subtitleAll", { n: rows.length })
+            : t("subtitle", { n: rows.length })
+        }
       />
       {result === "removed" && (
         <ResultFlash tone="success" message={t("results.removed")} />
       )}
-      <GuestsList rows={rows} />
+      <GuestsList rows={rows} isAdmin={viewer.isAdmin} />
     </div>
   );
 }

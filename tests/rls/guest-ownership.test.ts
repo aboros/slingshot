@@ -38,10 +38,19 @@ async function canSee(
   return (data ?? []).length === 1;
 }
 
+// PostgREST returns at most 1000 rows a request: page (the local database may hold more players).
 async function pickableIds(user: Awaited<ReturnType<typeof createUser>>) {
-  const { data, error } = await user.client.rpc("pickable_players");
-  expect(error).toBeNull();
-  return new Set(((data ?? []) as { id: string }[]).map((r) => r.id));
+  const ids = new Set<string>();
+  for (let from = 0; ; from += 1000) {
+    const { data, error } = await user.client
+      .rpc("pickable_players")
+      .order("id")
+      .range(from, from + 999);
+    expect(error).toBeNull();
+    for (const r of (data ?? []) as { id: string }[]) ids.add(r.id);
+    if ((data ?? []).length < 1000) break;
+  }
+  return ids;
 }
 
 describe("guest ownership: creation", () => {
@@ -204,6 +213,33 @@ describe("guest ownership: seeing and picking", () => {
     const boss = await createUser("pick-boss", { admin: true });
     const sb = await setupTournament(boss);
     const g = await createGuest(a, "Anyone");
+    const ok = await boss.client.from("entries").insert({
+      tournament_id: sb.tournamentId,
+      category_id: sb.menId,
+      player_id: g.id,
+    });
+    expect(ok.error).toBeNull();
+  });
+});
+
+describe("guest ownership: admins (issue #51)", () => {
+  it("lets an admin see every guest and enter one in another organiser's tournament", async () => {
+    const a = await createUser("adm-a", { organiser: true });
+    const b = await createUser("adm-b", { organiser: true });
+    const boss = await createUser("adm-boss", { admin: true });
+    const g = await createGuest(a, "Admin Visible");
+    const sb = await setupTournament(b);
+    expect(await canSee(boss, g.id)).toBe(true);
+
+    const { data: listed } = await boss.client
+      .from("players")
+      .select("id")
+      .is("user_id", null)
+      .eq("owner_id", a.id);
+    expect((listed ?? []).map((r) => r.id)).toContain(g.id);
+
+    expect((await pickableIds(boss)).has(g.id)).toBe(true);
+
     const ok = await boss.client.from("entries").insert({
       tournament_id: sb.tournamentId,
       category_id: sb.menId,

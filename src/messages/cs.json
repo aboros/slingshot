@@ -666,6 +666,12 @@
       "guest_has_entries": "Host je přihlášen do turnaje a nelze ho odebrat. Požádej admina o sloučení.",
       "player_has_account": "Hráč s účtem není host.",
       "player_not_found": "Host už neexistuje."
-    }
+    },
+    "titleAll": "Všichni hosté",
+    "subtitleAll": "{n, plural, one {# host} few {# hosté} other {# hostů}}",
+    "searchAll": "Hledat mezi všemi hosty",
+    "filterMine": "Moji",
+    "ownerBy": "Vlastník: {name}",
+    "ownerNoneShort": "Bez vlastníka"
   }
 }

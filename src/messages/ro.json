@@ -666,6 +666,12 @@
       "guest_has_entries": "Invitatul este înscris la un turneu și nu poate fi șters. Roagă un admin să îl îmbine.",
       "player_has_account": "Un jucător cu cont nu este invitat.",
       "player_not_found": "Invitatul nu mai există."
-    }
+    },
+    "titleAll": "Toți invitații",
+    "subtitleAll": "{n, plural, one {# invitat} other {# invitați}}",
+    "searchAll": "Caută printre toți invitații",
+    "filterMine": "Ai mei",
+    "ownerBy": "Proprietar: {name}",
+    "ownerNoneShort": "Fără proprietar"
   }
 }
