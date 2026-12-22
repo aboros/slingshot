@@ -98,7 +98,7 @@ test("add an existing player: search while typing, keyboard Enter adds, entered 
   const page = await (await browser.newContext(mobile)).newPage();
   await signIn(page, org.email);
   await page.goto(`/en/organiser/${id}/entries`);
-  await page.getByRole("link", { name: "Add user" }).click();
+  await page.getByRole("link", { name: "Add player" }).click();
 
   // Any word order, no accents, no page reload.
   const search = page.getByRole("combobox", { name: "Search players by name" });

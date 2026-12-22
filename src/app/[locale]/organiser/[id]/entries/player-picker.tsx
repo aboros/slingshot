@@ -2,7 +2,13 @@
 
 import { useEffect, useId, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
-import { Badge, Notice, PlayerResultRow, SearchField } from "@/components/ds";
+import {
+  Badge,
+  Notice,
+  PlayerResultRow,
+  PlusIcon,
+  SearchField,
+} from "@/components/ds";
 import { Button } from "@/components/ui/button";
 import { matchesPrepared, queryWords } from "@/lib/name-search";
 import { playerDetails, type PlayerDetail } from "../../actions";
@@ -19,10 +25,12 @@ export type PreparedPlayer = {
 const MAX_RESULTS = 8;
 
 /**
- * Body of the "Add user" sheet: filters while typing (no request), arrow keys
+ * Search view of the Add player sheet: filters while typing (no request), arrow keys
  * move through the results and Enter adds the highlighted player to the
  * sheet's category. Players already entered in that category are shown as
- * entered. The names come from the entries screen, which loads and prepares
+ * entered. A quiet "Not them? Create a new player" row under the results (and
+ * the guest form itself, `noMatch`, when nothing matches) lets same-name
+ * players be created. The names come from the entries screen, which loads and prepares
  * them once (`players` is null until then); notes and past tournaments are
  * fetched only for the few results on screen.
  */
@@ -31,19 +39,29 @@ export function PlayerPicker({
   loadFailed,
   entered,
   countryName,
+  query,
+  onQueryChange,
   onAdd,
+  onCreate,
+  noMatch,
 }: {
   players: PreparedPlayer[] | null;
   loadFailed: boolean;
   /** Ids of the players already entered in this category */
   entered: Set<string>;
   countryName: (code: string | null) => string | null;
+  /** The search text lives in the entries screen so the create view can use it */
+  query: string;
+  onQueryChange: (query: string) => void;
   onAdd: (player: PreparedPlayer) => void;
+  /** "Create a new player" from the results; gets the number of matches */
+  onCreate: (matches: number) => void;
+  /** Shown under the search when nothing matches (the guest form) */
+  noMatch: React.ReactNode;
 }) {
   const t = useTranslations("Organiser");
   const tc = useTranslations("Common");
   const listId = useId();
-  const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
   const [details, setDetails] = useState<Record<string, PlayerDetail>>({});
 
@@ -106,12 +124,15 @@ export function PlayerPicker({
         autoFocus
         value={query}
         onChange={(e) => {
-          setQuery(e.target.value);
+          onQueryChange(e.target.value);
           setActive(0);
         }}
         onKeyDown={onKeyDown}
       />
 
+      {query.trim() === "" && (
+        <p className="text-body text-muted-foreground">{t("searchHint")}</p>
+      )}
       {loadFailed && <Notice tone="error">{t("results.error")}</Notice>}
       {!players && !loadFailed && query.trim() !== "" && (
         <p role="status" className="text-label text-muted-foreground">
@@ -121,7 +142,7 @@ export function PlayerPicker({
       {players && query.trim() !== "" && (
         <p role="status" className="text-label text-muted-foreground">
           {results.length === 0
-            ? t("noPlayers")
+            ? t("noPlayersCreate")
             : t("matchesHint", { n: results.length })}
         </p>
       )}
@@ -161,6 +182,23 @@ export function PlayerPicker({
           );
         })}
       </ul>
+
+      {players && query.trim() !== "" && results.length > 0 && (
+        <button
+          type="button"
+          onClick={() => onCreate(results.length)}
+          className="flex min-h-touch w-full items-center gap-3 rounded-xl border border-dashed border-border px-4 py-3 text-left text-body text-muted-foreground hover:bg-surface focus-visible:outline-2 focus-visible:outline-brand"
+        >
+          <PlusIcon className="size-5 text-brand" />
+          <span>
+            {t("createRowLead")}{" "}
+            <span className="font-semibold text-brand">
+              {t("createRowAction")}
+            </span>
+          </span>
+        </button>
+      )}
+      {players && query.trim() !== "" && results.length === 0 && noMatch}
     </div>
   );
 }

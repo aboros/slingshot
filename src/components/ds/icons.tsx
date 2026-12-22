@@ -30,6 +30,9 @@ export const CheckIcon = (p: SVGProps<SVGSVGElement>) => (
 export const CrossIcon = (p: SVGProps<SVGSVGElement>) => (
   <Icon d="M6 6l12 12M18 6L6 18" {...p} />
 );
+export const PlusIcon = (p: SVGProps<SVGSVGElement>) => (
+  <Icon d="M12 5v14M5 12h14" {...p} />
+);
 export const ChevronLeftIcon = (p: SVGProps<SVGSVGElement>) => (
   <Icon d="M15 5l-7 7 7 7" {...p} />
 );
