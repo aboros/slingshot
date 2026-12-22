@@ -9,3 +9,4 @@ export * from "./submit-button";
 export * from "./menu";
 export * from "./status-message";
 export * from "./people";
+export * from "./save-bar";

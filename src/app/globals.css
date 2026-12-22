@@ -41,6 +41,9 @@
   --color-warn: var(--warn);
   --color-warn-soft: var(--warn-soft);
   --color-warn-text: var(--warn-text);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+  --color-info-text: var(--info-text);
 
   /* shadcn names, mapped onto the tokens above */
   --color-card: var(--card);
@@ -116,6 +119,9 @@
   --warn: #b45309;
   --warn-soft: #fdf0d9;
   --warn-text: #7a3a06;
+  --info: #c99a12;
+  --info-soft: #f6e8b8;
+  --info-text: #6b4a05;
   --brand-hover: #1a46c3;
   --brand-pressed: #173da9;
   --miss-hover: #a71919;
@@ -178,6 +184,9 @@
     --warn: #fbbf24;
     --warn-soft: #3a2a0a;
     --warn-text: #fde7b0;
+    --info: #e5b73b;
+    --info-soft: #4a3a0d;
+    --info-text: #f3df9a;
     --brand-hover: #97b5ff;
     --brand-pressed: #a6bfff;
     --miss-hover: #f97f7f;
@@ -205,6 +214,9 @@
   --warn: #fbbf24;
   --warn-soft: #3a2a0a;
   --warn-text: #fde7b0;
+  --info: #e5b73b;
+  --info-soft: #4a3a0d;
+  --info-text: #f3df9a;
   --brand-hover: #97b5ff;
   --brand-pressed: #a6bfff;
   --miss-hover: #f97f7f;
@@ -233,6 +245,9 @@
   --warn: #b45309;
   --warn-soft: #fdf0d9;
   --warn-text: #7a3a06;
+  --info: #c99a12;
+  --info-soft: #f6e8b8;
+  --info-text: #6b4a05;
   --brand-hover: #1a46c3;
   --brand-pressed: #173da9;
   --miss-hover: #a71919;
@@ -383,5 +398,34 @@
   }
   .status-slot .status-timer {
     animation-duration: 5s;
+  }
+}
+
+/* Save bar and changed fields (#53). */
+[data-field] > label {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+[data-field][data-changed] > label::after {
+  content: var(--changed-label, "Changed");
+  color: var(--info-text);
+  font-weight: 600;
+  font-size: var(--text-label);
+}
+:is(input, select, textarea)[data-changed] {
+  border-color: var(--info);
+  box-shadow: 0 0 0 4px var(--info-soft);
+}
+:is(label, li, [data-unit])[data-changed] {
+  border-radius: var(--radius-xl);
+  box-shadow: 0 0 0 4px var(--info-soft);
+}
+.save-bar {
+  transition: transform 200ms ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .save-bar {
+    transition: none;
   }
 }

@@ -51,8 +51,10 @@ test("an organiser takes a tournament from Draft to Live, and nobody can add ent
   await expect(orgPage.getByRole("heading", { name: "Round 2" })).toBeVisible();
   await orgPage.getByRole("button", { name: "Done" }).click();
   await expect(orgPage.getByText("Rounds · 2")).toBeVisible();
-  await orgPage.getByRole("button", { name: "Save rules" }).click();
-  await expect(orgPage.getByText("Rules saved.")).toBeVisible();
+  await orgPage.getByRole("button", { name: "Save" }).click();
+  await expect(
+    orgPage.getByTestId("save-bar").getByText("Saved"),
+  ).toBeVisible();
 
   await orgPage.getByRole("link", { name: "Entries" }).click();
   // The first category (Men) is open: its Add player button opens the sheet.

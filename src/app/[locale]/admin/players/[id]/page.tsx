@@ -13,6 +13,7 @@ import {
   PageHeader,
   SearchField,
   fieldControlClass,
+  DirtyForm,
 } from "@/components/ds";
 import { buttonVariants } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -385,7 +386,7 @@ export default async function AdminPlayerPage({
       )}
 
       <Accordion title={t("detailsTitle")} subtitle={t("publicNotice")}>
-        <form action={updatePlayer} className="flex flex-col gap-4 pt-1">
+        <DirtyForm action={updatePlayer} className="flex flex-col gap-4 pt-1">
           {hidden}
           <Field label={t("displayName")} htmlFor="displayName">
             <input
@@ -420,8 +421,7 @@ export default async function AdminPlayerPage({
               maxLength={1000}
             />
           </Field>
-          <SubmitButton size="primary">{t("save")}</SubmitButton>
-        </form>
+        </DirtyForm>
       </Accordion>
 
       {player.is_child && (

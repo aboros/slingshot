@@ -89,7 +89,9 @@
     "previous": "Előző",
     "next": "Következő",
     "subtitle": "Admin · szerepkörök",
-    "shooter": "Lövő"
+    "shooter": "Lövő",
+    "usersChanged": "{count} felhasználó módosítva",
+    "changed": "Módosítva"
   },
   "AdminPlayers": {
     "title": "Játékosok",
@@ -673,5 +675,14 @@
     "filterMine": "Az enyéim",
     "ownerBy": "Tulajdonos: {name}",
     "ownerNoneShort": "Nincs tulajdonos"
+  },
+  "SaveBar": {
+    "unsaved": "Nem mentett módosítások",
+    "saving": "Mentés…",
+    "saved": "Mentve",
+    "discard": "Elvetés",
+    "save": "Mentés",
+    "changed": "Módosítva",
+    "error": "A mentés nem sikerült. A módosítások megmaradtak."
   }
 }
