@@ -81,3 +81,20 @@ test("a user saves a profile, which creates their player", async ({ page }) => {
     .single();
   expect(data).toEqual({ display_name: "Profile Tester", country: "HU" });
 });
+
+test("the profile form keeps the saved values after saving", async ({
+  page,
+}) => {
+  const user = await createUser("e2e-profile-keep");
+  await signIn(page, user.email);
+  await page.goto("/en/profile");
+  await page.getByLabel("Display name").fill("Kept Name");
+  await page.getByLabel("Country").selectOption("HU");
+  await page.getByLabel("Short bio").fill("Kept bio");
+  await page.getByRole("button", { name: "Save profile" }).click();
+  await expect(page.getByText("Profile saved.")).toBeVisible();
+  // No reload: the fields must still show what was saved.
+  await expect(page.getByLabel("Display name")).toHaveValue("Kept Name");
+  await expect(page.getByLabel("Country")).toHaveValue("HU");
+  await expect(page.getByLabel("Short bio")).toHaveValue("Kept bio");
+});

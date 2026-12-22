@@ -1,5 +1,6 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { redirect } from "@/i18n/navigation";
 import { localeOf, resultFor, str } from "@/lib/action-utils";
@@ -268,9 +269,9 @@ export async function saveRules(
       is_wsa: r.isWsa,
     })),
   });
-  return error
-    ? { status: "error", error: resultFor(error) ?? "error" }
-    : { status: "saved" };
+  if (error) return { status: "error", error: resultFor(error) ?? "error" };
+  revalidatePath("/", "layout");
+  return { status: "saved" };
 }
 
 // ---------------------------------------------------------------------------

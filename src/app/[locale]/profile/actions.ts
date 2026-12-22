@@ -1,5 +1,6 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { hasLocale } from "next-intl";
 import { z } from "zod";
 import { routing } from "@/i18n/routing";
@@ -99,5 +100,8 @@ export async function saveProfile(
   if (before?.photo_path && before.photo_path !== (photo || null)) {
     await supabase.storage.from("avatars").remove([before.photo_path]);
   }
+  // Re-render the page in this same response so the form's defaultValues are
+  // the saved data when React resets the form after the action.
+  revalidatePath("/", "layout");
   return { status: "saved" };
 }

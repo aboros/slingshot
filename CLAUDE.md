@@ -237,6 +237,11 @@ Source: issue #25. PR 1 of 2 covers the primitives; PR 2 (screens) is described 
 - **Use `Notice`, not this,** for persistent page hints (locked entries, WSA note, merge conflicts) and validation next to a field (photo upload error).
 - Preview: "Status message" on `/dev/components` (buttons fire the live slot); e2e in `e2e/status-message.spec.ts`. There is no jsdom in the repo, so timer, pause, replacement and reduced motion are covered by Playwright, not component unit tests.
 
+## Forms after a save (#40)
+
+- A `useActionState` form with uncontrolled fields (`defaultValue`) is reset by React after the action. The action must therefore call `revalidatePath("/", "layout")` on success, so the new server data arrives in the same response and becomes the new `defaultValue`. Forms that redirect (`?result=`) already get fresh data. Audit result: profile fixed; the rules editor keeps its own state (also revalidates now); the rest redirect or update client state.
+- Test: `e2e/admin.spec.ts` ("keeps the saved values").
+
 ## i18n
 
 - No hard-coded user-facing strings. Every new string is added to **all four locales** in the same PR.
