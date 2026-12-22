@@ -123,13 +123,15 @@ export async function loadAllShots(supabase: Db, tournamentId: string) {
     hit: boolean;
   }[] = [];
   for (let from = 0; ; from += PAGE) {
-    const { data } = await supabase
+    const { data, error } = await supabase
       .from("shots")
       .select("id, entry_id, round_number, position, hit")
       .eq("tournament_id", tournamentId)
       .is("voided_at", null)
       .order("id")
       .range(from, from + PAGE - 1);
+    // Never a partial list: it would show finished shooters as unfinished.
+    if (error) throw error;
     out.push(...(data ?? []));
     if (!data || data.length < PAGE) break;
   }
@@ -137,12 +139,13 @@ export async function loadAllShots(supabase: Db, tournamentId: string) {
 }
 
 export async function loadAllForfeits(supabase: Db, tournamentId: string) {
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from("forfeits")
     .select("id, entry_id, round_number")
     .eq("tournament_id", tournamentId)
     .is("voided_at", null);
-  return data ?? [];
+  if (error) throw error;
+  return data;
 }
 
 /** Rounds finished and points per entry, for the shooter list and the index. Derived by the rules module. */
@@ -156,6 +159,14 @@ export async function loadProgress(
     loadAllShots(supabase, config.tournamentId),
     loadAllForfeits(supabase, config.tournamentId),
   ]);
+  return progressOf(config, shots, forfeits);
+}
+
+export function progressOf(
+  config: BoardConfig,
+  shots: Awaited<ReturnType<typeof loadAllShots>>,
+  forfeits: Awaited<ReturnType<typeof loadAllForfeits>>,
+): Record<string, EntryProgress> {
   const shotsBy = new Map<string, Shot[]>();
   for (const s of shots) {
     const list = shotsBy.get(s.entry_id) ?? [];

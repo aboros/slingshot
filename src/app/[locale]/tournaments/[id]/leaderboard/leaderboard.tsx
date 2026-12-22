@@ -29,7 +29,7 @@ import {
   type LbOptions,
 } from "@/lib/leaderboard-options";
 import type { BoardConfig } from "@/lib/scoring-data";
-import { createClient } from "@/lib/supabase/client";
+import { useLiveData } from "@/lib/use-live-data";
 import { categoryLeaderboard, rankEntries, type RankedEntry } from "@/rules";
 
 type Props = {
@@ -49,8 +49,6 @@ type Row = RankedEntry & {
   totalRounds: number;
 };
 
-const RESYNC_MS = 30_000;
-
 export function Leaderboard({ tournament, config, initial, locale }: Props) {
   const t = useTranslations("Leaderboard");
   const tStatus = useTranslations("Status");
@@ -58,132 +56,13 @@ export function Leaderboard({ tournament, config, initial, locale }: Props) {
   const pathname = usePathname();
   const sp = useSearchParams();
   const options = useMemo(() => parseOptions(sp), [sp]);
-  const [data, setData] = useState<LiveData>(initial);
-  const [connected, setConnected] = useState(true);
-
-  // --- Realtime: subscribe first, then load, then apply what arrived meanwhile.
-  useEffect(() => {
-    const supabase = createClient();
-    let loading = false;
-    let buffer: (() => void)[] = [];
-    let disposed = false;
-
-    const apply = (fn: (d: LiveData) => LiveData) => {
-      if (loading) buffer.push(() => setData(fn));
-      else setData(fn);
-    };
-    const resync = async () => {
-      if (loading) return;
-      loading = true;
-      buffer = [];
-      try {
-        const fresh = await loadLiveData(supabase, tournament.id);
-        if (disposed) return;
-        setData(fresh);
-      } finally {
-        loading = false;
-        const pending = buffer;
-        buffer = [];
-        pending.forEach((f) => f());
-      }
-    };
-
-    const filter = `tournament_id=eq.${tournament.id}`;
-    // The same event may be applied after a reload that already contains it:
-    // every change is idempotent by row id.
-    const upsert = <T extends { id: string }>(list: T[], row: T) =>
-      list.some((x) => x.id === row.id) ? list : [...list, row];
-    const drop = <T extends { id: string }>(list: T[], id: string) =>
-      list.filter((x) => x.id !== id);
-
-    const channel = supabase
-      .channel(`leaderboard-${tournament.id}`)
-      .on(
-        "postgres_changes",
-        { event: "*", schema: "public", table: "shots", filter },
-        (p) => {
-          const row = p.new as {
-            id: string;
-            entry_id: string;
-            round_number: number;
-            position: number;
-            hit: boolean;
-            voided_at: string | null;
-          };
-          if (p.eventType === "INSERT" && !row.voided_at)
-            apply((d) => ({ ...d, shots: upsert(d.shots, row) }));
-          else if (p.eventType === "UPDATE" && row.voided_at)
-            apply((d) => ({ ...d, shots: drop(d.shots, row.id) }));
-        },
-      )
-      .on(
-        "postgres_changes",
-        { event: "*", schema: "public", table: "forfeits", filter },
-        (p) => {
-          const row = p.new as {
-            id: string;
-            entry_id: string;
-            round_number: number;
-            voided_at: string | null;
-          };
-          if (p.eventType === "INSERT" && !row.voided_at)
-            apply((d) => ({ ...d, forfeits: upsert(d.forfeits, row) }));
-          else if (p.eventType === "UPDATE" && row.voided_at)
-            apply((d) => ({ ...d, forfeits: drop(d.forfeits, row.id) }));
-        },
-      )
-      .on(
-        "postgres_changes",
-        { event: "*", schema: "public", table: "shootoff_shots", filter },
-        (p) => {
-          const row = p.new as {
-            id: string;
-            shootoff_id: string;
-            entry_id: string;
-            round_number: number;
-            position: number;
-            hit: boolean;
-            voided_at: string | null;
-          };
-          if (p.eventType === "INSERT" && !row.voided_at) {
-            // A new shoot-off is only announced by its first shot: reload the structure.
-            apply((d) => ({
-              ...d,
-              shootoffShots: upsert(d.shootoffShots, row),
-            }));
-            void resync();
-          } else if (p.eventType === "UPDATE" && row.voided_at)
-            apply((d) => ({
-              ...d,
-              shootoffShots: drop(d.shootoffShots, row.id),
-            }));
-        },
-      )
-      .subscribe((status) => {
-        if (status === "SUBSCRIBED") {
-          setConnected(true);
-          void resync();
-          // SUBSCRIBED can precede the server streaming changes (see
-          // docs/schema.md): a second load shortly after closes that gap.
-          setTimeout(() => void resync(), 2500);
-        } else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
-          setConnected(false);
-        }
-      });
-
-    const onVisible = () => {
-      if (document.visibilityState === "visible") void resync();
-    };
-    document.addEventListener("visibilitychange", onVisible);
-    // Safety net: setup changes (entries, rules) and missed events.
-    const timer = setInterval(() => void resync(), RESYNC_MS);
-    return () => {
-      disposed = true;
-      clearInterval(timer);
-      document.removeEventListener("visibilitychange", onVisible);
-      void supabase.removeChannel(channel);
-    };
-  }, [tournament.id]);
+  const { data, connected } = useLiveData<LiveData>({
+    tournamentId: tournament.id,
+    channel: "leaderboard",
+    initial,
+    load: loadLiveData,
+    keys: ["shots", "forfeits", "shootoffShots"],
+  });
 
   // --- Derived rows.
   const maxRounds = Math.max(

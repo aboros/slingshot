@@ -102,6 +102,56 @@ test("two devices score different shooters at once, a duplicate slot is rejected
   ).toBeVisible();
 });
 
+test("the shooter list follows rounds scored on another device", async ({
+  browser,
+}) => {
+  test.setTimeout(60_000);
+  const owner = await createUser("e2e-list-org", { organiser: true });
+  const sc = await createUser("e2e-list-scorer");
+  const { id, names, entries } = await seedLiveTournament(owner.id, [sc.id]);
+  const page = await (await browser.newContext({ baseURL })).newPage();
+  await signIn(page, sc.email);
+  await page.goto(`/en/score/${id}`);
+  const todo = page.getByRole("button", { name: /^To shoot/ });
+  const done = page.getByRole("button", { name: /^Done ·/ });
+  await expect(todo).toHaveText("To shoot · 2");
+
+  // Written elsewhere: one shooter finishes, the other has a forfeit.
+  const { data: shots, error } = await service
+    .from("shots")
+    .insert(
+      [1, 2, 3].map((position) => ({
+        tournament_id: id,
+        entry_id: entries[0],
+        round_number: 1,
+        position,
+        hit: true,
+      })),
+    )
+    .select("id");
+  if (error) throw error;
+  await expect(done).toHaveText("Done · 1", { timeout: 10_000 });
+  await done.click();
+  await expect(
+    page.getByRole("button", { name: new RegExp(`${names[0]}.*Done`) }),
+  ).toBeVisible();
+
+  const { error: forfeitError } = await service
+    .from("forfeits")
+    .insert({ tournament_id: id, entry_id: entries[1], round_number: 1 });
+  if (forfeitError) throw forfeitError;
+  await expect(done).toHaveText("Done · 2", { timeout: 10_000 });
+
+  // An undo elsewhere takes the mark away again.
+  const { error: voidError } = await service
+    .from("shots")
+    .update({ voided_at: new Date().toISOString() })
+    .eq("id", shots[0].id);
+  if (voidError) throw voidError;
+  await expect(done).toHaveText("Done · 1", { timeout: 10_000 });
+  await expect(todo).toHaveText("To shoot · 1");
+});
+
 test("a shooter's round can be forfeited and undone", async ({ browser }) => {
   test.setTimeout(60_000);
   const owner = await createUser("e2e-forfeit-org", { organiser: true });
