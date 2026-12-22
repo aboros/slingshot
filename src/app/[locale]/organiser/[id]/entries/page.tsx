@@ -1,14 +1,15 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { createClient } from "@/lib/supabase/server";
 import type { EntryRow } from "../../actions";
+import { isAddParam } from "./add-param";
 import { EntriesView } from "./entries-view";
 
 /**
  * Entries of one tournament. The page loads the tournament, its categories and
- * entries once; everything after that (opening and closing the Add user and
- * Add guest sheets, adding, removing) happens in the browser and writes through
+ * entries once; everything after that (opening and closing the Add player
+ * sheet, adding, removing) happens in the browser and writes through
  * server actions without reloading this page (issue #42). The sheet URL
- * (`?add=user|guest&cat=<categoryId>`) is kept in step for Back, reload and
+ * (`?add=player&cat=<categoryId>`; the old `user` and `guest` values still open it) is kept in step for Back, reload and
  * links; a Draft or Open tournament is required, otherwise the list shows.
  */
 export default async function EntriesPage({
@@ -53,7 +54,7 @@ export default async function EntriesPage({
   }));
 
   const catParam = typeof sp.cat === "string" ? sp.cat : null;
-  const addParam = sp.add === "user" || sp.add === "guest" ? sp.add : null;
+  const addParam = isAddParam(typeof sp.add === "string" ? sp.add : null);
   const sheetCat = cats.find((c) => c.id === catParam);
 
   return (
@@ -64,9 +65,7 @@ export default async function EntriesPage({
       categories={cats}
       entries={rows}
       initialSheet={
-        open && addParam && sheetCat
-          ? { kind: addParam, categoryId: sheetCat.id }
-          : null
+        open && addParam && sheetCat ? { categoryId: sheetCat.id } : null
       }
       initialCategoryId={sheetCat?.id ?? cats[0]?.id ?? null}
     />

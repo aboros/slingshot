@@ -55,12 +55,16 @@ test("an organiser takes a tournament from Draft to Live, and nobody can add ent
   await expect(orgPage.getByText("Rules saved.")).toBeVisible();
 
   await orgPage.getByRole("link", { name: "Entries" }).click();
-  // The first category (Men) is open: its Add guest button opens the sheet.
-  await orgPage.getByRole("link", { name: "Add guest" }).click();
-  const sheet = orgPage.getByRole("region", { name: "Add guest" });
+  // The first category (Men) is open: its Add player button opens the sheet.
+  await orgPage.getByRole("link", { name: "Add player" }).click();
+  const sheet = orgPage.getByRole("region", { name: "Add player" });
   await expect(sheet).toBeVisible();
-  await sheet.getByLabel("Display name").fill(`Guest ${suffix}`);
-  await sheet.getByRole("button", { name: "Add guest" }).click();
+  // Nobody matches, so the guest form appears with the name prefilled.
+  await sheet
+    .getByRole("combobox", { name: "Search players by name" })
+    .fill(`Guest ${suffix}`);
+  await expect(sheet.getByLabel("Display name")).toHaveValue(`Guest ${suffix}`);
+  await sheet.getByRole("button", { name: "Create and add to Men" }).click();
   // The sheet stays open, so several guests can be added in a row.
   await expect(sheet.getByText("Guest added.")).toBeVisible();
   await sheet.getByRole("link", { name: "Back", exact: true }).click();
@@ -68,14 +72,17 @@ test("an organiser takes a tournament from Draft to Live, and nobody can add ent
     has: orgPage.locator("summary", { hasText: "Entered in Kids" }),
   });
   await kids.locator("summary").click();
-  await kids.getByRole("link", { name: "Add guest" }).click();
-  await orgPage.getByLabel("Display name").fill(kidName);
+  await kids.getByRole("link", { name: "Add player" }).click();
   await orgPage
-    .getByRole("region", { name: "Add guest" })
-    .getByRole("button", { name: "Add guest" })
+    .getByRole("combobox", { name: "Search players by name" })
+    .fill(kidName);
+  await expect(orgPage.getByText(/marked as a child/)).toBeVisible();
+  await orgPage
+    .getByRole("region", { name: "Add player" })
+    .getByRole("button", { name: "Create and add to Kids" })
     .click();
   await orgPage
-    .getByRole("region", { name: "Add guest" })
+    .getByRole("region", { name: "Add player" })
     .getByRole("link", { name: "Back", exact: true })
     .click();
   // Back opens the category the guest was added to.
@@ -148,8 +155,10 @@ test("an organiser takes a tournament from Draft to Live, and nobody can add ent
     .eq("tournament_id", id)
     .eq("kind", "men")
     .single();
-  await orgPage.goto(`/en/organiser/${id}/entries?add=guest&cat=${menCat!.id}`);
-  await expect(orgPage.getByRole("region", { name: "Add guest" })).toHaveCount(
+  await orgPage.goto(
+    `/en/organiser/${id}/entries?add=player&cat=${menCat!.id}`,
+  );
+  await expect(orgPage.getByRole("region", { name: "Add player" })).toHaveCount(
     0,
   );
 

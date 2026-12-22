@@ -6,6 +6,7 @@ import {
   Accordion,
   Badge,
   EntryRow,
+  ChevronLeftIcon,
   FullScreenSheet,
   Notice,
   useStatusMessage,
@@ -22,10 +23,11 @@ import {
   type EntryRow as Entry,
   type PlayerName,
 } from "../../actions";
+import { isAddParam } from "./add-param";
 import { AddGuestForm } from "./add-guest-form";
 import { PlayerPicker, type PreparedPlayer } from "./player-picker";
 
-type Sheet = { kind: "user" | "guest"; categoryId: string };
+type Sheet = { categoryId: string };
 type Category = { id: string; label: string; isKids: boolean };
 type Message = { tone: "ok" | "error"; text: string };
 
@@ -34,11 +36,11 @@ const SUCCESS = new Set(["entryAdded", "guestAdded", "entryRemoved"]);
 const listUrl = (categoryId?: string) =>
   `${window.location.pathname}${categoryId ? `?cat=${categoryId}` : ""}`;
 const sheetUrl = (s: Sheet) =>
-  `${window.location.pathname}?add=${s.kind}&cat=${s.categoryId}`;
+  `${window.location.pathname}?add=player&cat=${s.categoryId}`;
 
 /**
- * The entries screen: categories with their entries, and the Add user / Add
- * guest sheets. Everything here runs in the browser (issue #42): opening and
+ * The entries screen: categories with their entries, and the Add player
+ * sheet. Everything here runs in the browser (issue #42): opening and
  * closing a sheet is a state change (the URL follows through the History API,
  * so Back, reload and links keep working), and adding or removing an entry
  * updates the list at once and writes through a server action in the
@@ -68,6 +70,10 @@ export function EntriesView({
   const { show } = useStatusMessage();
 
   const [sheet, setSheet] = useState<Sheet | null>(initialSheet);
+  // The search text, and whether the "create new player" view is shown
+  // (with the number of matches it was reached from, for the back link).
+  const [query, setQuery] = useState("");
+  const [creating, setCreating] = useState<{ matches: number } | null>(null);
   const [entries, setEntries] = useState(initialEntries);
   const [message, setMessage] = useState<Message | null>(null);
   const [names, setNames] = useState<PlayerName[] | null>(null);
@@ -126,13 +132,14 @@ export function EntriesView({
   useEffect(() => {
     function onPop() {
       const sp = new URLSearchParams(window.location.search);
-      const kind = sp.get("add");
       const cat = categories.find((c) => c.id === sp.get("cat"));
-      if (open && (kind === "user" || kind === "guest") && cat) {
+      if (open && isAddParam(sp.get("add")) && cat) {
         pushed.current = true;
         setMessage(null);
-        setSheet({ kind, categoryId: cat.id });
-        if (kind === "user") ensureNames();
+        setQuery("");
+        setCreating(null);
+        setSheet({ categoryId: cat.id });
+        ensureNames();
       } else {
         setSheet(null);
       }
@@ -142,7 +149,7 @@ export function EntriesView({
   }, [categories, open, ensureNames]);
 
   useEffect(() => {
-    if (initialSheet?.kind === "user") ensureNames();
+    if (initialSheet) ensureNames();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -154,16 +161,19 @@ export function EntriesView({
   function openSheet(next: Sheet, trigger: HTMLElement) {
     opener.current = trigger;
     setMessage(null);
+    setQuery("");
+    setCreating(null);
     setSheet(next);
     window.history.pushState(null, "", sheetUrl(next));
     pushed.current = true;
-    if (next.kind === "user") ensureNames();
+    ensureNames();
   }
 
   function closeSheet() {
     const cat = sheet?.categoryId;
     setSheet(null);
     setMessage(null);
+    setCreating(null);
     if (pushed.current) {
       pushed.current = false;
       window.history.back();
@@ -218,6 +228,9 @@ export function EntriesView({
         (n) =>
           n && [...n, [e.playerId, e.name, e.country ?? "", 0] as PlayerName],
       );
+      // Back to an empty search, ready for the next player.
+      setQuery("");
+      setCreating(null);
     }
     finish(result, true);
   }
@@ -243,16 +256,32 @@ export function EntriesView({
     [entries, sheet?.categoryId],
   );
 
-  function addLink(kind: Sheet["kind"], categoryId: string) {
+  function addLink(categoryId: string) {
     return {
-      href: { pathname, query: { add: kind, cat: categoryId } },
+      href: { pathname, query: { add: "player", cat: categoryId } },
       prefetch: false as const,
       onClick: (e: React.MouseEvent<HTMLAnchorElement>) => {
         if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey) return;
         e.preventDefault();
-        openSheet({ kind, categoryId }, e.currentTarget);
+        openSheet({ categoryId }, e.currentTarget);
       },
     };
+  }
+
+  function guestForm(focus: boolean) {
+    if (!sheetCategory) return null;
+    return (
+      <AddGuestForm
+        tournamentId={tournamentId}
+        categoryId={sheetCategory.id}
+        categoryLabel={sheetCategory.label}
+        isKids={sheetCategory.isKids}
+        countries={countries}
+        initialName={query.trim()}
+        autoFocus={focus}
+        onResult={guestResult}
+      />
+    );
   }
 
   return (
@@ -304,25 +333,15 @@ export function EntriesView({
                   </ul>
                 )}
                 {open && (
-                  <div className="flex gap-3 pt-2">
+                  <div className="pt-2">
                     <Link
-                      {...addLink("user", c.id)}
+                      {...addLink(c.id)}
                       className={buttonVariants({
                         size: "touch",
-                        className: "flex-1",
+                        className: "w-full",
                       })}
                     >
-                      {t("addUser")}
-                    </Link>
-                    <Link
-                      {...addLink("guest", c.id)}
-                      className={buttonVariants({
-                        variant: "outline",
-                        size: "touch",
-                        className: "flex-1",
-                      })}
-                    >
-                      {t("addGuest")}
+                      {t("addPlayer")}
                     </Link>
                   </div>
                 )}
@@ -334,7 +353,7 @@ export function EntriesView({
 
       {open && sheet && sheetCategory && (
         <FullScreenSheet
-          title={sheet.kind === "user" ? t("addUser") : t("addGuest")}
+          title={creating ? t("createPlayerTitle") : t("addPlayer")}
           subtitle={`${sheetCategory.label} · ${tournamentName}`}
           closeHref={{
             pathname,
@@ -345,21 +364,32 @@ export function EntriesView({
           backLabel={t("sheetBack")}
         >
           {message && <Notice tone={message.tone}>{message.text}</Notice>}
-          {sheet.kind === "user" ? (
+          {creating ? (
+            <>
+              <button
+                type="button"
+                onClick={() => setCreating(null)}
+                className="flex min-h-touch items-center gap-2 self-start text-body font-semibold text-brand"
+              >
+                <ChevronLeftIcon className="size-5" />
+                {t("backToMatches", {
+                  n: creating.matches,
+                  query: query.trim(),
+                })}
+              </button>
+              {guestForm(true)}
+            </>
+          ) : (
             <PlayerPicker
               players={players}
               loadFailed={namesFailed}
               entered={enteredIds}
               countryName={countryName}
+              query={query}
+              onQueryChange={setQuery}
               onAdd={addExisting}
-            />
-          ) : (
-            <AddGuestForm
-              tournamentId={tournamentId}
-              categoryId={sheetCategory.id}
-              isKids={sheetCategory.isKids}
-              countries={countries}
-              onResult={guestResult}
+              onCreate={(matches) => setCreating({ matches })}
+              noMatch={guestForm(false)}
             />
           )}
         </FullScreenSheet>
