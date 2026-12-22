@@ -18,7 +18,8 @@
     "wsa": "WSA-rangsor",
     "menu": "Menü",
     "close": "Bezárás",
-    "admin": "Admin"
+    "admin": "Admin",
+    "myGuests": "Vendégeim"
   },
   "Home": {
     "signedInAs": "Bejelentkezve: {email}",
@@ -116,7 +117,8 @@
       "saved": "A játékos mentve.",
       "childCleared": "A gyerek jelölés törölve.",
       "linked": "A játékos a felhasználóhoz kapcsolva.",
-      "merged": "A játékosok egyesítve."
+      "merged": "A játékosok egyesítve.",
+      "transferred": "Tulajdon átadva."
     },
     "errors": {
       "error": "A művelet nem sikerült. Próbáld újra.",
@@ -130,7 +132,9 @@
       "merge_source_has_account": "A fiókkal rendelkező játékost nem lehet másikba egyesíteni. Egyesítsd inkább a vendéget a fióktulajdonosba.",
       "merge_same_player": "Válassz másik játékost.",
       "merge_conflict": "Mindkét játékosnak van nevezése ugyanazon verseny ugyanazon kategóriájában.",
-      "confirmNeeded": "Az egyesítéshez jelöld be a megerősítést."
+      "confirmNeeded": "Az egyesítéshez jelöld be a megerősítést.",
+      "owner_not_organiser": "Csak szervezők és adminok lehetnek vendég tulajdonosai.",
+      "player_has_account": "A fiókkal rendelkező játékosnak nincs tulajdonosa."
     },
     "clearChildTitle": "Gyerek jelölés",
     "clearChildHint": "Csak akkor töröld, ha a játékost tévedésből jelölték gyereknek.",
@@ -162,7 +166,32 @@
     "existingPlayer": "MEGLÉVŐ JÁTÉKOS",
     "linkConflictTitle": "Ennek a felhasználónak már van játékosa",
     "linkConflictBody": "A kapcsolás nem lehetséges. Inkább vond össze a vendéget a meglévő játékossal.",
-    "mergeIntoIt": "Rekord összevonása vele"
+    "mergeIntoIt": "Rekord összevonása vele",
+    "filterAll": "Mind",
+    "filterGuests": "Vendégek",
+    "filterNoOwner": "Nincs tulajdonos",
+    "guest": "Vendég",
+    "owner": "Tulajdonos: {name}",
+    "ownerUnknown": "ismeretlen",
+    "noOwner": "Nincs tulajdonos",
+    "noOwnerImported": "Nincs tulajdonos (importált)",
+    "noOwnerShort": "nincs tulajdonos",
+    "ownerShort": "tulajdonos: {name}",
+    "childrenNote": "A gyerekek nincsenek fiókhoz kötve, és nyilvánosan nem listázottak. A tulajdonos sosem teszi láthatóvá a gyereket.",
+    "ownerLabel": "Tulajdonos",
+    "transferLink": "Tulajdon átadása",
+    "transferTitle": "Tulajdon átadása",
+    "currentOwner": "Jelenlegi tulajdonos",
+    "transferTo": "Átadás neki",
+    "transferHint": "Csak szervezők és adminok lehetnek vendég tulajdonosai. A korábbi nevezések és eredmények nem változnak.",
+    "transferChoose": "Válassz szervezőt vagy admint",
+    "roleAdmin": "admin",
+    "roleOrganiser": "szervező",
+    "transferUnderstand": "{name} elveszíti a szerkesztési jogot ezen a vendégen",
+    "transferUnderstandNone": "Tudomásul veszem, hogy az új tulajdonos szerkesztheti ezt a vendéget",
+    "transferButton": "Átadás",
+    "mergeOwnerAccount": "Tulajdon: a megmaradó játékos fiók, ezért nincs tulajdonosa. {name} az összevonás után nem kap jogot rajta. Ha a megmaradó vendég, megtartja a saját tulajdonosát.",
+    "mergeOwnerGuest": "Tulajdon: az eltávolított játékos ({removed}) elveszíti a tulajdonosát. A megmaradó játékos megtartja a sajátját ({kept})."
   },
   "Status": {
     "draft": "Tervezet",
@@ -407,7 +436,15 @@
     "createRowAction": "Új játékos létrehozása",
     "backToMatches": "Vissza: {n} találat erre: „{query}”",
     "nameHintPrefilled": "A kereséseből előtöltve. Nyilvánosan látszik a ranglistákon és az eredményekben.",
-    "createAndAdd": "Létrehozás és hozzáadás: {category}"
+    "createAndAdd": "Létrehozás és hozzáadás: {category}",
+    "filterAll": "Mind",
+    "filterMine": "Vendégeim",
+    "kindGuest": "Vendég",
+    "kindAccount": "Fiók",
+    "yourGuest": "A te vendéged",
+    "guestOf": "{name} vendége",
+    "guestOfOther": "Másik szervező vendége",
+    "ownershipHint": "Más szervezők vendégei csak akkor jelennek meg itt, ha be vannak nevezve valamelyik versenyedre."
   },
   "Score": {
     "title": "Pontozás",
@@ -583,5 +620,52 @@
     "errorTitle": "Hiba történt",
     "errorText": "Az oldalt nem sikerült betölteni. Próbáld újra.",
     "retry": "Újra"
+  },
+  "Guests": {
+    "title": "Vendégeim",
+    "subtitle": "{n, plural, one {# vendég a tiéd} other {# vendég a tiéd}}",
+    "search": "Keresés a vendégeid között",
+    "filterAll": "Mind",
+    "filterNotEntered": "Még nincs nevezve",
+    "none": "Nincs találat.",
+    "notEntered": "még nincs nevezve",
+    "tournamentsN": "{n, plural, one {# verseny} other {# verseny}}",
+    "child": "Gyerek",
+    "canRemove": "Törölhető",
+    "emptyTitle": "Még nincs vendéged",
+    "emptyBody": "Az indulók hozzáadásakor létrehozott vendégek itt jelennek meg, és szerkesztheted őket.",
+    "emptyAction": "Versenyeim",
+    "back": "Vendégeim",
+    "kindGuest": "Vendég",
+    "ownerLabel": "Tulajdonos",
+    "ownerYou": "Te",
+    "ownerOther": "Másik szervező",
+    "ownerNone": "Nincs tulajdonos (importált)",
+    "ownerCanEdit": "Szerkesztheted ezt a vendéget. Más szervezők csak akkor választhatják, ha be van nevezve valamelyik versenyükre, és nem szerkeszthetik.",
+    "adminCanEdit": "Adminként szerkesztheted ezt a vendéget.",
+    "ownerReadOnly": "Használhatod ezt a vendéget a versenyeidben. Az adatait csak a tulajdonos és az adminok szerkeszthetik.",
+    "name": "Név",
+    "country": "Ország",
+    "countryNone": "Nincs megadva",
+    "enteredIn": "Nevezve",
+    "yours": "a tiéd",
+    "save": "Mentés",
+    "askOwner": "Elírás? Kérd meg {name} szervezőt vagy egy admint a javításra.",
+    "askAdmin": "Elírás? Kérj meg egy admint a javításra.",
+    "removeBlocked": "Ez a vendég nem törölhető, mert {n, plural, one {# versenyre} other {# versenyre}} be van nevezve. Kérj meg egy admint, hogy olvassza össze egy másik játékossal.",
+    "remove": "Vendég törlése",
+    "removeConfirm": "Tudomásul veszem, hogy a vendég véglegesen törlődik.",
+    "adminPage": "Megnyitás: Admin → Játékosok",
+    "results": {
+      "saved": "Vendég mentve.",
+      "removed": "Vendég törölve.",
+      "invalid": "Ellenőrizd a mezőket: a név kötelező.",
+      "error": "A művelet nem sikerült. Próbáld újra.",
+      "forbidden": "Ezt csak a tulajdonos vagy egy admin teheti meg.",
+      "confirmNeeded": "A törléshez jelöld be a megerősítést.",
+      "guest_has_entries": "A vendég be van nevezve egy versenyre, nem törölhető. Kérj meg egy admint az összevonásra.",
+      "player_has_account": "A fiókkal rendelkező játékos nem vendég.",
+      "player_not_found": "A vendég már nem létezik."
+    }
   }
 }

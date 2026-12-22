@@ -60,7 +60,7 @@ describe("entries: locked once Live", () => {
   it("allows organisers to add and remove entries in Draft and Open", async () => {
     for (const to of ["draft", "open"] as const) {
       const s = await scenario(to);
-      const player = await createPlayer("Added");
+      const player = await createPlayer("Added", { owner_id: s.owner.id });
       const add = await s.owner.client
         .from("entries")
         .insert({

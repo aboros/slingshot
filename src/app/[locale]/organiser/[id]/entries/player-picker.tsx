@@ -4,6 +4,7 @@ import { useEffect, useId, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import {
   Badge,
+  Chip,
   Notice,
   PlayerResultRow,
   PlusIcon,
@@ -19,6 +20,9 @@ export type PreparedPlayer = {
   name: string;
   country: string | null;
   isChild: boolean;
+  /** The organiser or admin who owns this guest; null for accounts and ownerless guests */
+  ownerId: string | null;
+  isAccount: boolean;
   key: string;
 };
 
@@ -39,6 +43,9 @@ export function PlayerPicker({
   loadFailed,
   entered,
   countryName,
+  viewerId,
+  isAdmin,
+  ownerNames,
   query,
   onQueryChange,
   onAdd,
@@ -50,6 +57,11 @@ export function PlayerPicker({
   /** Ids of the players already entered in this category */
   entered: Set<string>;
   countryName: (code: string | null) => string | null;
+  /** The signed-in user, for "Your guest" */
+  viewerId: string;
+  isAdmin: boolean;
+  /** Names of the other owners (by user id) */
+  ownerNames: Record<string, string>;
   /** The search text lives in the entries screen so the create view can use it */
   query: string;
   onQueryChange: (query: string) => void;
@@ -63,6 +75,7 @@ export function PlayerPicker({
   const tc = useTranslations("Common");
   const listId = useId();
   const [active, setActive] = useState(0);
+  const [mine, setMine] = useState(false);
   const [details, setDetails] = useState<Record<string, PlayerDetail>>({});
 
   const results = useMemo(() => {
@@ -70,10 +83,11 @@ export function PlayerPicker({
     if (words.length === 0 || !players) return [];
     const found: PreparedPlayer[] = [];
     for (const p of players) {
+      if (mine && p.ownerId !== viewerId) continue;
       if (matchesPrepared(words, p.key)) found.push(p);
     }
     return found;
-  }, [players, query]);
+  }, [players, query, mine, viewerId]);
   const shown = results.slice(0, MAX_RESULTS);
   const idsKey = shown.map((p) => p.id).join(",");
 
@@ -130,6 +144,27 @@ export function PlayerPicker({
         onKeyDown={onKeyDown}
       />
 
+      <div className="flex flex-wrap gap-2">
+        <Chip
+          selected={!mine}
+          onClick={() => {
+            setMine(false);
+            setActive(0);
+          }}
+        >
+          {t("filterAll")}
+        </Chip>
+        <Chip
+          selected={mine}
+          onClick={() => {
+            setMine(true);
+            setActive(0);
+          }}
+        >
+          {t("filterMine")}
+        </Chip>
+      </div>
+
       {query.trim() === "" && (
         <p className="text-body text-muted-foreground">{t("searchHint")}</p>
       )}
@@ -159,8 +194,30 @@ export function PlayerPicker({
               onMouseEnter={() => setActive(i)}
               state={done ? "entered" : i === active ? "active" : "default"}
               name={p.name}
-              country={countryName(p.country)}
-              badge={p.isChild && <Badge tone="warn">{t("child")}</Badge>}
+              country={[
+                countryName(p.country),
+                p.isAccount ? t("kindAccount") : t("kindGuest"),
+              ]
+                .filter(Boolean)
+                .join(" · ")}
+              badge={
+                <>
+                  {p.isChild && <Badge tone="warn">{t("child")}</Badge>}
+                  {!p.isAccount && p.ownerId === viewerId && (
+                    <Badge tone="open">{t("yourGuest")}</Badge>
+                  )}
+                  {!p.isAccount &&
+                    p.ownerId &&
+                    p.ownerId !== viewerId &&
+                    (ownerNames[p.ownerId] ? (
+                      <Badge tone="finished">
+                        {t("guestOf", { name: ownerNames[p.ownerId] })}
+                      </Badge>
+                    ) : (
+                      <Badge tone="finished">{t("guestOfOther")}</Badge>
+                    ))}
+                </>
+              }
               history={
                 d && d.history.length > 0
                   ? `${t("pastTournaments")}: ${d.history.join(", ")}`
@@ -183,6 +240,9 @@ export function PlayerPicker({
         })}
       </ul>
 
+      {players && query.trim() !== "" && !isAdmin && (
+        <p className="text-label text-muted-foreground">{t("ownershipHint")}</p>
+      )}
       {players && query.trim() !== "" && results.length > 0 && (
         <button
           type="button"

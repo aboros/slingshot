@@ -147,3 +147,21 @@ export async function mergePlayer(formData: FormData) {
   if (error) return back(locale, source, dbErrorCode(error.message) ?? "error");
   return back(locale, target, "merged");
 }
+
+export async function transferOwner(formData: FormData) {
+  const locale = localeOf(formData);
+  const id = String(formData.get("id") ?? "");
+  const owner = String(formData.get("owner") ?? "");
+  if (formData.get("confirm") !== "on")
+    return back(locale, id, "confirmNeeded");
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("transfer_guest_owner", {
+    p_player: id,
+    p_new_owner: owner,
+  });
+  return back(
+    locale,
+    id,
+    error ? (dbErrorCode(error.message) ?? "error") : "transferred",
+  );
+}

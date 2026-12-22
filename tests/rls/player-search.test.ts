@@ -81,12 +81,14 @@ describe("search_players", () => {
 
   it("only returns what the caller may read (RLS)", async () => {
     const t = tag();
-    const id = await createPlayer(`Hidden Draft Guest ${t}`);
-    const shooter = await createUser("search-shooter");
     const organiser = await createUser("search-org", { organiser: true });
+    const id = await createPlayer(`Hidden Draft Guest ${t}`, {
+      owner_id: organiser.id,
+    });
+    const shooter = await createUser("search-shooter");
     // A guest in no public tournament is invisible to a plain user ...
     expect(await find(shooter.client, t)).toHaveLength(0);
-    // ... and visible to organisers.
+    // ... and visible to its owner (more: guest-ownership.test.ts).
     expect((await find(organiser.client, t)).map((r) => r.id)).toEqual([id]);
   });
 

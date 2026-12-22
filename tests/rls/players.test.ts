@@ -55,9 +55,12 @@ describe("players", () => {
     const after = await anon.from("players").select("id").eq("id", playerId);
     expect(after.data).toEqual([{ id: playerId }]);
 
-    // Organisers and admins see every player.
+    // An organiser sees their own guests even if they are in no tournament
+    // (the rest of the ownership rules: guest-ownership.test.ts).
     const organiser = await createUser("org2", { organiser: true });
-    const loose = await createPlayer("Not In Any Tournament");
+    const loose = await createPlayer("Not In Any Tournament", {
+      owner_id: organiser.id,
+    });
     const seen = await organiser.client
       .from("players")
       .select("id")
@@ -167,7 +170,7 @@ describe("players", () => {
     const owner = await createUser("owner", { organiser: true });
     const boss = await createUser("boss", { admin: true });
     const s = await setupTournament(owner);
-    const kid = await createPlayer("Kid");
+    const kid = await createPlayer("Kid", { owner_id: owner.id });
     await createEntry(s.tournamentId, s.kidsId, kid);
 
     const byOrganiser = await owner.client

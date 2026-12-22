@@ -3,6 +3,7 @@ import { SubmitButton } from "@/components/ds/submit-button";
 import {
   Accordion,
   Badge,
+  ChipLink,
   Field,
   LinkCard,
   ResultFlash,
@@ -33,6 +34,7 @@ export default async function AdminPlayersPage({
     Number(typeof sp.page === "string" ? sp.page : 0) || 0,
   );
   const result = typeof sp.result === "string" ? sp.result : null;
+  const filter = sp.f === "guests" || sp.f === "noowner" ? sp.f : "";
 
   const supabase = await createClient();
   // Every typed word must appear in the name, any order, ignoring case and
@@ -41,7 +43,12 @@ export default async function AdminPlayersPage({
     p_query: q,
     p_limit: PAGE_SIZE + 1,
     p_offset: page * PAGE_SIZE,
+    p_filter: filter,
   });
+  const { data: staff } = await supabase.rpc("list_staff");
+  const ownerName = new Map(
+    (staff ?? []).map((o) => [o.id, o.display_name ?? o.email]),
+  );
   const rows = (data ?? []).slice(0, PAGE_SIZE);
   const hasNext = (data ?? []).length > PAGE_SIZE;
   const countries = countryOptions(locale);
@@ -66,6 +73,7 @@ export default async function AdminPlayersPage({
       )}
 
       <form role="search">
+        {filter && <input type="hidden" name="f" value={filter} />}
         <SearchField
           name="q"
           defaultValue={q}
@@ -73,6 +81,26 @@ export default async function AdminPlayersPage({
           aria-label={t("search")}
         />
       </form>
+      <div className="flex flex-wrap gap-2">
+        {(
+          [
+            ["", t("filterAll")],
+            ["guests", t("filterGuests")],
+            ["noowner", t("filterNoOwner")],
+          ] as const
+        ).map(([value, label]) => (
+          <ChipLink
+            key={value}
+            selected={filter === value}
+            href={{
+              pathname: "/admin/players",
+              query: { ...(q ? { q } : {}), ...(value ? { f: value } : {}) },
+            }}
+          >
+            {label}
+          </ChipLink>
+        ))}
+      </div>
 
       {rows.length === 0 ? (
         <p className="text-body text-muted-foreground">{t("none")}</p>
@@ -87,17 +115,36 @@ export default async function AdminPlayersPage({
                   </span>
                   {p.is_child && <Badge tone="draft">{t("child")}</Badge>}
                   {p.user_id && <Badge tone="open">{t("linked")}</Badge>}
+                  {!p.user_id && !p.is_child && (
+                    <Badge tone="draft">{t("guest")}</Badge>
+                  )}
                   {p.legacy_id && (
                     <Badge tone="warn">
                       {t("legacy")} {p.legacy_id}
                     </Badge>
                   )}
                 </span>
-                {p.country && (
-                  <span className="text-label text-muted-foreground">
-                    {names.get(p.country) ?? p.country}
-                  </span>
-                )}
+                <span
+                  className={
+                    !p.user_id && !p.owner_id
+                      ? "text-label text-warn-text"
+                      : "text-label text-muted-foreground"
+                  }
+                >
+                  {[
+                    p.country ? (names.get(p.country) ?? p.country) : null,
+                    p.user_id
+                      ? null
+                      : p.owner_id
+                        ? t("owner", {
+                            name:
+                              ownerName.get(p.owner_id) ?? t("ownerUnknown"),
+                          })
+                        : t("noOwner"),
+                  ]
+                    .filter(Boolean)
+                    .join(" · ")}
+                </span>
               </LinkCard>
             </li>
           ))}
@@ -107,7 +154,10 @@ export default async function AdminPlayersPage({
       <div className="flex gap-3">
         {page > 0 && (
           <Link
-            href={{ pathname: "/admin/players", query: { q, page: page - 1 } }}
+            href={{
+              pathname: "/admin/players",
+              query: { q, page: page - 1, ...(filter ? { f: filter } : {}) },
+            }}
             className={buttonVariants({ variant: "outline", size: "touch" })}
           >
             {t("previous")}
@@ -115,13 +165,18 @@ export default async function AdminPlayersPage({
         )}
         {hasNext && (
           <Link
-            href={{ pathname: "/admin/players", query: { q, page: page + 1 } }}
+            href={{
+              pathname: "/admin/players",
+              query: { q, page: page + 1, ...(filter ? { f: filter } : {}) },
+            }}
             className={buttonVariants({ variant: "outline", size: "touch" })}
           >
             {t("next")}
           </Link>
         )}
       </div>
+
+      <p className="text-label text-muted-foreground">{t("childrenNote")}</p>
 
       <Accordion title={t("create")} subtitle={t("publicNotice")}>
         <form action={createPlayer} className="flex flex-col gap-4 pt-1">

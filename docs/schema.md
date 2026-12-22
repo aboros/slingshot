@@ -60,12 +60,27 @@ Only an admin can change the owner. Only Draft tournaments can be deleted.
 |---|---|---|---|---|---|---|
 | tournaments, categories, rounds, points | R if not Draft | same | same | R/W own (any status for R; rules lock applies) | R if not Draft | R/W all |
 | entries | R if tournament not Draft | R; insert/delete own entry in an **Open** tournament, never Kids | R | R/W (Draft/Open) | R if not Draft | R/W (Draft/Open) |
-| players | R only if in a non-Draft tournament entry | + own player (R/W name, country) | same as public | R all; create guests; edit guests | same | R/W all, delete if no entries |
+| players | R only if in a non-Draft tournament entry | + own player (R/W name, country) | same as public | R account players, own guests and guests entered in own tournaments; create guests (becomes owner); edit and remove (no entries) own guests | R account players, own guests, guests entered in own tournaments; edit and remove own guests only | R/W all, transfer owners, delete if no entries |
 | player_private_notes | – | – | – | R/W | R/W (any organiser) | R/W |
 | tournament_scorers | – | R own | R own | R/W own tournament | – | R/W |
 | shots, forfeits, shoot-offs | R if not Draft | R | R/W (Live only) | R/W (Live only) | R if not Draft | R/W (Live only) |
 | audit_log | – | – | – | R own tournaments | – | R |
 | profiles | – | R own | R own | R own | R own | R all, change role flags |
+
+## Guest ownership (issue #47)
+
+Migration `…_guest_ownership.sql`. PRD 4.1.
+
+- `players.owner_id` (plain uuid, no foreign key, like the other who-did-it columns): the organiser or admin who owns the guest. `CHECK (owner_id IS NULL OR user_id IS NULL)`: an account holder has no owner. Children are guests and can be owned. Backfilled from `created_by`, else the audit log's "player created" actor, when that user is an organiser or admin; otherwise null (imported guests).
+- `players_owner_guard` trigger: a guest created by an organiser or admin is owned by them (any client-sent `owner_id` is overwritten; account players get none). Afterwards `owner_id` changes only inside `transfer_guest_owner` and `admin_link_player` (they set the transaction-local flag `private.owner_change`); a direct update is refused, also for admins. Service role and migrations (no `auth.uid()`) are not restricted.
+- **Visibility (`players_select`):** admins all; the user's own player; an organiser reads account players (`user_id` not null), their own guests, and guests entered in a tournament they own (an uncorrelated `id in (select player_id from entries where tournament_id in (select id from tournaments where owner_id = me))`, evaluated once per statement); everything else only through `player_is_public` (a non-Draft entry) as before. Ownership never widens visibility. Because `player_is_public` still lets an organiser read a guest of another organiser who is in a public tournament, the **pick rule** is enforced separately:
+  - `private.can_pick_player(player)` (used by the `entries_insert` policy for the manager path): admin, account players, own guests, guests entered in the caller's tournaments. An organiser cannot enter a guest they may not pick, even if they know its id.
+  - `public.pickable_players()` (the Add player search; `SECURITY INVOKER`) and `search_players` apply the same rule inline.
+- **Edit:** `players_update_owner` (organiser flag, guest, `owner_id = me`) and the existing admin policy. A guest with no owner is admin-only.
+- **Functions** (all `EXECUTE` for `authenticated` only; the sensitive ones check their own rules): `transfer_guest_owner(player, new_owner)` (admin; the new owner must be an organiser or admin; not for accounts), `remove_guest(player)` (admin or the owner; refused with `guest_has_entries` while the guest has any entry, also in other organisers' tournaments), `guest_owner_names(ids)` (organisers and admins; names of staff only, profiles are otherwise private), `list_staff()` (admin; the transfer choices and owner names), `guest_entry_counts(ids)` (entries and tournaments of guests the caller owns), `guest_tournaments(player)` (tournaments a pickable guest is entered in; another organiser's Draft stays hidden).
+- **Audit:** `players` is audited, so creation (owner in `new_data`), transfer (old and new owner), removal and the removed side of a merge (owner in `old_data`) are logged. These rows have no tournament and are read by admins only.
+- **Merge and link:** the removed player's ownership disappears with it; the one that stays keeps its owner (an account has none). `admin_link_player` clears the owner. The admin merge confirmation says so.
+- `players.owner_id` is readable by anyone who can read the row (as `created_by` is); it is a user id only.
 
 ## Realtime (PRD 8.5, 11)
 
@@ -94,7 +109,7 @@ Migration `…_m2_profiles_players.sql`.
 Migration `…_player_search.sql`.
 
 - `players.search_name` is a generated, stored column: the display name lowercased, without accents (`unaccent`, extension in the `extensions` schema) and with punctuation turned into single spaces. It is computed by `private.search_text()`, an `IMMUTABLE` wrapper around `unaccent` with an explicit dictionary (needed for a generated column). Nothing writes it by hand.
-- `public.search_players(p_query, p_exclude, p_limit, p_offset)` returns player rows (id, display name, country, `is_child`, `user_id`, `legacy_id`) whose `search_name` contains **every** typed word anywhere, in any order, ordered by name. It is `SECURITY INVOKER`, so RLS on `players` still decides what a caller sees; `EXECUTE` is for `authenticated` only (not `anon`). Used by Admin → Players and the merge search.
+- `public.search_players(p_query, p_exclude, p_limit, p_offset, p_filter)` returns player rows (id, display name, country, `is_child`, `user_id`, `legacy_id`, `owner_id`) whose `search_name` contains **every** typed word anywhere, in any order, ordered by name. It is `SECURITY INVOKER`, so RLS on `players` still decides what a caller sees; `EXECUTE` is for `authenticated` only (not `anon`). `p_filter` is `''` (all), `'guests'` or `'noowner'`. For non-admins it applies the pick rule of "Guest ownership" below. Used by Admin → Players and the merge search.
 - The Add player picker and the scoring list filter in the browser with the same rule (`matchesName`, `src/lib/name-search.ts`). `src/lib/name-search.cases.ts` is a table of cases (Hungarian, Romanian, Czech) run through both implementations. Known difference: `unaccent` also folds letters without a Unicode decomposition (for example `ł` to `l`), which the TypeScript side does not; none of the supported languages needs it.
 - No trigram index: the search scans `search_name`, which is fine for thousands of players. Add a `pg_trgm` index if the table grows into the hundreds of thousands.
 

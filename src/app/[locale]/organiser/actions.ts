@@ -4,6 +4,7 @@ import { z } from "zod";
 import { redirect } from "@/i18n/navigation";
 import { localeOf, resultFor, str } from "@/lib/action-utils";
 import { ALL_TARGETS } from "@/lib/targets";
+import { getViewer } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { isCountryCode } from "@/lib/countries";
 
@@ -398,38 +399,73 @@ export async function removeEntryAction(input: {
 }
 
 /**
- * Every player name for the Add user search, as compact tuples
- * `[id, name, country ("" if none), isChild (0 or 1)]`, so the picker can
- * filter while typing without asking the server again. RLS decides which
- * players the caller sees (organisers and admins: all). Read in parallel
- * pages, because PostgREST returns at most 1000 rows per request.
+ * The players the caller may pick, for the Add player search, as compact tuples
+ * `[id, name, country ("" if none), isChild (0 or 1), ownerId ("" if none),
+ * isAccount (0 or 1)]`, so the picker can filter while typing without asking
+ * the server again. `pickable_players()` applies the ownership rule (account
+ * players, own guests, guests entered in the caller's tournaments; admins see
+ * all). `owners` holds the names of the other owners, `viewerId` the caller.
+ * Read in parallel pages, because PostgREST returns at most 1000 rows per
+ * request.
  */
-export type PlayerName = [string, string, string, 0 | 1];
-export async function loadPlayerNames(): Promise<PlayerName[]> {
+export type PlayerName = [string, string, string, 0 | 1, string, 0 | 1];
+export type PlayerNames = {
+  names: PlayerName[];
+  owners: Record<string, string>;
+  viewerId: string;
+  isAdmin: boolean;
+};
+export async function loadPlayerNames(): Promise<PlayerNames> {
   const supabase = await createClient();
   const PAGE = 1000;
-  const { count } = await supabase
-    .from("players")
-    .select("id", { count: "exact", head: true });
-  const pages = Math.ceil((count ?? 0) / PAGE);
-  const results = await Promise.all(
-    Array.from({ length: pages }, (_, i) =>
-      supabase
-        .from("players")
-        .select("id, display_name, country, is_child")
-        .order("display_name")
-        .order("id")
-        .range(i * PAGE, i * PAGE + PAGE - 1),
+  const viewer = await getViewer();
+  const viewerId = viewer?.id ?? "";
+  const first = await supabase
+    .rpc("pickable_players")
+    .order("id")
+    .range(0, PAGE - 1);
+  const pages = [first.data ?? []];
+  if (pages[0].length === PAGE) {
+    // More than one page: fetch the rest in parallel (count from a head query).
+    const { count } = await supabase
+      .from("players")
+      .select("id", { count: "exact", head: true });
+    const total = Math.ceil((count ?? 0) / PAGE);
+    const rest = await Promise.all(
+      Array.from({ length: Math.max(total - 1, 0) }, (_, i) =>
+        supabase
+          .rpc("pickable_players")
+          .order("id")
+          .range((i + 1) * PAGE, (i + 1) * PAGE + PAGE - 1),
+      ),
+    );
+    for (const r of rest) pages.push(r.data ?? []);
+  }
+  const rows = pages.flat();
+  const names = rows.map((p): PlayerName => [
+    p.id,
+    p.display_name,
+    p.country ?? "",
+    p.is_child ? 1 : 0,
+    p.owner_id ?? "",
+    p.is_account ? 1 : 0,
+  ]);
+  const ownerIds = [
+    ...new Set(
+      rows
+        .map((p) => p.owner_id)
+        .filter((o): o is string => !!o && o !== viewerId),
     ),
-  );
-  return results.flatMap(({ data }) =>
-    (data ?? []).map((p): PlayerName => [
-      p.id,
-      p.display_name,
-      p.country ?? "",
-      p.is_child ? 1 : 0,
-    ]),
-  );
+  ];
+  const owners: Record<string, string> = {};
+  if (ownerIds.length > 0) {
+    const { data } = await supabase.rpc("guest_owner_names", {
+      p_ids: ownerIds,
+    });
+    for (const o of data ?? [])
+      if (o.display_name) owners[o.id] = o.display_name;
+  }
+  return { names, owners, viewerId, isAdmin: viewer?.isAdmin ?? false };
 }
 
 // ---------------------------------------------------------------------------

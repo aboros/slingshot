@@ -84,6 +84,7 @@ test("links match the role and sign in / sign out work from the sheet", async ({
   await expect(sheet(page).getByRole("link")).toHaveText([
     "Tournaments",
     "Organiser",
+    "My guests",
     "WSA ranking",
     "Scoring",
     "Profile",
