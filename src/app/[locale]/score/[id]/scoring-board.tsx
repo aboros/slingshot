@@ -24,7 +24,14 @@ import {
 import { matchesName } from "@/lib/name-search";
 import { createClient } from "@/lib/supabase/client";
 import { targetLabel } from "@/lib/targets";
-import type { BoardConfig, EntryProgress } from "@/lib/scoring-data";
+import {
+  loadAllForfeits,
+  loadAllShots,
+  progressOf,
+  type BoardConfig,
+  type EntryProgress,
+} from "@/lib/scoring-data";
+import { useLiveData } from "@/lib/use-live-data";
 import {
   computeEntryStats,
   isRoundFinished,
@@ -37,8 +44,29 @@ import {
 
 type ShotRow = Shot & { id: string; scoredBy: string | null };
 type ForfeitRow = Forfeit & { id: string; createdBy: string | null };
-type Loaded = { shots: ShotRow[]; forfeits: ForfeitRow[] };
+type Loaded = {
+  shots: ShotRow[];
+  forfeits: ForfeitRow[];
+  /** False if a request failed: the rows are then incomplete. */
+  ok: boolean;
+};
 type Slot = { entryId: string | null; round: number | null };
+/** Every live row of the tournament, as the shooter list needs it. */
+type ListData = {
+  shots: Awaited<ReturnType<typeof loadAllShots>>;
+  forfeits: Awaited<ReturnType<typeof loadAllForfeits>>;
+};
+
+async function loadListData(
+  supabase: ReturnType<typeof createClient>,
+  tournamentId: string,
+): Promise<ListData> {
+  const [shots, forfeits] = await Promise.all([
+    loadAllShots(supabase, tournamentId),
+    loadAllForfeits(supabase, tournamentId),
+  ]);
+  return { shots, forfeits };
+}
 
 const MAX_SLOTS = 3;
 
@@ -63,7 +91,7 @@ export function ScoringBoard({
 
 function Board({
   config,
-  progress,
+  progress: initialProgress,
 }: {
   config: BoardConfig;
   progress: Record<string, EntryProgress>;
@@ -89,6 +117,49 @@ function Board({
     localStorage.setItem(storeKey, JSON.stringify(slots));
   }, [slots, storeKey]);
 
+  // The server's progress shows until the first load in the browser; after
+  // that the list follows every device through Realtime.
+  const { data: live, update: updateLive } = useLiveData<ListData | null>({
+    tournamentId: config.tournamentId,
+    channel: "scoring",
+    initial: null,
+    load: loadListData,
+    keys: ["shots", "forfeits"],
+  });
+  const progress = useMemo(
+    () =>
+      live ? progressOf(config, live.shots, live.forfeits) : initialProgress,
+    [config, live, initialProgress],
+  );
+  // This device's own writes show at once, without waiting for Realtime.
+  const onLoaded = useCallback(
+    (entryId: string, loaded: Loaded) =>
+      updateLive(
+        (d) =>
+          d && {
+            shots: [
+              ...d.shots.filter((s) => s.entry_id !== entryId),
+              ...loaded.shots.map((s) => ({
+                id: s.id,
+                entry_id: s.entryId,
+                round_number: s.round,
+                position: s.position,
+                hit: s.hit,
+              })),
+            ],
+            forfeits: [
+              ...d.forfeits.filter((f) => f.entry_id !== entryId),
+              ...loaded.forfeits.map((f) => ({
+                id: f.id,
+                entry_id: f.entryId,
+                round_number: f.round,
+              })),
+            ],
+          },
+      ),
+    [updateLive],
+  );
+
   const t = useTranslations("Score");
   const [active, setActive] = useState(0);
   const current = Math.min(active, slots.length - 1);
@@ -112,9 +183,11 @@ function Board({
         index={current}
         config={config}
         progress={progress}
+        onLoaded={onLoaded}
         slot={slots[current]}
         onChange={(p) => {
-          // Back at the list: re-read the server so progress is current.
+          // Back at the list: re-read the server so the page notices a
+          // tournament that is no longer live.
           if (p.entryId === null) router.refresh();
           update(current, p);
         }}
@@ -151,6 +224,7 @@ function SlotPanel({
   slot,
   onChange,
   onRemove,
+  onLoaded,
 }: {
   index: number;
   config: BoardConfig;
@@ -158,6 +232,7 @@ function SlotPanel({
   slot: Slot;
   onChange: (p: Partial<Slot>) => void;
   onRemove?: () => void;
+  onLoaded: (entryId: string, loaded: Loaded) => void;
 }) {
   const t = useTranslations("Score");
   const supabase = useMemo(() => createClient(), []);
@@ -191,6 +266,7 @@ function SlotPanel({
           .is("voided_at", null),
       ]);
       const loaded: Loaded = {
+        ok: !s.error && !f.error,
         shots: (s.data ?? []).map((r) => ({
           id: r.id,
           entryId: r.entry_id,
@@ -214,9 +290,10 @@ function SlotPanel({
     async (entryId: string) => {
       const loaded = await fetchEntry(entryId);
       setData(loaded);
+      if (loaded.ok) onLoaded(entryId, loaded);
       return loaded;
     },
-    [fetchEntry],
+    [fetchEntry, onLoaded],
   );
 
   // Re-read the shooter whenever the slot's shooter changes.
