@@ -1,46 +1,27 @@
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { CheckRow, StepTrack } from "@/components/ds";
 import { SubmitButton } from "@/components/ds/submit-button";
+import { StatusBadge } from "@/components/status-badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
-import { cn } from "@/lib/utils";
-import { loadBoardConfig, loadProgress } from "@/lib/scoring-data";
-import {
-  Accordion,
-  CheckRow,
-  Field,
-  ResultFlash,
-  fieldControlClass,
-  DirtyForm,
-} from "@/components/ds";
 import { getViewer } from "@/lib/auth";
+import { loadBoardConfig, loadProgress } from "@/lib/scoring-data";
 import { createClient } from "@/lib/supabase/server";
+import { cn } from "@/lib/utils";
 import {
   approveTournament,
-  deleteTournament,
-  duplicateTournament,
   finishTournament,
   reopenTournament,
   requestApproval,
   startTournament,
   undoStartTournament,
-  updateTournament,
 } from "../actions";
+import { OrganiserResult } from "./result";
 
-const OK = new Set([
-  "created",
-  "saved",
-  "requested",
-  "withdrawn",
-  "approved",
-  "started",
-  "finished",
-  "reopened",
-  "startUndone",
-  "duplicated",
-]);
+const STEPS = ["draft", "open", "live", "finished"] as const;
 
-export default async function ManageOverviewPage({
+export default async function ManageStatusPage({
   params,
   searchParams,
 }: PageProps<"/[locale]/organiser/[id]">) {
@@ -48,14 +29,14 @@ export default async function ManageOverviewPage({
   setRequestLocale(locale);
   const t = await getTranslations("Organiser");
   const tc = await getTranslations("Categories");
-  const sp = await searchParams;
-  const result = typeof sp.result === "string" ? sp.result : null;
+  const ts = await getTranslations("Status");
+  const { result } = await searchParams;
   const viewer = (await getViewer())!;
 
   const supabase = await createClient();
   const { data: x } = await supabase
     .from("tournaments")
-    .select("id, name, event_date, venue, status, approval_requested_at")
+    .select("status, approval_requested_at")
     .eq("id", id)
     .maybeSingle();
   if (!x) notFound();
@@ -98,21 +79,32 @@ export default async function ManageOverviewPage({
       timeStyle: "short",
     }).format(new Date(iso));
 
-  return (
-    <div className="flex flex-col gap-5">
-      {result && (
-        <ResultFlash
-          tone={OK.has(result) ? "success" : "error"}
-          message={
-            t.has(`results.${result}`)
-              ? t(`results.${result}`)
-              : t("results.error")
-          }
-        />
-      )}
+  const heading =
+    x.status === "live"
+      ? t("finish")
+      : x.status === "finished"
+        ? t("finishedHeading")
+        : t("nextStep");
 
-      <section className="flex flex-col gap-3 rounded-2xl bg-surface p-4">
-        <h2 className="text-body font-bold">{t("lifecycle")}</h2>
+  return (
+    <div className="flex flex-col gap-4">
+      <OrganiserResult result={result} />
+
+      <div className="flex flex-col gap-3">
+        <div className="flex items-center justify-between gap-3">
+          <StatusBadge status={x.status} />
+          <p className="text-label text-muted-foreground">
+            {t("entryCount", { count: entryCount ?? 0 })}
+          </p>
+        </div>
+        <StepTrack
+          steps={STEPS.map((step) => ts(step))}
+          current={STEPS.indexOf(x.status as (typeof STEPS)[number])}
+        />
+      </div>
+
+      <section className="flex flex-col gap-3 rounded-lg bg-surface p-4">
+        <h2 className="text-body font-bold">{heading}</h2>
         {x.status === "draft" && (
           <>
             <p className="text-label text-muted-foreground">
@@ -210,92 +202,7 @@ export default async function ManageOverviewPage({
             )}
           </div>
         )}
-        <p className="text-label text-muted-foreground">
-          {t("entryCount", { count: entryCount ?? 0 })}
-        </p>
       </section>
-
-      <Accordion title={t("details")}>
-        <DirtyForm
-          action={updateTournament}
-          className="flex flex-col gap-4 pt-1"
-        >
-          {hidden}
-          <Field label={t("name")} htmlFor="name">
-            <input
-              id="name"
-              name="name"
-              defaultValue={x.name}
-              required
-              maxLength={200}
-              className={fieldControlClass}
-            />
-          </Field>
-          <Field label={t("date")} htmlFor="date">
-            <input
-              id="date"
-              name="date"
-              type="date"
-              defaultValue={x.event_date}
-              required
-              className={fieldControlClass}
-            />
-          </Field>
-          <Field label={t("venue")} htmlFor="venue">
-            <input
-              id="venue"
-              name="venue"
-              defaultValue={x.venue ?? ""}
-              maxLength={200}
-              className={fieldControlClass}
-            />
-          </Field>
-        </DirtyForm>
-      </Accordion>
-
-      <Accordion title={t("duplicate")} subtitle={t("duplicateHint")}>
-        <form action={duplicateTournament} className="flex flex-col gap-4 pt-1">
-          {hidden}
-          <Field label={t("name")} htmlFor="dname">
-            <input
-              id="dname"
-              name="name"
-              defaultValue={`${x.name} (${t("copy")})`}
-              required
-              maxLength={200}
-              className={fieldControlClass}
-            />
-          </Field>
-          <Field label={t("date")} htmlFor="ddate">
-            <input
-              id="ddate"
-              name="date"
-              type="date"
-              defaultValue={x.event_date}
-              required
-              className={fieldControlClass}
-            />
-          </Field>
-          <input type="hidden" name="venue" value="" />
-          <SubmitButton variant="outline" size="touch">
-            {t("duplicateButton")}
-          </SubmitButton>
-        </form>
-      </Accordion>
-
-      {x.status === "draft" && (
-        <form
-          action={deleteTournament}
-          className="flex flex-col gap-3 rounded-2xl border-[1.5px] border-miss p-4"
-        >
-          {hidden}
-          <h2 className="text-body font-bold">{t("delete")}</h2>
-          {confirm("deleteConfirm")}
-          <SubmitButton variant="danger-outline" size="touch">
-            {t("deleteButton")}
-          </SubmitButton>
-        </form>
-      )}
     </div>
   );
 }

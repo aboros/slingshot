@@ -1,7 +1,6 @@
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { PageHeader } from "@/components/ds";
-import { StatusBadge } from "@/components/status-badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Link, redirect } from "@/i18n/navigation";
 import { requireViewer } from "@/lib/auth";
@@ -29,25 +28,33 @@ export default async function ManageLayout({
   )
     redirect({ href: `/tournaments/${id}`, locale });
   const t = await getTranslations("Organiser");
+  const ts = await getTranslations("Status");
 
   return (
     <div className="flex flex-col gap-4">
       <PageHeader
         className="px-0"
         title={tournament.name}
-        subtitle={t("manageSubtitle")}
-        trailing={<StatusBadge status={tournament.status} />}
+        subtitle={`${t("manageSubtitle")} · ${ts(
+          tournament.status as "draft" | "open" | "live" | "finished",
+        )}`}
       />
       <OrganiserTabs
         id={id}
         label={t("sections")}
-        items={[
-          { path: "", label: t("navOverview") },
-          { path: "/rules", label: t("navRules") },
-          { path: "/entries", label: t("navEntries") },
-          { path: "/scorers", label: t("navScorers") },
-          { path: "/shots", label: t("navShots") },
-          { path: "/audit", label: t("navAudit") },
+        statusLabel={t("navStatus")}
+        editLabel={t("navEdit")}
+        groups={[
+          [
+            { path: "/details", label: t("details") },
+            { path: "/rules", label: t("navRules") },
+            { path: "/entries", label: t("navEntries") },
+            { path: "/scorers", label: t("navScorers") },
+          ],
+          [
+            { path: "/shots", label: t("navShots") },
+            { path: "/audit", label: t("navAudit") },
+          ],
         ]}
       />
       {children}

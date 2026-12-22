@@ -138,3 +138,10 @@ export async function seedLiveTournament(
   }
   return { id: t.id, names, entries };
 }
+
+/** Organiser section tabs: pick an entry of the Edit drop button. */
+export async function openSection(page: Page, name: string) {
+  const tabs = page.getByRole("navigation", { name: "Tournament sections" });
+  await tabs.locator("summary").click();
+  await tabs.getByRole("link", { name, exact: true }).click();
+}

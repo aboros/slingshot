@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { createUser, service, signIn } from "./helpers";
+import { createUser, service, signIn, openSection } from "./helpers";
 
 const baseURL = "http://localhost:3000";
 const mobile = { baseURL, viewport: { width: 390, height: 844 } };
@@ -191,7 +191,7 @@ test("admin merge shows the direction, and linking a user who already has a play
   expect(stays!.legacy_id).toBe(legacy!.legacy_id);
 });
 
-test("organiser screens fit a phone: tabs scroll, no sideways overflow, 48px controls", async ({
+test("organiser screens fit a phone: no sideways overflow, 48px controls", async ({
   browser,
 }) => {
   const org = await createUser("e2e-phone-org4", { organiser: true });
@@ -203,6 +203,7 @@ test("organiser screens fit a phone: tabs scroll, no sideways overflow, 48px con
   await signIn(page, org.email);
   for (const path of [
     "",
+    "/details",
     "/rules",
     "/entries",
     "/scorers",
@@ -217,8 +218,63 @@ test("organiser screens fit a phone: tabs scroll, no sideways overflow, 48px con
       await page.evaluate(() => document.body.scrollWidth > window.innerWidth),
     ).toBe(false);
   }
-  const tab = page.getByRole("link", { name: "Overview" });
-  expect((await tab.boundingBox())!.height).toBeGreaterThanOrEqual(48);
+  const tabs = page.getByRole("navigation", { name: "Tournament sections" });
+  const status = tabs.getByRole("link", { name: "Status", exact: true });
+  expect((await status.boundingBox())!.height).toBeGreaterThanOrEqual(48);
+  expect(
+    (await tabs.locator("summary").boundingBox())!.height,
+  ).toBeGreaterThanOrEqual(48);
+});
+
+test("Status and Details tabs: Edit menu, save, duplicate and delete", async ({
+  browser,
+}) => {
+  const org = await createUser("e2e-details-org", { organiser: true });
+  const name = `Details Cup ${crypto.randomUUID().slice(0, 6)}`;
+  const id = await newDraft(org.id, name);
+  const page = await (await browser.newContext(mobile)).newPage();
+  await signIn(page, org.email);
+  await page.goto(`/en/organiser/${id}`);
+  await expect(page.locator('[aria-current="step"]')).toHaveText("Draft");
+
+  // The Edit button lists the sections and takes the name of the current one.
+  const tabs = page.getByRole("navigation", { name: "Tournament sections" });
+  const trigger = tabs.locator("summary");
+  await expect(trigger).toHaveText("Edit");
+  await trigger.click();
+  await page.keyboard.press("Escape");
+  await expect(tabs.getByRole("link", { name: "Details" })).toBeHidden();
+  await openSection(page, "Details");
+  await expect(page).toHaveURL(new RegExp(`/organiser/${id}/details$`));
+  await expect(trigger).toHaveText("Details");
+  await expect(tabs.getByRole("link", { name: "Rules" })).toBeHidden();
+
+  // Saving stays on Details.
+  await page.getByLabel("Venue").fill("Main field");
+  await page.getByRole("button", { name: "Save" }).click();
+  await expect(page.getByText("Saved.", { exact: true })).toBeVisible();
+  await expect(page).toHaveURL(/\/details/);
+
+  await page.getByRole("link", { name: /Manage status/ }).click();
+  await expect(page).toHaveURL(new RegExp(`/organiser/${id}$`));
+
+  // Duplicate from its sheet, then delete the copy (a Draft).
+  await page.goto(`/en/organiser/${id}/details`);
+  await page.getByRole("button", { name: "Duplicate" }).click();
+  await page
+    .getByRole("dialog", { name: "Duplicate tournament" })
+    .getByRole("button", { name: "Duplicate" })
+    .click();
+  await expect(page.getByText(/Tournament duplicated/)).toBeVisible();
+  await openSection(page, "Details");
+  await expect(page.getByRole("textbox", { name: "Name" })).toHaveValue(
+    `${name} (copy)`,
+  );
+  await page.getByRole("button", { name: "Delete", exact: true }).click();
+  const sheet = page.getByRole("dialog", { name: "Delete tournament" });
+  await sheet.locator("label", { hasText: /I understand/ }).click();
+  await sheet.getByRole("button", { name: "Delete tournament" }).click();
+  await expect(page).toHaveURL(/\/organiser(\?|$)/);
 });
 
 test("admin player searches find a name in any word order, without accents", async ({
