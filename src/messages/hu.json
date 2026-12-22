@@ -666,6 +666,12 @@
       "guest_has_entries": "A vendég be van nevezve egy versenyre, nem törölhető. Kérj meg egy admint az összevonásra.",
       "player_has_account": "A fiókkal rendelkező játékos nem vendég.",
       "player_not_found": "A vendég már nem létezik."
-    }
+    },
+    "titleAll": "Összes vendég",
+    "subtitleAll": "{n, plural, one {# vendég} other {# vendég}}",
+    "searchAll": "Keresés az összes vendég között",
+    "filterMine": "Az enyéim",
+    "ownerBy": "Tulajdonos: {name}",
+    "ownerNoneShort": "Nincs tulajdonos"
   }
 }

@@ -666,6 +666,12 @@
       "guest_has_entries": "The guest is entered in a tournament and cannot be removed. Ask an admin to merge them instead.",
       "player_has_account": "A player with an account is not a guest.",
       "player_not_found": "The guest no longer exists."
-    }
+    },
+    "titleAll": "All guests",
+    "subtitleAll": "{n, plural, one {# guest} other {# guests}}",
+    "searchAll": "Search all guests",
+    "filterMine": "Mine",
+    "ownerBy": "Owner: {name}",
+    "ownerNoneShort": "No owner"
   }
 }

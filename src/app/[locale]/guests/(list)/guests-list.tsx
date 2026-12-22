@@ -14,22 +14,34 @@ export type GuestRow = {
   countryName: string | null;
   isChild: boolean;
   tournaments: number;
+  /** The viewer owns this guest. */
+  mine: boolean;
+  /** Owner's name (admins only; null when unknown or none). */
+  ownerName: string | null;
 };
 
 /**
  * My guests: search (the same name rule as everywhere, in the browser) and an
  * All / Not entered yet filter. A guest with no entries can be removed.
  */
-export function GuestsList({ rows }: { rows: GuestRow[] }) {
+export function GuestsList({
+  rows,
+  isAdmin = false,
+}: {
+  rows: GuestRow[];
+  isAdmin?: boolean;
+}) {
   const t = useTranslations("Guests");
   const [query, setQuery] = useState("");
   const [notEntered, setNotEntered] = useState(false);
+  const [mineOnly, setMineOnly] = useState(false);
   const prepared = useMemo(
     () => rows.map((r) => ({ row: r, key: normalizeName(r.name) })),
     [rows],
   );
   const words = queryWords(query);
   const shown = prepared
+    .filter((p) => !mineOnly || p.row.mine)
     .filter((p) => !notEntered || p.row.tournaments === 0)
     .filter((p) => words.length === 0 || matchesPrepared(words, p.key))
     .map((p) => p.row);
@@ -51,8 +63,8 @@ export function GuestsList({ rows }: { rows: GuestRow[] }) {
       <SearchField
         value={query}
         onChange={(e) => setQuery(e.target.value)}
-        placeholder={t("search")}
-        aria-label={t("search")}
+        placeholder={isAdmin ? t("searchAll") : t("search")}
+        aria-label={isAdmin ? t("searchAll") : t("search")}
         autoComplete="off"
       />
       <div className="flex flex-wrap gap-2">
@@ -62,6 +74,11 @@ export function GuestsList({ rows }: { rows: GuestRow[] }) {
         <Chip selected={notEntered} onClick={() => setNotEntered(true)}>
           {t("filterNotEntered")}
         </Chip>
+        {isAdmin && (
+          <Chip selected={mineOnly} onClick={() => setMineOnly((v) => !v)}>
+            {t("filterMine")}
+          </Chip>
+        )}
       </div>
       {shown.length === 0 ? (
         <p role="status" className="text-body text-muted-foreground">
@@ -84,6 +101,13 @@ export function GuestsList({ rows }: { rows: GuestRow[] }) {
                 <span className="text-label text-muted-foreground">
                   {[
                     g.countryName,
+                    isAdmin
+                      ? g.mine
+                        ? t("ownerYou")
+                        : g.ownerName
+                          ? t("ownerBy", { name: g.ownerName })
+                          : t("ownerNoneShort")
+                      : null,
                     g.tournaments === 0
                       ? t("notEntered")
                       : t("tournamentsN", { n: g.tournaments }),
