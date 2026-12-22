@@ -100,9 +100,18 @@ This is a logical model, not final SQL. The implementer designs the real schema,
   - **country** (optional).
   - **private note** (optional, visible only to organisers and admins): lets organisers tell apart guests who share a first name (assumption A16). Never shown publicly.
   - optional `user_id`, optional `legacy_id` (the old `id-N`), and an `is_child` flag.
+  - **owner** (guests only; an organiser or admin; see "Guest ownership" below).
 - **Guest players** have no account. They are created by organisers or by the importer. All guest fields other than the display name are optional, so that children can be entered under a first name or a nickname. When a user signs up, a player is created and linked to them unless an admin links an existing player.
 - **`is_child`:** set automatically when a player is added to a Kids category (assumption A12). A player with `is_child` set cannot be linked to a user account, and has no public shooter page. Only an admin can clear the flag.
-- **Merge/claim:** an admin can link a guest player to a user, or merge two players. All entries of the guest then belong to the resulting player. If both already have an entry in the same category of the same tournament, the admin must resolve the conflict; the system must never silently drop data.
+- **Guest ownership.** A guest is owned by the organiser or admin who first created it. Ownership drives who can see, pick, edit and remove it (issue #47):
+  - **Pick:** an organiser can pick account players, their own guests, and guests already entered in a tournament they organise. Admins see all guests.
+  - **Edit:** the owner and admins edit a guest (name, country). Another organiser who re-uses a guest can use it in their tournaments but sees it read-only and is told to ask the owner or an admin.
+  - **Transfer:** only an admin changes the owner, to any organiser or admin (also to give an owner to a guest that has none). The previous owner loses edit rights; past entries and results do not change.
+  - **Existing guests:** imported and earlier guests get an owner from the record of who created them where known, otherwise none. A guest with no owner is visible to admins and to organisers of tournaments it is entered in, and only admins can edit it.
+  - **Children:** ownership never widens visibility. Children stay unlinked from accounts and unlisted publicly. The owner sees their child guests in "My guests" with a Child badge.
+  - **Remove:** the owner or an admin can remove a guest only while it has no entries; otherwise an admin merges it into another player.
+  - **Who can own:** only organisers and admins. Accounts never own anything.
+- **Merge/claim:** an admin can link a guest player to a user, or merge two players. All entries of the guest then belong to the resulting player. If both already have an entry in the same category of the same tournament, the admin must resolve the conflict; the system must never silently drop data. **Ownership in a merge:** the player that is removed loses its ownership; the player that stays keeps its own owner (an account has none, a guest keeps its owner). Linking a guest to an account clears its owner. The merge confirmation states this.
 
 ### 4.2 Tournaments
 
@@ -165,7 +174,10 @@ For each entry: points, hits, shots, rounds finished, hit rate, rank. Computed b
 | Approve Draft → Open | | | | | ✓ |
 | Edit any tournament, reopen Finished, correct scores | | | | | ✓ |
 | Manage users and roles | | | | | ✓ |
-| Manage the player database, merge/claim players | | | | | ✓ |
+| Manage the player database, merge/claim players, transfer guest ownership | | | | | ✓ |
+| Create guests; pick own guests, account players and guests entered in own tournaments | | | | ✓ | ✓ |
+| Edit or remove (no entries) a guest the user owns | | | | ✓ | ✓ |
+| Edit or remove any guest | | | | | ✓ |
 
 \* An organiser can score in their own tournaments without a separate assignment.
 
@@ -265,7 +277,7 @@ Starting defaults, taken from the old app: points 3 cm = 15, 4 = 10, 5 = 8, 6 = 
 ### 8.7 Sign-up and entries (Must)
 
 - A signed-in shooter can sign up for an Open tournament by choosing one or more of its categories (Kids excluded). Each category gives one entry. Sign-up can be withdrawn until the tournament goes Live.
-- Organisers can add and remove entries in Draft and Open. They can pick existing players from the player database, or create **guest players** on the spot. A guest needs only a **display name**; country and private note are optional. Adding a player to a Kids category sets `is_child`.
+- Organisers can add and remove entries in Draft and Open. They can pick the existing players they are allowed to pick (section 4.1, "Guest ownership"), or create **guest players** on the spot; the creator becomes the guest's owner. A guest needs only a **display name**; country and private note are optional. Adding a player to a Kids category sets `is_child`.
 - When picking an existing player, show country, the private note and past tournaments (organisers and admins only), so guests with the same first name can be told apart.
 - At most one entry per (player, category). Exclusive-category rules are not checked.
 - **Once the organiser clicks Start (Live), nobody can add entries, including admins.**
@@ -273,7 +285,7 @@ Starting defaults, taken from the old app: points 3 cm = 15, 4 = 10, 5 = 8, 6 = 
 ### 8.8 Player database and admin (Must)
 
 - Admin screen for users: list, search, grant or revoke `admin` and `organiser`.
-- Admin screen for players: list, search, create, edit (display name, country, private note), merge duplicates, link a player to a user (claim), clear `is_child`. Deleting a player who has entries is not allowed. Merge instead.
+- Admin screen for players: list (with each guest's owner; filters All, Guests, No owner), search, create, edit (display name, country, private note), transfer a guest's owner, merge duplicates, link a player to a user (claim), clear `is_child`. Deleting a player who has entries is not allowed. Merge instead.
 - Players from the old app are migrated by the importer (section 10).
 
 ### 8.9 Profiles and public pages (Must)
@@ -360,7 +372,7 @@ Decisions the owner approved together with this document. They are written into 
 
 | # | Assumption |
 |---|---|
-| A16 | A guest player has one required field, the display name. Country is optional. There is an optional **private note** (organisers and admins only) so that guests sharing a first name can be told apart. The note can be left empty. |
+| A16 | A guest player has one required field, the display name. Country is optional. There is an optional **private note** (organisers and admins only) so that guests sharing a first name can be told apart. The note can be left empty. A guest is owned by the organiser or admin who created it (section 4.1, issue #47); organisers get a "My guests" screen listing the guests they own. |
 | A17 | The importer gives children placeholder names unless an admin supplies a name mapping, instead of importing the old full names as they are. |
 
 ## 14. Open questions

@@ -18,7 +18,8 @@
     "wsa": "Žebříček WSA",
     "menu": "Nabídka",
     "close": "Zavřít",
-    "admin": "Admin"
+    "admin": "Admin",
+    "myGuests": "Moji hosté"
   },
   "Home": {
     "signedInAs": "Přihlášen jako {email}",
@@ -116,7 +117,8 @@
       "saved": "Hráč byl uložen.",
       "childCleared": "Příznak dítěte byl zrušen.",
       "linked": "Hráč byl propojen s uživatelem.",
-      "merged": "Hráči byli sloučeni."
+      "merged": "Hráči byli sloučeni.",
+      "transferred": "Vlastnictví předáno."
     },
     "errors": {
       "error": "Akce se nezdařila. Zkus to znovu.",
@@ -130,7 +132,9 @@
       "merge_source_has_account": "Hráče s účtem nelze sloučit do jiného. Sluč raději hosta s majitelem účtu.",
       "merge_same_player": "Vyber jiného hráče.",
       "merge_conflict": "Oba hráči mají přihlášku ve stejné kategorii stejného turnaje.",
-      "confirmNeeded": "Pro sloučení zaškrtni potvrzení."
+      "confirmNeeded": "Pro sloučení zaškrtni potvrzení.",
+      "owner_not_organiser": "Hosty mohou vlastnit jen pořadatelé a admini.",
+      "player_has_account": "Hráč s účtem nemá vlastníka."
     },
     "clearChildTitle": "Příznak dítěte",
     "clearChildHint": "Zruš jej jen tehdy, když byl hráč označen jako dítě omylem.",
@@ -162,7 +166,32 @@
     "existingPlayer": "EXISTUJÍCÍ HRÁČ",
     "linkConflictTitle": "Tento uživatel už má hráče",
     "linkConflictBody": "Propojení není možné. Sloučte hosta se stávajícím hráčem.",
-    "mergeIntoIt": "Sloučit tento záznam s ním"
+    "mergeIntoIt": "Sloučit tento záznam s ním",
+    "filterAll": "Všichni",
+    "filterGuests": "Hosté",
+    "filterNoOwner": "Bez vlastníka",
+    "guest": "Host",
+    "owner": "Vlastník: {name}",
+    "ownerUnknown": "neznámý",
+    "noOwner": "Bez vlastníka",
+    "noOwnerImported": "Bez vlastníka (importováno)",
+    "noOwnerShort": "bez vlastníka",
+    "ownerShort": "vlastník {name}",
+    "childrenNote": "Děti zůstávají nepropojené s účty a veřejně nevypsané. Vlastník dítě nikdy neodkryje.",
+    "ownerLabel": "Vlastník",
+    "transferLink": "Předat vlastnictví",
+    "transferTitle": "Předat vlastnictví",
+    "currentOwner": "Současný vlastník",
+    "transferTo": "Předat komu",
+    "transferHint": "Hosta mohou vlastnit jen pořadatelé a admini. Dřívější přihlášky a výsledky se nemění.",
+    "transferChoose": "Vyber pořadatele nebo admina",
+    "roleAdmin": "admin",
+    "roleOrganiser": "pořadatel",
+    "transferUnderstand": "{name} ztrácí právo upravovat tohoto hosta",
+    "transferUnderstandNone": "Rozumím, že nový vlastník může hosta upravovat",
+    "transferButton": "Předat",
+    "mergeOwnerAccount": "Vlastnictví: hráč, který zůstane, je účet, takže nemá vlastníka. {name} po sloučení nemá na hráči žádná práva. Pokud zůstává host, ponechá si svého vlastníka.",
+    "mergeOwnerGuest": "Vlastnictví: odebraný hráč ({removed}) ztrácí vlastníka. Hráč, který zůstane, si ponechá svého ({kept})."
   },
   "Status": {
     "draft": "Koncept",
@@ -407,7 +436,15 @@
     "createRowAction": "Vytvořit nového hráče",
     "backToMatches": "Zpět na {n, plural, one {# shodu} few {# shody} other {# shod}} pro „{query}”",
     "nameHintPrefilled": "Předvyplněno z vyhledávání. Veřejně vidět v žebříčcích a výsledcích.",
-    "createAndAdd": "Vytvořit a přidat do {category}"
+    "createAndAdd": "Vytvořit a přidat do {category}",
+    "filterAll": "Všichni",
+    "filterMine": "Moji hosté",
+    "kindGuest": "Host",
+    "kindAccount": "Účet",
+    "yourGuest": "Tvůj host",
+    "guestOf": "Host: {name}",
+    "guestOfOther": "Host jiného pořadatele",
+    "ownershipHint": "Hosté jiných pořadatelů se tu objeví, až když jsou přihlášeni do některého z tvých turnajů."
   },
   "Score": {
     "title": "Bodování",
@@ -583,5 +620,52 @@
     "errorTitle": "Něco se pokazilo",
     "errorText": "Stránku se nepodařilo načíst. Zkus to znovu.",
     "retry": "Zkusit znovu"
+  },
+  "Guests": {
+    "title": "Moji hosté",
+    "subtitle": "{n, plural, one {# host, kterého vlastníš} few {# hosté, které vlastníš} other {# hostů, které vlastníš}}",
+    "search": "Hledat mezi svými hosty",
+    "filterAll": "Všichni",
+    "filterNotEntered": "Ještě nepřihlášení",
+    "none": "Nenalezen žádný host.",
+    "notEntered": "ještě nepřihlášen",
+    "tournamentsN": "{n, plural, one {# turnaj} few {# turnaje} other {# turnajů}}",
+    "child": "Dítě",
+    "canRemove": "Lze odebrat",
+    "emptyTitle": "Zatím žádní hosté",
+    "emptyBody": "Hosté, které vytvoříš při přidávání hráčů do turnaje, se zobrazí tady a můžeš je upravovat.",
+    "emptyAction": "Moje turnaje",
+    "back": "Moji hosté",
+    "kindGuest": "Host",
+    "ownerLabel": "Vlastník",
+    "ownerYou": "Ty",
+    "ownerOther": "Jiný pořadatel",
+    "ownerNone": "Bez vlastníka (importováno)",
+    "ownerCanEdit": "Tohoto hosta můžeš upravovat. Ostatní pořadatelé ho mohou vybrat, až když je přihlášen do některého z jejich turnajů, a upravovat ho nemohou.",
+    "adminCanEdit": "Jako admin můžeš tohoto hosta upravovat.",
+    "ownerReadOnly": "Tohoto hosta můžeš používat ve svých turnajích. Údaje může upravovat jen vlastník a admini.",
+    "name": "Jméno",
+    "country": "Země",
+    "countryNone": "Nezadáno",
+    "enteredIn": "Přihlášen do",
+    "yours": "tvůj",
+    "save": "Uložit",
+    "askOwner": "Překlep? Požádej {name} nebo admina o opravu.",
+    "askAdmin": "Překlep? Požádej admina o opravu.",
+    "removeBlocked": "Tohoto hosta nelze odebrat, protože je přihlášen do {n, plural, one {# turnaje} few {# turnajů} other {# turnajů}}. Požádej admina, aby ho sloučil s jiným hráčem.",
+    "remove": "Odebrat hosta",
+    "removeConfirm": "Rozumím, že host bude odebrán natrvalo.",
+    "adminPage": "Otevřít v Admin → Hráči",
+    "results": {
+      "saved": "Host uložen.",
+      "removed": "Host odebrán.",
+      "invalid": "Zkontroluj pole: jméno je povinné.",
+      "error": "Akce se nezdařila. Zkus to znovu.",
+      "forbidden": "Může to udělat jen vlastník nebo admin.",
+      "confirmNeeded": "Pro odebrání zaškrtni potvrzení.",
+      "guest_has_entries": "Host je přihlášen do turnaje a nelze ho odebrat. Požádej admina o sloučení.",
+      "player_has_account": "Hráč s účtem není host.",
+      "player_not_found": "Host už neexistuje."
+    }
   }
 }

@@ -30,6 +30,11 @@ export async function SiteHeader() {
       label: tn("organiser"),
       show: !!(viewer?.isOrganiser || viewer?.isAdmin),
     },
+    {
+      href: "/guests",
+      label: tn("myGuests"),
+      show: !!(viewer?.isOrganiser || viewer?.isAdmin),
+    },
     { href: "/wsa", label: tn("wsa"), show: true },
     { href: "/score", label: tn("score"), show: canScore },
     { href: "/profile", label: tn("profile"), show: !!viewer },

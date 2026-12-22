@@ -92,8 +92,8 @@ test("add an existing player: search while typing, keyboard Enter adds, entered 
     is_wsa: false,
   });
   await service.from("players").insert([
-    { display_name: `Kovács Péter ${suffix}`, country: "HU" },
-    { display_name: `Kovács Anna ${suffix}`, country: "HU" },
+    { display_name: `Kovács Péter ${suffix}`, country: "HU", owner_id: org.id },
+    { display_name: `Kovács Anna ${suffix}`, country: "HU", owner_id: org.id },
   ]);
   const page = await (await browser.newContext(mobile)).newPage();
   await signIn(page, org.email);

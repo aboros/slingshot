@@ -21,6 +21,7 @@ import {
   removeEntryAction,
   type EntryResult,
   type EntryRow as Entry,
+  type PlayerNames,
   type PlayerName,
 } from "../../actions";
 import { isAddParam } from "./add-param";
@@ -76,7 +77,7 @@ export function EntriesView({
   const [creating, setCreating] = useState<{ matches: number } | null>(null);
   const [entries, setEntries] = useState(initialEntries);
   const [message, setMessage] = useState<Message | null>(null);
-  const [names, setNames] = useState<PlayerName[] | null>(null);
+  const [names, setNames] = useState<PlayerNames | null>(null);
   const [namesFailed, setNamesFailed] = useState(false);
   // True once this screen pushed a history entry for the sheet.
   const pushed = useRef(false);
@@ -118,11 +119,13 @@ export function EntriesView({
   const players = useMemo<PreparedPlayer[] | null>(
     () =>
       names &&
-      names.map(([id, name, country, child]) => ({
+      names.names.map(([id, name, country, child, owner, account]) => ({
         id,
         name,
         country: country || null,
         isChild: child === 1,
+        ownerId: owner || null,
+        isAccount: account === 1,
         key: normalizeName(name),
       })),
     [names],
@@ -226,7 +229,20 @@ export function EntriesView({
       // The new guest is searchable at once, without reloading the names.
       setNames(
         (n) =>
-          n && [...n, [e.playerId, e.name, e.country ?? "", 0] as PlayerName],
+          n && {
+            ...n,
+            names: [
+              ...n.names,
+              [
+                e.playerId,
+                e.name,
+                e.country ?? "",
+                0,
+                n.viewerId,
+                0,
+              ] as PlayerName,
+            ],
+          },
       );
       // Back to an empty search, ready for the next player.
       setQuery("");
@@ -385,6 +401,9 @@ export function EntriesView({
               loadFailed={namesFailed}
               entered={enteredIds}
               countryName={countryName}
+              viewerId={names?.viewerId ?? ""}
+              isAdmin={names?.isAdmin ?? false}
+              ownerNames={names?.owners ?? {}}
               query={query}
               onQueryChange={setQuery}
               onAdd={addExisting}

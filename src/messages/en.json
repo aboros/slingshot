@@ -18,7 +18,8 @@
     "wsa": "WSA ranking",
     "menu": "Menu",
     "close": "Close",
-    "admin": "Admin"
+    "admin": "Admin",
+    "myGuests": "My guests"
   },
   "Home": {
     "signedInAs": "Signed in as {email}",
@@ -116,7 +117,8 @@
       "saved": "Player saved.",
       "childCleared": "Child flag cleared.",
       "linked": "Player linked to the user.",
-      "merged": "Players merged."
+      "merged": "Players merged.",
+      "transferred": "Ownership transferred."
     },
     "errors": {
       "error": "The action failed. Please try again.",
@@ -130,7 +132,9 @@
       "merge_source_has_account": "A player with an account cannot be merged into another. Merge the guest into the account holder instead.",
       "merge_same_player": "Choose a different player.",
       "merge_conflict": "Both players have an entry in the same category of the same tournament.",
-      "confirmNeeded": "Tick the confirmation box to merge."
+      "confirmNeeded": "Tick the confirmation box to merge.",
+      "owner_not_organiser": "Only organisers and admins can own guests.",
+      "player_has_account": "A player with an account has no owner."
     },
     "clearChildTitle": "Child flag",
     "clearChildHint": "Only clear this if the player was marked as a child by mistake.",
@@ -162,7 +166,32 @@
     "existingPlayer": "EXISTING PLAYER",
     "linkConflictTitle": "This user already has a player",
     "linkConflictBody": "Linking is not possible. Merge the guest into the existing player instead.",
-    "mergeIntoIt": "Merge this record into it"
+    "mergeIntoIt": "Merge this record into it",
+    "filterAll": "All",
+    "filterGuests": "Guests",
+    "filterNoOwner": "No owner",
+    "guest": "Guest",
+    "owner": "Owner: {name}",
+    "ownerUnknown": "unknown",
+    "noOwner": "No owner",
+    "noOwnerImported": "No owner (imported)",
+    "noOwnerShort": "no owner",
+    "ownerShort": "owner {name}",
+    "childrenNote": "Children stay unlinked and unlisted publicly. An owner never makes a child visible.",
+    "ownerLabel": "Owner",
+    "transferLink": "Transfer ownership",
+    "transferTitle": "Transfer ownership",
+    "currentOwner": "Current owner",
+    "transferTo": "Transfer to",
+    "transferHint": "Only organisers and admins can own a guest. Past entries and results do not change.",
+    "transferChoose": "Choose an organiser or admin",
+    "roleAdmin": "admin",
+    "roleOrganiser": "organiser",
+    "transferUnderstand": "{name} loses edit rights on this guest",
+    "transferUnderstandNone": "I understand the new owner can edit this guest",
+    "transferButton": "Transfer",
+    "mergeOwnerAccount": "Ownership: the player that stays is an account, so it has no owner. {name} keeps no rights on this player after the merge. If the one that stays is a guest, it keeps its own owner.",
+    "mergeOwnerGuest": "Ownership: the removed player ({removed}) loses its ownership. The player that stays keeps its own owner ({kept})."
   },
   "Status": {
     "draft": "Draft",
@@ -407,7 +436,15 @@
     "createRowAction": "Create a new player",
     "backToMatches": "Back to {n, plural, one {# match} other {# matches}} for “{query}”",
     "nameHintPrefilled": "Prefilled from your search. Shown publicly on leaderboards and results.",
-    "createAndAdd": "Create and add to {category}"
+    "createAndAdd": "Create and add to {category}",
+    "filterAll": "All",
+    "filterMine": "My guests",
+    "kindGuest": "Guest",
+    "kindAccount": "Account",
+    "yourGuest": "Your guest",
+    "guestOf": "Guest of {name}",
+    "guestOfOther": "Another organiser's guest",
+    "ownershipHint": "Guests created by other organisers appear here only after they were entered in one of your tournaments."
   },
   "Score": {
     "title": "Scoring",
@@ -583,5 +620,52 @@
     "errorTitle": "Something went wrong",
     "errorText": "The page could not be loaded. Please try again.",
     "retry": "Try again"
+  },
+  "Guests": {
+    "title": "My guests",
+    "subtitle": "{n, plural, one {# guest you own} other {# guests you own}}",
+    "search": "Search your guests",
+    "filterAll": "All",
+    "filterNotEntered": "Not entered yet",
+    "none": "No guests found.",
+    "notEntered": "not entered yet",
+    "tournamentsN": "{n, plural, one {# tournament} other {# tournaments}}",
+    "child": "Child",
+    "canRemove": "Can remove",
+    "emptyTitle": "No guests yet",
+    "emptyBody": "Guests you create while adding players to a tournament appear here, and you can edit them.",
+    "emptyAction": "Go to my tournaments",
+    "back": "My guests",
+    "kindGuest": "Guest",
+    "ownerLabel": "Owner",
+    "ownerYou": "You",
+    "ownerOther": "Another organiser",
+    "ownerNone": "No owner (imported)",
+    "ownerCanEdit": "You can edit this guest. Other organisers can pick them only after they were entered in one of their tournaments, and cannot edit them.",
+    "adminCanEdit": "As an admin you can edit this guest.",
+    "ownerReadOnly": "You can use this guest in your tournaments. Only the owner and admins can edit the details.",
+    "name": "Name",
+    "country": "Country",
+    "countryNone": "Not set",
+    "enteredIn": "Entered in",
+    "yours": "yours",
+    "save": "Save",
+    "askOwner": "Spelling mistake? Ask {name} or an admin to correct it.",
+    "askAdmin": "Spelling mistake? Ask an admin to correct it.",
+    "removeBlocked": "This guest cannot be removed because they are entered in {n, plural, one {# tournament} other {# tournaments}}. Ask an admin to merge them into another player instead.",
+    "remove": "Remove guest",
+    "removeConfirm": "I understand the guest is removed for good.",
+    "adminPage": "Open in Admin → Players",
+    "results": {
+      "saved": "Guest saved.",
+      "removed": "Guest removed.",
+      "invalid": "Check the fields: the name is required.",
+      "error": "The action failed. Please try again.",
+      "forbidden": "Only the owner or an admin can do this.",
+      "confirmNeeded": "Tick the confirmation box to remove.",
+      "guest_has_entries": "The guest is entered in a tournament and cannot be removed. Ask an admin to merge them instead.",
+      "player_has_account": "A player with an account is not a guest.",
+      "player_not_found": "The guest no longer exists."
+    }
   }
 }

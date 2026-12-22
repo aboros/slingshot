@@ -28,8 +28,12 @@ async function seed(ownerId: string) {
     .from("categories")
     .insert({ tournament_id: t!.id, kind: "kids", position: 1 });
   await service.from("players").insert([
-    { display_name: `Kovács Péter ${suffix}`, country: "HU" },
-    { display_name: `Kovács Anna ${suffix}`, country: "HU" },
+    {
+      display_name: `Kovács Péter ${suffix}`,
+      country: "HU",
+      owner_id: ownerId,
+    },
+    { display_name: `Kovács Anna ${suffix}`, country: "HU", owner_id: ownerId },
   ]);
   return { id: t!.id as string, menId: men!.id as string, suffix };
 }

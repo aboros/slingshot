@@ -244,6 +244,7 @@ export type Database = {
           id: string;
           is_child: boolean;
           legacy_id: string | null;
+          owner_id: string | null;
           search_name: string | null;
           updated_at: string;
           user_id: string | null;
@@ -257,6 +258,7 @@ export type Database = {
           id?: string;
           is_child?: boolean;
           legacy_id?: string | null;
+          owner_id?: string | null;
           search_name?: never;
           updated_at?: string;
           user_id?: string | null;
@@ -269,6 +271,7 @@ export type Database = {
           id?: string;
           is_child?: boolean;
           legacy_id?: string | null;
+          owner_id?: string | null;
           search_name?: never;
           updated_at?: string;
           user_id?: string | null;
@@ -706,7 +709,43 @@ export type Database = {
           id: string;
         }[];
       };
+      guest_entry_counts: {
+        Args: { p_ids: string[] };
+        Returns: {
+          entries: number;
+          player_id: string;
+          tournaments: number;
+        }[];
+      };
+      guest_owner_names: {
+        Args: { p_ids: string[] };
+        Returns: {
+          display_name: string;
+          id: string;
+        }[];
+      };
+      guest_tournaments: {
+        Args: { p_player: string };
+        Returns: {
+          category: string;
+          event_date: string;
+          name: string;
+          owner_id: string;
+          status: Database["public"]["Enums"]["tournament_status"];
+          tournament_id: string;
+        }[];
+      };
       import_tournament: { Args: { payload: Json }; Returns: Json };
+      list_staff: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          display_name: string;
+          email: string;
+          id: string;
+          is_admin: boolean;
+          is_organiser: boolean;
+        }[];
+      };
       merge_conflicts: {
         Args: { p_source: string; p_target: string };
         Returns: {
@@ -720,6 +759,18 @@ export type Database = {
         Args: { p_source: string; p_target: string };
         Returns: undefined;
       };
+      pickable_players: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          country: string;
+          display_name: string;
+          id: string;
+          is_account: boolean;
+          is_child: boolean;
+          owner_id: string;
+        }[];
+      };
+      remove_guest: { Args: { p_player: string }; Returns: undefined };
       request_approval: {
         Args: { p_requested?: boolean; p_tournament: string };
         Returns: undefined;
@@ -740,6 +791,7 @@ export type Database = {
       search_players: {
         Args: {
           p_exclude?: string;
+          p_filter?: string;
           p_limit?: number;
           p_offset?: number;
           p_query: string;
@@ -750,6 +802,7 @@ export type Database = {
           id: string;
           is_child: boolean;
           legacy_id: string;
+          owner_id: string;
           user_id: string;
         }[];
       };
@@ -770,6 +823,10 @@ export type Database = {
           display_name: string;
           user_id: string;
         }[];
+      };
+      transfer_guest_owner: {
+        Args: { p_new_owner: string; p_player: string };
+        Returns: undefined;
       };
     };
     Enums: {

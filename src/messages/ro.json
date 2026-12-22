@@ -18,7 +18,8 @@
     "wsa": "Clasament WSA",
     "menu": "Meniu",
     "close": "Închide",
-    "admin": "Admin"
+    "admin": "Admin",
+    "myGuests": "Invitații mei"
   },
   "Home": {
     "signedInAs": "Autentificat ca {email}",
@@ -116,7 +117,8 @@
       "saved": "Jucătorul a fost salvat.",
       "childCleared": "Marcajul de copil a fost eliminat.",
       "linked": "Jucătorul a fost legat de utilizator.",
-      "merged": "Jucătorii au fost uniți."
+      "merged": "Jucătorii au fost uniți.",
+      "transferred": "Proprietate transferată."
     },
     "errors": {
       "error": "Acțiunea a eșuat. Încearcă din nou.",
@@ -130,7 +132,9 @@
       "merge_source_has_account": "Un jucător cu cont nu poate fi unit în altul. Unește invitatul cu titularul contului.",
       "merge_same_player": "Alege alt jucător.",
       "merge_conflict": "Ambii jucători au o înscriere în aceeași categorie a aceluiași turneu.",
-      "confirmNeeded": "Bifează confirmarea pentru a uni."
+      "confirmNeeded": "Bifează confirmarea pentru a uni.",
+      "owner_not_organiser": "Doar organizatorii și adminii pot deține invitați.",
+      "player_has_account": "Un jucător cu cont nu are proprietar."
     },
     "clearChildTitle": "Marcaj de copil",
     "clearChildHint": "Elimină-l doar dacă jucătorul a fost marcat din greșeală ca fiind copil.",
@@ -162,7 +166,32 @@
     "existingPlayer": "JUCĂTOR EXISTENT",
     "linkConflictTitle": "Acest utilizator are deja un jucător",
     "linkConflictBody": "Legarea nu este posibilă. Îmbină invitatul cu jucătorul existent.",
-    "mergeIntoIt": "Îmbină această înregistrare cu el"
+    "mergeIntoIt": "Îmbină această înregistrare cu el",
+    "filterAll": "Toți",
+    "filterGuests": "Invitați",
+    "filterNoOwner": "Fără proprietar",
+    "guest": "Invitat",
+    "owner": "Proprietar: {name}",
+    "ownerUnknown": "necunoscut",
+    "noOwner": "Fără proprietar",
+    "noOwnerImported": "Fără proprietar (importat)",
+    "noOwnerShort": "fără proprietar",
+    "ownerShort": "proprietar {name}",
+    "childrenNote": "Copiii rămân fără cont și nelistați public. Un proprietar nu face niciodată vizibil un copil.",
+    "ownerLabel": "Proprietar",
+    "transferLink": "Transferă proprietatea",
+    "transferTitle": "Transferă proprietatea",
+    "currentOwner": "Proprietar actual",
+    "transferTo": "Transferă către",
+    "transferHint": "Doar organizatorii și adminii pot deține un invitat. Înscrierile și rezultatele trecute nu se schimbă.",
+    "transferChoose": "Alege un organizator sau un admin",
+    "roleAdmin": "admin",
+    "roleOrganiser": "organizator",
+    "transferUnderstand": "{name} pierde dreptul de a edita acest invitat",
+    "transferUnderstandNone": "Înțeleg că noul proprietar poate edita acest invitat",
+    "transferButton": "Transferă",
+    "mergeOwnerAccount": "Proprietate: jucătorul care rămâne este un cont, deci nu are proprietar. {name} nu mai are drepturi asupra lui după îmbinare. Dacă cel care rămâne este un invitat, își păstrează proprietarul.",
+    "mergeOwnerGuest": "Proprietate: jucătorul eliminat ({removed}) își pierde proprietarul. Jucătorul care rămâne își păstrează proprietarul ({kept})."
   },
   "Status": {
     "draft": "Ciornă",
@@ -407,7 +436,15 @@
     "createRowAction": "Creează un jucător nou",
     "backToMatches": "Înapoi la {n, plural, one {# rezultat} few {# rezultate} other {# de rezultate}} pentru „{query}”",
     "nameHintPrefilled": "Completat din căutarea ta. Apare public în clasamente și rezultate.",
-    "createAndAdd": "Creează și adaugă la {category}"
+    "createAndAdd": "Creează și adaugă la {category}",
+    "filterAll": "Toți",
+    "filterMine": "Invitații mei",
+    "kindGuest": "Invitat",
+    "kindAccount": "Cont",
+    "yourGuest": "Invitatul tău",
+    "guestOf": "Invitatul lui {name}",
+    "guestOfOther": "Invitatul altui organizator",
+    "ownershipHint": "Invitații creați de alți organizatori apar aici doar după ce au fost înscriși la unul dintre turneele tale."
   },
   "Score": {
     "title": "Punctare",
@@ -583,5 +620,52 @@
     "errorTitle": "Ceva nu a mers bine",
     "errorText": "Pagina nu a putut fi încărcată. Încearcă din nou.",
     "retry": "Încearcă din nou"
+  },
+  "Guests": {
+    "title": "Invitații mei",
+    "subtitle": "{n, plural, one {# invitat al tău} few {# invitați ai tăi} other {# de invitați ai tăi}}",
+    "search": "Caută în invitații tăi",
+    "filterAll": "Toți",
+    "filterNotEntered": "Încă neînscriși",
+    "none": "Niciun invitat găsit.",
+    "notEntered": "încă neînscris",
+    "tournamentsN": "{n, plural, one {# turneu} few {# turnee} other {# de turnee}}",
+    "child": "Copil",
+    "canRemove": "Poate fi șters",
+    "emptyTitle": "Încă niciun invitat",
+    "emptyBody": "Invitații pe care îi creezi când adaugi jucători la un turneu apar aici și îi poți edita.",
+    "emptyAction": "La turneele mele",
+    "back": "Invitații mei",
+    "kindGuest": "Invitat",
+    "ownerLabel": "Proprietar",
+    "ownerYou": "Tu",
+    "ownerOther": "Alt organizator",
+    "ownerNone": "Fără proprietar (importat)",
+    "ownerCanEdit": "Poți edita acest invitat. Alți organizatori îl pot alege doar după ce a fost înscris la unul dintre turneele lor și nu îl pot edita.",
+    "adminCanEdit": "Ca admin poți edita acest invitat.",
+    "ownerReadOnly": "Poți folosi acest invitat în turneele tale. Doar proprietarul și adminii îi pot edita datele.",
+    "name": "Nume",
+    "country": "Țara",
+    "countryNone": "Nesetată",
+    "enteredIn": "Înscris la",
+    "yours": "al tău",
+    "save": "Salvează",
+    "askOwner": "Greșeală de scriere? Roagă-l pe {name} sau pe un admin să o corecteze.",
+    "askAdmin": "Greșeală de scriere? Roagă un admin să o corecteze.",
+    "removeBlocked": "Acest invitat nu poate fi șters, fiindcă este înscris la {n, plural, one {# turneu} few {# turnee} other {# de turnee}}. Roagă un admin să îl îmbine cu alt jucător.",
+    "remove": "Șterge invitatul",
+    "removeConfirm": "Înțeleg că invitatul este șters definitiv.",
+    "adminPage": "Deschide în Admin → Jucători",
+    "results": {
+      "saved": "Invitat salvat.",
+      "removed": "Invitat șters.",
+      "invalid": "Verifică câmpurile: numele este obligatoriu.",
+      "error": "Acțiunea a eșuat. Încearcă din nou.",
+      "forbidden": "Doar proprietarul sau un admin poate face asta.",
+      "confirmNeeded": "Bifează confirmarea pentru a șterge.",
+      "guest_has_entries": "Invitatul este înscris la un turneu și nu poate fi șters. Roagă un admin să îl îmbine.",
+      "player_has_account": "Un jucător cu cont nu este invitat.",
+      "player_not_found": "Invitatul nu mai există."
+    }
   }
 }
