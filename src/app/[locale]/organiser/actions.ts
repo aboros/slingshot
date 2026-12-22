@@ -15,6 +15,9 @@ const go = (locale: string, path: string, result: string | null) =>
     locale,
   });
 
+/** The Details tab, where the name, date, venue, copy and delete forms live. */
+const detailsPath = (id: string) => `/organiser/${id}/details`;
+
 const details = z.object({
   name: z.string().trim().min(1).max(200),
   date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
@@ -56,7 +59,7 @@ export async function updateTournament(formData: FormData) {
   const locale = localeOf(formData);
   const id = str(formData, "id");
   const parsed = readDetails(formData);
-  if (!parsed.success) return go(locale, `/organiser/${id}`, "invalid");
+  if (!parsed.success) return go(locale, detailsPath(id), "invalid");
   const supabase = await createClient();
   const { error } = await supabase
     .from("tournaments")
@@ -66,14 +69,14 @@ export async function updateTournament(formData: FormData) {
       venue: parsed.data.venue || null,
     })
     .eq("id", id);
-  return go(locale, `/organiser/${id}`, resultFor(error) ?? "saved");
+  return go(locale, detailsPath(id), resultFor(error) ?? "saved");
 }
 
 export async function deleteTournament(formData: FormData) {
   const locale = localeOf(formData);
   const id = str(formData, "id");
   if (formData.get("confirm") !== "on")
-    return go(locale, `/organiser/${id}`, "confirmNeeded");
+    return go(locale, detailsPath(id), "confirmNeeded");
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("tournaments")
@@ -81,7 +84,7 @@ export async function deleteTournament(formData: FormData) {
     .eq("id", id)
     .select("id");
   if (error || !data?.length)
-    return go(locale, `/organiser/${id}`, resultFor(error) ?? "error");
+    return go(locale, detailsPath(id), resultFor(error) ?? "error");
   return go(locale, "/organiser", "deleted");
 }
 
@@ -89,14 +92,14 @@ export async function duplicateTournament(formData: FormData) {
   const locale = localeOf(formData);
   const id = str(formData, "id");
   const parsed = readDetails(formData);
-  if (!parsed.success) return go(locale, `/organiser/${id}`, "invalid");
+  if (!parsed.success) return go(locale, detailsPath(id), "invalid");
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("duplicate_tournament", {
     p_source: id,
     p_name: parsed.data.name,
     p_date: parsed.data.date,
   });
-  if (error || !data) return go(locale, `/organiser/${id}`, resultFor(error));
+  if (error || !data) return go(locale, detailsPath(id), resultFor(error));
   return go(locale, `/organiser/${data}`, "duplicated");
 }
 

@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { createUser, service, signIn } from "./helpers";
+import { createUser, service, signIn, openSection } from "./helpers";
 
 const baseURL = "http://localhost:3000";
 
@@ -29,7 +29,7 @@ test("an organiser takes a tournament from Draft to Live, and nobody can add ent
   await expect(orgPage.getByText("Tournament created.")).toBeVisible();
   const id = orgPage.url().match(/organiser\/([0-9a-f-]{36})/)![1];
 
-  await orgPage.getByRole("link", { name: "Rules" }).click();
+  await openSection(orgPage, "Rules");
   for (const kind of ["Men", "Kids"]) {
     await orgPage.getByRole("link", { name: "+ Add" }).click();
     await orgPage
@@ -56,7 +56,7 @@ test("an organiser takes a tournament from Draft to Live, and nobody can add ent
     orgPage.getByTestId("save-bar").getByText("Saved"),
   ).toBeVisible();
 
-  await orgPage.getByRole("link", { name: "Entries" }).click();
+  await openSection(orgPage, "Entries");
   // The first category (Men) is open: its Add player button opens the sheet.
   await orgPage.getByRole("link", { name: "Add player" }).click();
   const sheet = orgPage.getByRole("region", { name: "Add player" });
@@ -96,7 +96,7 @@ test("an organiser takes a tournament from Draft to Live, and nobody can add ent
     .single();
   expect(kid!.is_child).toBe(true);
 
-  await orgPage.getByRole("link", { name: "Overview" }).click();
+  await orgPage.getByRole("link", { name: "Status", exact: true }).click();
   await orgPage.getByRole("button", { name: "Request approval" }).click();
   await expect(orgPage.getByText("Approval requested.")).toBeVisible();
   // The organiser cannot approve their own tournament (no button for them).
@@ -144,7 +144,7 @@ test("an organiser takes a tournament from Draft to Live, and nobody can add ent
     orgPage.getByText("The tournament is live.", { exact: true }),
   ).toBeVisible();
 
-  await orgPage.getByRole("link", { name: "Entries" }).click();
+  await openSection(orgPage, "Entries");
   await expect(orgPage.getByText(/Entries are locked/)).toBeVisible();
   await expect(
     orgPage.getByRole("link", { name: /^Add (guest|user)$/ }),

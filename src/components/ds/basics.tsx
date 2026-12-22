@@ -34,6 +34,17 @@ export function Chip({
   );
 }
 
+/** The look of a chip, for controls that are neither button nor link. */
+export function chipClass(selected: boolean, shape: "pill" | "tab" = "pill") {
+  return cn(
+    "inline-flex h-touch shrink-0 items-center gap-1.5 border-[1.5px] text-body font-semibold",
+    shape === "pill" ? "rounded-pill px-4" : "rounded-xl px-5",
+    selected
+      ? "border-transparent bg-foreground text-background"
+      : "border-border bg-transparent text-foreground",
+  );
+}
+
 /** A Chip that is a link (filters kept in the URL). */
 export function ChipLink({
   selected = false,
@@ -48,14 +59,7 @@ export function ChipLink({
   return (
     <Link
       aria-current={selected ? "true" : undefined}
-      className={cn(
-        "inline-flex h-touch shrink-0 items-center gap-1.5 border-[1.5px] text-body font-semibold",
-        shape === "pill" ? "rounded-pill px-4" : "rounded-xl px-5",
-        selected
-          ? "border-transparent bg-foreground text-background"
-          : "border-border bg-transparent text-foreground",
-        className,
-      )}
+      className={cn(chipClass(selected, shape), className)}
       {...props}
     >
       {children}
@@ -279,5 +283,46 @@ export function Notice({
       {title && <p className="font-bold">{title}</p>}
       {children && <div className="text-label">{children}</div>}
     </div>
+  );
+}
+
+/** Progress through ordered steps: a bar and a name per step. */
+export function StepTrack({
+  steps,
+  current,
+  className,
+}: {
+  steps: string[];
+  /** Index of the step we are on; earlier steps are filled. */
+  current: number;
+  className?: string;
+}) {
+  return (
+    <ol className={cn("flex gap-2", className)}>
+      {steps.map((step, i) => (
+        <li
+          key={step}
+          aria-current={i === current ? "step" : undefined}
+          className="flex min-w-0 flex-1 flex-col gap-1.5"
+        >
+          <span
+            aria-hidden="true"
+            className={cn(
+              "h-1.5 rounded-pill",
+              i <= current ? "bg-brand" : "bg-border",
+            )}
+          />
+          <span
+            className={cn(
+              "text-label leading-5",
+              i === current && "font-bold",
+              i > current && "text-muted-foreground",
+            )}
+          >
+            {step}
+          </span>
+        </li>
+      ))}
+    </ol>
   );
 }

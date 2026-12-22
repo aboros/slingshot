@@ -12,6 +12,7 @@ import {
   DisplayRow,
   ListRow,
   PageHeader,
+  BottomSheet,
 } from "@/components/ds";
 import { FilterIcon } from "@/components/ds/icons";
 import { cn } from "@/lib/utils";
@@ -427,14 +428,21 @@ export function Leaderboard({ tournament, config, initial, locale }: Props) {
           {t("filters")}
         </Chip>
       </div>
-      <FilterSheet open={sheetOpen} onClose={() => setSheetOpen(false)}>
+      <BottomSheet
+        open={sheetOpen}
+        onClose={() => setSheetOpen(false)}
+        title={t("filters")}
+      >
         <Controls
           options={options}
           config={config}
           maxRounds={maxRounds}
           onChange={setOptions}
         />
-      </FilterSheet>
+        <Button size="primary" onClick={() => setSheetOpen(false)}>
+          {t("done")}
+        </Button>
+      </BottomSheet>
 
       {allRows.length === 0 ? (
         <p className="text-body text-muted-foreground">{t("empty")}</p>
@@ -520,47 +528,6 @@ export function Leaderboard({ tournament, config, initial, locale }: Props) {
         )
       )}
     </div>
-  );
-}
-
-/** Bottom sheet on a native <dialog>: focus trap and Escape come for free. */
-function FilterSheet({
-  open,
-  onClose,
-  children,
-}: {
-  open: boolean;
-  onClose: () => void;
-  children: React.ReactNode;
-}) {
-  const t = useTranslations("Leaderboard");
-  const ref = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
-    const d = ref.current;
-    if (!d) return;
-    if (open && !d.open) d.showModal();
-    if (!open && d.open) d.close();
-  }, [open]);
-  return (
-    <dialog
-      ref={ref}
-      aria-labelledby="lb-filters-title"
-      onClose={onClose}
-      onClick={(e) => {
-        if (e.target === ref.current) onClose();
-      }}
-      className="m-0 mt-auto max-h-[85vh] w-full max-w-none overflow-auto rounded-t-lg bg-background p-0 text-foreground backdrop:bg-foreground/40"
-    >
-      <div className="mx-auto flex max-w-3xl flex-col gap-4 px-4 pt-4 pb-8">
-        <h2 id="lb-filters-title" className="text-lead font-bold">
-          {t("filters")}
-        </h2>
-        {children}
-        <Button size="primary" onClick={onClose}>
-          {t("done")}
-        </Button>
-      </div>
-    </dialog>
   );
 }
 
