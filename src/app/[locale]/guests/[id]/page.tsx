@@ -8,6 +8,7 @@ import {
   PageHeader,
   ResultFlash,
   fieldControlClass,
+  DirtyForm,
 } from "@/components/ds";
 import { SubmitButton } from "@/components/ds/submit-button";
 import { buttonVariants } from "@/components/ui/button";
@@ -130,7 +131,7 @@ export default async function GuestPage({
         </p>
       </div>
 
-      <form action={saveGuest} className="flex flex-col gap-4">
+      <DirtyForm action={saveGuest} className="flex flex-col gap-4">
         <input type="hidden" name="locale" value={locale} />
         <input type="hidden" name="id" value={id} />
         <Field label={t("name")} htmlFor="displayName">
@@ -187,14 +188,12 @@ export default async function GuestPage({
           )}
         </section>
 
-        {canEdit ? (
-          <SubmitButton size="primary">{t("save")}</SubmitButton>
-        ) : (
+        {!canEdit && (
           <Notice tone="warn">
             {ownerName ? t("askOwner", { name: ownerName }) : t("askAdmin")}
           </Notice>
         )}
-      </form>
+      </DirtyForm>
 
       {canEdit && (
         <form action={removeGuest} className="flex flex-col gap-3">

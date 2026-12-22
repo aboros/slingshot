@@ -89,7 +89,9 @@
     "previous": "Previous",
     "next": "Next",
     "subtitle": "Admin · roles",
-    "shooter": "Shooter"
+    "shooter": "Shooter",
+    "usersChanged": "{count} users changed",
+    "changed": "Changed"
   },
   "AdminPlayers": {
     "title": "Players",
@@ -673,5 +675,14 @@
     "filterMine": "Mine",
     "ownerBy": "Owner: {name}",
     "ownerNoneShort": "No owner"
+  },
+  "SaveBar": {
+    "unsaved": "Unsaved changes",
+    "saving": "Saving…",
+    "saved": "Saved",
+    "discard": "Discard",
+    "save": "Save",
+    "changed": "Changed",
+    "error": "Could not save. Your changes are kept."
   }
 }

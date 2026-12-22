@@ -112,7 +112,7 @@ export function Field({
   children: React.ReactNode;
 }) {
   return (
-    <div className={cn("flex flex-col gap-2", className)}>
+    <div data-field className={cn("flex flex-col gap-2", className)}>
       <label htmlFor={htmlFor} className="text-body font-semibold">
         {label}
       </label>

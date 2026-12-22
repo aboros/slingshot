@@ -89,7 +89,9 @@
     "previous": "Předchozí",
     "next": "Další",
     "subtitle": "Admin · role",
-    "shooter": "Střelec"
+    "shooter": "Střelec",
+    "usersChanged": "Změněno uživatelů: {count}",
+    "changed": "Změněno"
   },
   "AdminPlayers": {
     "title": "Hráči",
@@ -673,5 +675,14 @@
     "filterMine": "Moji",
     "ownerBy": "Vlastník: {name}",
     "ownerNoneShort": "Bez vlastníka"
+  },
+  "SaveBar": {
+    "unsaved": "Neuložené změny",
+    "saving": "Ukládání…",
+    "saved": "Uloženo",
+    "discard": "Zahodit",
+    "save": "Uložit",
+    "changed": "Změněno",
+    "error": "Uložení se nezdařilo. Změny zůstaly zachovány."
   }
 }

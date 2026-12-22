@@ -89,7 +89,9 @@
     "previous": "Înapoi",
     "next": "Înainte",
     "subtitle": "Admin · roluri",
-    "shooter": "Trăgător"
+    "shooter": "Trăgător",
+    "usersChanged": "{count} utilizatori modificați",
+    "changed": "Modificat"
   },
   "AdminPlayers": {
     "title": "Jucători",
@@ -673,5 +675,14 @@
     "filterMine": "Ai mei",
     "ownerBy": "Proprietar: {name}",
     "ownerNoneShort": "Fără proprietar"
+  },
+  "SaveBar": {
+    "unsaved": "Modificări nesalvate",
+    "saving": "Se salvează…",
+    "saved": "Salvat",
+    "discard": "Renunță",
+    "save": "Salvează",
+    "changed": "Modificat",
+    "error": "Nu s-a putut salva. Modificările sunt păstrate."
   }
 }

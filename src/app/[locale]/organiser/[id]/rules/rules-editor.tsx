@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useActionState, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import {
   ActionBar,
@@ -13,10 +13,9 @@ import {
   Stepper,
   Toggle,
   fieldControlClass,
-  useStatusMessage,
+  SaveBar,
 } from "@/components/ds";
 import { Button } from "@/components/ui/button";
-import { SubmitButton } from "@/components/ds/submit-button";
 import {
   ALL_TARGETS,
   SIZE_TARGETS,
@@ -54,21 +53,20 @@ export function RulesEditor({
   const t = useTranslations("Rules");
   const locale = useLocale();
   const [state, action] = useActionState(saveRules, initial);
-  const { show } = useStatusMessage();
-  useEffect(() => {
-    if (state.status === "saved") {
-      show({ tone: "success", message: t("saved") });
-    } else if (state.status === "error") {
-      show({
-        tone: "error",
-        message: t.has(`errors.${state.error}`)
-          ? t(`errors.${state.error}`)
-          : t("errors.error"),
-      });
-    }
-  }, [state, show, t]);
   const [points, setPoints] = useState<Record<number, number>>(initialPoints);
   const [rounds, setRounds] = useState<RoundInput[]>(initialRounds);
+  // What is saved: the save bar shows while the edits differ from it. After a
+  // successful save the edits become the new baseline.
+  const [baseline, setBaseline] = useState({
+    points: initialPoints,
+    rounds: initialRounds,
+  });
+  const [seenState, setSeenState] = useState(state);
+  if (state !== seenState) {
+    setSeenState(state);
+    if (state.status === "saved") setBaseline({ points, rounds });
+  }
+  const dirty = JSON.stringify({ points, rounds }) !== JSON.stringify(baseline);
   // The round editor works on a draft; Done applies it, Cancel drops it.
   const [editing, setEditing] = useState<{
     index: number;
@@ -378,15 +376,22 @@ export function RulesEditor({
         </fieldset>
       </Accordion>
 
-      <ActionBar className="sticky bottom-0 -mx-4 -mb-4">
-        <SubmitButton
-          size="primary"
-          className="flex-1"
-          disabled={disabled || rounds.some((r) => r.line.length === 0)}
-        >
-          {t("save")}
-        </SubmitButton>
-      </ActionBar>
+      <SaveBar
+        dirty={dirty}
+        error={
+          state.status === "error"
+            ? t.has(`errors.${state.error}`)
+              ? t(`errors.${state.error}`)
+              : t("errors.error")
+            : null
+        }
+        savedSignal={state.status === "saved" ? state : undefined}
+        saveDisabled={disabled || rounds.some((r) => r.line.length === 0)}
+        onDiscard={() => {
+          setPoints(baseline.points);
+          setRounds(baseline.rounds);
+        }}
+      />
     </form>
   );
 }

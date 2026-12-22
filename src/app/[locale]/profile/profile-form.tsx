@@ -1,15 +1,14 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useActionState, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
-import { SubmitButton } from "@/components/ds/submit-button";
 import {
   CheckRow,
+  DirtyForm,
   Field,
   Notice,
   fieldControlClass,
-  useStatusMessage,
 } from "@/components/ds";
 import { Textarea } from "@/components/ui/textarea";
 import { resizeToJpeg } from "@/lib/image";
@@ -68,17 +67,22 @@ export function ProfileForm({
     }
   }
 
-  const { show } = useStatusMessage();
-  useEffect(() => {
-    if (state.status === "saved") {
-      show({ tone: "success", message: t("saved") });
-    } else if (state.status === "error") {
-      show({ tone: "error", message: t(`errors.${state.error}`) });
-    }
-  }, [state, show, t]);
+  const photoChanged = photoPath !== values.photoPath;
 
   return (
-    <form action={action} className="flex flex-col gap-6">
+    <DirtyForm
+      action={action}
+      className="flex flex-col gap-6"
+      error={state.status === "error" ? t(`errors.${state.error}`) : null}
+      savedSignal={state.status === "saved" ? state : undefined}
+      extraDirty={photoChanged}
+      saveDisabled={uploading}
+      onDiscard={() => {
+        setPhotoPath(values.photoPath);
+        setPreview(photoUrl);
+        setPhotoError(false);
+      }}
+    >
       <input type="hidden" name="locale" value={locale} />
       <input type="hidden" name="photoPath" value={photoPath ?? ""} />
 
@@ -193,10 +197,6 @@ export function ProfileForm({
           label={t("showPhoto")}
         />
       </div>
-
-      <SubmitButton size="primary" disabled={uploading}>
-        {t("save")}
-      </SubmitButton>
-    </form>
+    </DirtyForm>
   );
 }

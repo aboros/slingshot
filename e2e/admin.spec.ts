@@ -13,10 +13,10 @@ test("an admin promotes an organiser and links a guest player to a user, but can
   await page.getByPlaceholder("Search by email or name").fill(target.email);
   await page.getByPlaceholder("Search by email or name").press("Enter");
   const row = page.getByRole("listitem").filter({ hasText: target.email });
-  // The roles sit in an expandable row; the checkbox is a styled label.
-  await row.locator("summary").click();
+  // The checkbox is a styled label. One bar saves every changed user.
   await row.locator("label", { hasText: "Organiser" }).click();
-  await row.getByRole("button", { name: "Save" }).click();
+  await expect(page.getByText("1 users changed")).toBeVisible();
+  await page.getByRole("button", { name: "Save" }).click();
   await expect(page.getByText("Roles updated.")).toBeVisible();
   const { data: profile } = await service
     .from("profiles")
@@ -72,8 +72,8 @@ test("a user saves a profile, which creates their player", async ({ page }) => {
   await page.getByLabel("Display name").fill("Profile Tester");
   await page.getByLabel("Country").selectOption("HU");
   await page.getByLabel("Short bio").fill("Hello there");
-  await page.getByRole("button", { name: "Save profile" }).click();
-  await expect(page.getByText("Profile saved.")).toBeVisible();
+  await page.getByRole("button", { name: "Save" }).click();
+  await expect(page.getByTestId("save-bar").getByText("Saved")).toBeVisible();
   const { data } = await service
     .from("players")
     .select("display_name, country")
@@ -91,8 +91,8 @@ test("the profile form keeps the saved values after saving", async ({
   await page.getByLabel("Display name").fill("Kept Name");
   await page.getByLabel("Country").selectOption("HU");
   await page.getByLabel("Short bio").fill("Kept bio");
-  await page.getByRole("button", { name: "Save profile" }).click();
-  await expect(page.getByText("Profile saved.")).toBeVisible();
+  await page.getByRole("button", { name: "Save" }).click();
+  await expect(page.getByTestId("save-bar").getByText("Saved")).toBeVisible();
   // No reload: the fields must still show what was saved.
   await expect(page.getByLabel("Display name")).toHaveValue("Kept Name");
   await expect(page.getByLabel("Country")).toHaveValue("HU");

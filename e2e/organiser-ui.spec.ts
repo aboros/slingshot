@@ -34,8 +34,8 @@ test("copy the rules of Men into Women when adding a category, then edit them se
   await page.getByRole("button", { name: "Add category" }).click();
   await page.getByRole("button", { name: "Add round" }).click();
   await page.getByRole("button", { name: "Done" }).click();
-  await page.getByRole("button", { name: "Save rules" }).click();
-  await expect(page.getByText("Rules saved.")).toBeVisible();
+  await page.getByRole("button", { name: "Save" }).click();
+  await expect(page.getByTestId("save-bar").getByText("Saved")).toBeVisible();
 
   // Women copies Men through the selectable cards.
   await page.getByRole("link", { name: "+ Add" }).click();
@@ -50,8 +50,8 @@ test("copy the rules of Men into Women when adding a category, then edit them se
   // Edit Women on its own: remove a round through the round editor. Men keeps two.
   await page.getByRole("button", { name: "Edit round 2" }).click();
   await page.getByRole("button", { name: "Remove round" }).click();
-  await page.getByRole("button", { name: "Save rules" }).click();
-  await expect(page.getByText("Rules saved.")).toBeVisible();
+  await page.getByRole("button", { name: "Save" }).click();
+  await expect(page.getByTestId("save-bar").getByText("Saved")).toBeVisible();
   await expect(page.getByText("Rounds · 1")).toBeVisible();
   await page.getByRole("link", { name: "Men", exact: true }).click();
   await expect(

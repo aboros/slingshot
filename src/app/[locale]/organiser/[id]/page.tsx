@@ -11,6 +11,7 @@ import {
   Field,
   ResultFlash,
   fieldControlClass,
+  DirtyForm,
 } from "@/components/ds";
 import { getViewer } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
@@ -215,7 +216,10 @@ export default async function ManageOverviewPage({
       </section>
 
       <Accordion title={t("details")}>
-        <form action={updateTournament} className="flex flex-col gap-4 pt-1">
+        <DirtyForm
+          action={updateTournament}
+          className="flex flex-col gap-4 pt-1"
+        >
           {hidden}
           <Field label={t("name")} htmlFor="name">
             <input
@@ -246,8 +250,7 @@ export default async function ManageOverviewPage({
               className={fieldControlClass}
             />
           </Field>
-          <SubmitButton size="primary">{t("save")}</SubmitButton>
-        </form>
+        </DirtyForm>
       </Accordion>
 
       <Accordion title={t("duplicate")} subtitle={t("duplicateHint")}>

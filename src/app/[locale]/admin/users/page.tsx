@@ -1,9 +1,7 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { SubmitButton } from "@/components/ds/submit-button";
 import {
-  Accordion,
-  Badge,
   CheckRow,
+  DirtyForm,
   ResultFlash,
   PageHeader,
   SearchField,
@@ -67,51 +65,57 @@ export default async function AdminUsersPage({
       {rows.length === 0 ? (
         <p className="text-body text-muted-foreground">{t("none")}</p>
       ) : (
-        <ul className="flex flex-col gap-3">
-          {rows.map((u) => (
-            <li key={u.id}>
-              <Accordion
-                title={<span className="break-all">{u.email}</span>}
-                subtitle={u.display_name ?? t("noProfile")}
-                trailing={
-                  <span className="flex gap-1.5">
-                    {u.is_admin && <Badge tone="warn">{t("admin")}</Badge>}
-                    {u.is_organiser && (
-                      <Badge tone="open">{t("organiser")}</Badge>
-                    )}
-                    {!u.is_admin && !u.is_organiser && (
-                      <Badge tone="draft">{t("shooter")}</Badge>
-                    )}
-                  </span>
-                }
+        <DirtyForm
+          action={setRoles}
+          unitsMessage={t("usersChanged")}
+          className="flex flex-col gap-3"
+        >
+          <input type="hidden" name="locale" value={locale} />
+          <input type="hidden" name="q" value={q} />
+          <input type="hidden" name="page" value={page} />
+          <ul className="flex flex-col gap-3">
+            {rows.map((u) => (
+              <li
+                key={u.id}
+                data-unit
+                className="group rounded-2xl border-[1.5px] border-border px-4 py-3"
               >
-                <form action={setRoles} className="flex flex-col gap-1 pt-1">
-                  <input type="hidden" name="locale" value={locale} />
-                  <input type="hidden" name="userId" value={u.id} />
-                  <input type="hidden" name="q" value={q} />
-                  <input type="hidden" name="page" value={page} />
-                  <CheckRow
-                    name="isAdmin"
-                    label={t("admin")}
-                    defaultChecked={u.is_admin}
-                    disabled={u.id === viewer?.id}
-                  />
-                  {u.id === viewer?.id && (
-                    <input type="hidden" name="isAdmin" value="on" />
-                  )}
-                  <CheckRow
-                    name="isOrganiser"
-                    label={t("organiser")}
-                    defaultChecked={u.is_organiser}
-                  />
-                  <SubmitButton size="primary" className="mt-2">
-                    {t("save")}
-                  </SubmitButton>
-                </form>
-              </Accordion>
-            </li>
-          ))}
-        </ul>
+                <input
+                  type="hidden"
+                  name="orig"
+                  value={`${u.id}|${u.is_admin ? 1 : 0}|${u.is_organiser ? 1 : 0}`}
+                />
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="break-all text-body font-semibold">
+                      {u.email}
+                    </p>
+                    <p className="text-label text-muted-foreground">
+                      {u.display_name ?? t("noProfile")}
+                    </p>
+                  </div>
+                  <span className="hidden shrink-0 text-label font-semibold text-info-text group-data-changed:inline">
+                    {t("changed")}
+                  </span>
+                </div>
+                <CheckRow
+                  name={`admin:${u.id}`}
+                  label={t("admin")}
+                  defaultChecked={u.is_admin}
+                  disabled={u.id === viewer?.id}
+                />
+                {u.id === viewer?.id && (
+                  <input type="hidden" name={`admin:${u.id}`} value="on" />
+                )}
+                <CheckRow
+                  name={`org:${u.id}`}
+                  label={t("organiser")}
+                  defaultChecked={u.is_organiser}
+                />
+              </li>
+            ))}
+          </ul>
+        </DirtyForm>
       )}
 
       <div className="flex gap-3">

@@ -238,6 +238,14 @@ Source: issue #25. PR 1 of 2 covers the primitives; PR 2 (screens) is described 
 - **Use `Notice`, not this,** for persistent page hints (locked entries, WSA note, merge conflicts) and validation next to a field (photo upload error).
 - Preview: "Status message" on `/dev/components` (buttons fire the live slot); e2e in `e2e/status-message.spec.ts`. There is no jsdom in the repo, so timer, pause, replacement and reduced motion are covered by Playwright, not component unit tests.
 
+## Save bar and changed fields (#53)
+
+- Every edit form saves through one pinned `SaveBar` (`src/components/ds/save-bar.tsx`): it slides in only while the form has unsaved changes, has a quiet Discard and a full-width Save, and shows "Saving…" (spinner on Save), "Saved" (about 2 s, then slides away) or the error (stays, changes kept). It is `inert` and `aria-hidden` while hidden; wide variant (one row) from 768px.
+- `DirtyForm` is the `<form>` to use: it renders the bar inside itself and reads dirtiness from the fields (current value against `defaultValue`/`defaultChecked`), so it stays right after a save refreshes the defaults. Changed fields get `data-changed` (info border and ring) and, inside a `Field` (now `data-field`), a "Changed" tag from `SaveBar.changed`; a `[data-unit]` ancestor (a user card) is marked and counted for `unitsMessage` ("{count} users changed"). Server Action forms that redirect need nothing more; `useActionState` forms pass `error` and `savedSignal`; state held outside the DOM (profile photo) uses `extraDirty` and `onDiscard`. The rules editor keeps its own state and uses `SaveBar` directly with a baseline.
+- Admin users: one form for the page, role checkboxes inline per user, `setRoles` writes only users whose flags differ from the hidden `orig` values.
+- New tokens `info`, `info-soft`, `info-text` (light and dark). A form that is only for read-only viewing still renders a hidden bar.
+- Not covered: the Paper "Tournament details" split (#54) and a preview section on `/dev/components`.
+
 ## Forms after a save (#40)
 
 - A `useActionState` form with uncontrolled fields (`defaultValue`) is reset by React after the action. The action must therefore call `revalidatePath("/", "layout")` on success, so the new server data arrives in the same response and becomes the new `defaultValue`. Forms that redirect (`?result=`) already get fresh data. Audit result: profile fixed; the rules editor keeps its own state (also revalidates now); the rest redirect or update client state.
