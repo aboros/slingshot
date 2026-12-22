@@ -466,6 +466,29 @@ describe("scorer lookup", () => {
       ),
     ).toBeTruthy();
   });
+
+  it("falls back to the player's name for a scorer without a profile name, and lets organisers find account players", async () => {
+    const s = await setupTournament(org);
+    const u = await createUser("m3-scorer3");
+    const name = `Linked ${crypto.randomUUID().slice(0, 8)}`;
+    await admin.from("players").insert({ display_name: name, user_id: u.id });
+    await org.client
+      .from("tournament_scorers")
+      .insert({ tournament_id: s.tournamentId, user_id: u.id });
+    expect(
+      (
+        await org.client.rpc("tournament_scorer_names", {
+          p_tournament: s.tournamentId,
+        })
+      ).data,
+    ).toEqual([{ user_id: u.id, display_name: name }]);
+
+    // The Add scorer search reads account players under RLS.
+    const read = (who: typeof org) =>
+      who.client.from("players").select("user_id").eq("display_name", name);
+    expect((await read(org)).data).toEqual([{ user_id: u.id }]);
+    expect((await read(nobody)).data).toEqual([]);
+  });
 });
 
 describe("entries are locked after Start", () => {

@@ -126,7 +126,8 @@ Migration `…_m3_tournament_setup.sql`. The functions run as the caller (securi
 - `copy_category_rules(from, to)` (UI-4, #18): copies rounds and points of one category into another of the same tournament (a copy, not a link; extra rounds and points of the target are removed). SECURITY INVOKER, so RLS and the rules lock apply. The WSA flag is copied only when the target is a generic Men or Women category.
 - `set_category_rules(category, points, rounds)`: replaces a category's points and rounds in one transaction (rounds are updated in place by number, extra ones deleted). Refused when the rules are locked (Live/Finished, admins excepted and logged), for invalid lines/multipliers, and for WSA outside Men/Women.
 - `duplicate_tournament(source, name, date)`: categories, points, rounds and WSA flags only; a new Draft owned by the caller; the caller must be able to see the source.
-- `find_user_by_email(email)`: exact match, organisers and admins only (scorer assignment). `tournament_scorer_names(tournament)`: names of assigned scorers for the tournament's manager.
+- `find_user_by_email(email)`: exact match, organisers and admins only (scorer assignment). `tournament_scorer_names(tournament)`: names of assigned scorers for the tournament's manager; the profile name, else the player's name (issue #57).
+- Assigning a scorer by name (issue #57) needs no function: it searches account players, which organisers and admins already read under RLS. Email is never listed; `find_user_by_email` remains the way to reach someone without a player record.
 
 ## Scoring (M4)
 
