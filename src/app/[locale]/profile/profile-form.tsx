@@ -97,6 +97,8 @@ export function ProfileForm({
         <select
           id="country"
           name="country"
+          // An uncontrolled select ignores a changed defaultValue; remount it.
+          key={values.country}
           defaultValue={values.country}
           className={fieldControlClass}
         >
