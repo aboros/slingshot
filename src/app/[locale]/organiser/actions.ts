@@ -476,36 +476,101 @@ export async function loadPlayerNames(): Promise<PlayerNames> {
 // Scorers
 // ---------------------------------------------------------------------------
 
-export async function addScorer(formData: FormData) {
-  const locale = localeOf(formData);
-  const id = str(formData, "id");
-  const path = `/organiser/${id}/scorers`;
+export type ScorerRow = { userId: string; name: string | null };
+export type ScorerResult = { code: string; scorer?: ScorerRow };
+
+const scorer = z.object({ tournamentId: uuid, userId: uuid });
+
+export async function addScorerAction(input: {
+  tournamentId: string;
+  userId: string;
+}): Promise<ScorerResult> {
+  const parsed = scorer.safeParse(input);
+  if (!parsed.success) return { code: "invalid" };
   const supabase = await createClient();
-  const { data: users } = await supabase.rpc("find_user_by_email", {
-    p_email: str(formData, "email"),
+  const { error } = await supabase.from("tournament_scorers").insert({
+    tournament_id: parsed.data.tournamentId,
+    user_id: parsed.data.userId,
   });
-  const user = users?.[0];
-  if (!user) return go(locale, path, "user_not_found");
-  const { error } = await supabase
-    .from("tournament_scorers")
-    .insert({ tournament_id: id, user_id: user.id });
-  return go(locale, path, resultFor(error) ?? "scorerAdded");
+  return { code: resultFor(error) ?? "scorerAdded" };
 }
 
-export async function removeScorer(formData: FormData) {
-  const locale = localeOf(formData);
-  const id = str(formData, "id");
+/** For people without a player record yet: the exact email address. */
+export async function addScorerByEmailAction(input: {
+  tournamentId: string;
+  email: string;
+}): Promise<ScorerResult> {
+  const parsed = z
+    .object({ tournamentId: uuid, email: z.string().trim().email() })
+    .safeParse(input);
+  if (!parsed.success) return { code: "invalid" };
   const supabase = await createClient();
-  const { error } = await supabase
+  const { data: users } = await supabase.rpc("find_user_by_email", {
+    p_email: parsed.data.email,
+  });
+  const user = users?.[0];
+  if (!user) return { code: "user_not_found" };
+  const result = await addScorerAction({
+    tournamentId: parsed.data.tournamentId,
+    userId: user.id,
+  });
+  return result.code === "scorerAdded"
+    ? { ...result, scorer: { userId: user.id, name: user.display_name } }
+    : result;
+}
+
+export async function removeScorerAction(input: {
+  tournamentId: string;
+  userId: string;
+}): Promise<ScorerResult> {
+  const parsed = scorer.safeParse(input);
+  if (!parsed.success) return { code: "invalid" };
+  const supabase = await createClient();
+  const { data, error } = await supabase
     .from("tournament_scorers")
     .delete()
-    .eq("tournament_id", id)
-    .eq("user_id", str(formData, "userId"));
-  return go(
-    locale,
-    `/organiser/${id}/scorers`,
-    resultFor(error) ?? "scorerRemoved",
-  );
+    .eq("tournament_id", parsed.data.tournamentId)
+    .eq("user_id", parsed.data.userId)
+    .select("user_id");
+  if (error) return { code: resultFor(error) ?? "error" };
+  return { code: data?.length ? "scorerRemoved" : "error" };
+}
+
+/** An account the Add scorer search can find. */
+export type ScorerCandidate = {
+  userId: string;
+  playerId: string;
+  name: string;
+  country: string | null;
+};
+
+/**
+ * Account holders with a player record, for the Add scorer search. RLS already
+ * lets organisers and admins read these (the pick rule), so no email and no new
+ * access. Read in pages: PostgREST returns at most 1000 rows per request.
+ */
+export async function loadScorerCandidates(): Promise<ScorerCandidate[]> {
+  const supabase = await createClient();
+  const PAGE = 1000;
+  const found: ScorerCandidate[] = [];
+  for (let from = 0; ; from += PAGE) {
+    const { data, error } = await supabase
+      .from("players")
+      .select("id, user_id, display_name, country")
+      .not("user_id", "is", null)
+      .order("id")
+      .range(from, from + PAGE - 1);
+    if (error) throw new Error(error.message);
+    for (const p of data)
+      found.push({
+        userId: p.user_id!,
+        playerId: p.id,
+        name: p.display_name,
+        country: p.country,
+      });
+    if (data.length < PAGE) break;
+  }
+  return found.sort((a, b) => a.name.localeCompare(b.name));
 }
 
 // ---------------------------------------------------------------------------
