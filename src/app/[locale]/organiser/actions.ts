@@ -13,31 +13,6 @@ const go = (locale: string, path: string, result: string | null) =>
     locale,
   });
 
-/**
- * Back to the entries screen. `cat` (the category the user was working in)
- * keeps its accordion open; `add` keeps the Add user / Add guest sheet open so
- * several players can be added in a row. Both come from hidden form fields.
- */
-const goEntries = (
-  locale: string,
-  id: string,
-  formData: FormData,
-  result: string | null,
-) => {
-  const cat = z.string().uuid().safeParse(str(formData, "cat"));
-  const add = z.enum(["user", "guest"]).safeParse(str(formData, "add"));
-  const query: Record<string, string> = {};
-  if (cat.success) {
-    query.cat = cat.data;
-    if (add.success) query.add = add.data;
-  }
-  if (result) query.result = result;
-  return redirect({
-    href: { pathname: `/organiser/${id}/entries`, query },
-    locale,
-  });
-};
-
 const details = z.object({
   name: z.string().trim().min(1).max(200),
   date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
@@ -301,33 +276,85 @@ export async function saveRules(
 // Entries
 // ---------------------------------------------------------------------------
 
-export async function addEntry(formData: FormData) {
-  const locale = localeOf(formData);
-  const id = str(formData, "id");
+/**
+ * Entries screen (client component): these actions return a result instead of
+ * redirecting, so the screen can update at once without reloading the page.
+ * `code` is a key of `Organiser.results` (success: entryAdded, guestAdded,
+ * entryRemoved).
+ */
+export type EntryRow = {
+  id: string;
+  categoryId: string;
+  playerId: string;
+  name: string;
+  country: string | null;
+  isChild: boolean;
+};
+export type EntryResult = { code: string; entry?: EntryRow };
+
+const ENTRY_COLUMNS =
+  "id, category_id, player_id, players(display_name, country, is_child)";
+type EntryDbRow = {
+  id: string;
+  category_id: string;
+  player_id: string | null;
+  players: {
+    display_name: string;
+    country: string | null;
+    is_child: boolean;
+  } | null;
+};
+const toEntryRow = (e: EntryDbRow): EntryRow => ({
+  id: e.id,
+  categoryId: e.category_id,
+  playerId: e.player_id ?? "",
+  name: e.players?.display_name ?? "",
+  country: e.players?.country ?? null,
+  isChild: e.players?.is_child ?? false,
+});
+
+const uuid = z.string().uuid();
+
+export async function addEntryAction(input: {
+  tournamentId: string;
+  categoryId: string;
+  playerId: string;
+}): Promise<EntryResult> {
+  const parsed = z
+    .object({ tournamentId: uuid, categoryId: uuid, playerId: uuid })
+    .safeParse(input);
+  if (!parsed.success) return { code: "invalid" };
   const supabase = await createClient();
-  const { error } = await supabase.from("entries").insert({
-    tournament_id: id,
-    category_id: str(formData, "categoryId"),
-    player_id: str(formData, "playerId"),
-  });
-  return goEntries(locale, id, formData, resultFor(error) ?? "entryAdded");
+  const { data, error } = await supabase
+    .from("entries")
+    .insert({
+      tournament_id: parsed.data.tournamentId,
+      category_id: parsed.data.categoryId,
+      player_id: parsed.data.playerId,
+    })
+    .select(ENTRY_COLUMNS)
+    .single();
+  if (error || !data) return { code: resultFor(error) ?? "error" };
+  return { code: "entryAdded", entry: toEntryRow(data) };
 }
 
 const guest = z.object({
+  tournamentId: uuid,
+  categoryId: uuid,
   displayName: z.string().trim().min(1).max(100),
   country: z.string().refine((v) => v === "" || isCountryCode(v)),
   note: z.string().trim().max(1000),
 });
 
-export async function addGuestEntry(formData: FormData) {
-  const locale = localeOf(formData);
-  const id = str(formData, "id");
-  const parsed = guest.safeParse({
-    displayName: str(formData, "displayName"),
-    country: str(formData, "country"),
-    note: str(formData, "note"),
-  });
-  if (!parsed.success) return goEntries(locale, id, formData, "invalid");
+export async function addGuestAction(input: {
+  tournamentId: string;
+  categoryId: string;
+  displayName: string;
+  country: string;
+  note: string;
+}): Promise<EntryResult> {
+  const parsed = guest.safeParse(input);
+  if (!parsed.success) return { code: "invalid" };
   const supabase = await createClient();
   const { data: player, error } = await supabase
     .from("players")
@@ -337,34 +364,71 @@ export async function addGuestEntry(formData: FormData) {
     })
     .select("id")
     .single();
-  if (error || !player)
-    return goEntries(locale, id, formData, resultFor(error));
+  if (error || !player) return { code: resultFor(error) ?? "error" };
   if (parsed.data.note)
     await supabase
       .from("player_private_notes")
       .upsert({ player_id: player.id, note: parsed.data.note });
-  const { error: entryError } = await supabase.from("entries").insert({
-    tournament_id: id,
-    category_id: str(formData, "categoryId"),
-    player_id: player.id,
-  });
-  return goEntries(locale, id, formData, resultFor(entryError) ?? "guestAdded");
+  const { data, error: entryError } = await supabase
+    .from("entries")
+    .insert({
+      tournament_id: parsed.data.tournamentId,
+      category_id: parsed.data.categoryId,
+      player_id: player.id,
+    })
+    .select(ENTRY_COLUMNS)
+    .single();
+  if (entryError || !data) return { code: resultFor(entryError) ?? "error" };
+  return { code: "guestAdded", entry: toEntryRow(data) };
 }
 
-export async function removeEntry(formData: FormData) {
-  const locale = localeOf(formData);
-  const id = str(formData, "id");
+export async function removeEntryAction(input: {
+  entryId: string;
+}): Promise<EntryResult> {
+  const parsed = uuid.safeParse(input.entryId);
+  if (!parsed.success) return { code: "invalid" };
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("entries")
     .delete()
-    .eq("id", str(formData, "entryId"))
+    .eq("id", parsed.data)
     .select("id");
-  return goEntries(
-    locale,
-    id,
-    formData,
-    error ? resultFor(error) : data?.length ? "entryRemoved" : "error",
+  if (error) return { code: resultFor(error) ?? "error" };
+  return { code: data?.length ? "entryRemoved" : "error" };
+}
+
+/**
+ * Every player name for the Add user search, as compact tuples
+ * `[id, name, country ("" if none), isChild (0 or 1)]`, so the picker can
+ * filter while typing without asking the server again. RLS decides which
+ * players the caller sees (organisers and admins: all). Read in parallel
+ * pages, because PostgREST returns at most 1000 rows per request.
+ */
+export type PlayerName = [string, string, string, 0 | 1];
+export async function loadPlayerNames(): Promise<PlayerName[]> {
+  const supabase = await createClient();
+  const PAGE = 1000;
+  const { count } = await supabase
+    .from("players")
+    .select("id", { count: "exact", head: true });
+  const pages = Math.ceil((count ?? 0) / PAGE);
+  const results = await Promise.all(
+    Array.from({ length: pages }, (_, i) =>
+      supabase
+        .from("players")
+        .select("id, display_name, country, is_child")
+        .order("display_name")
+        .order("id")
+        .range(i * PAGE, i * PAGE + PAGE - 1),
+    ),
+  );
+  return results.flatMap(({ data }) =>
+    (data ?? []).map((p): PlayerName => [
+      p.id,
+      p.display_name,
+      p.country ?? "",
+      p.is_child ? 1 : 0,
+    ]),
   );
 }
 

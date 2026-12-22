@@ -523,11 +523,14 @@ export function ActionBar({
  * 48px close link on top, a scrolling body and a Back button in the footer.
  * Covers the page, including the site header. `closeHref` is where the close
  * link and the Back button go; the words come in as props, already translated.
+ * With `onClose` (client components) a plain tap closes the sheet at once
+ * without a navigation; the links stay real links for a new tab or no script.
  */
 export function FullScreenSheet({
   title,
   subtitle,
   closeHref,
+  onClose,
   closeLabel,
   backLabel,
   children,
@@ -535,11 +538,22 @@ export function FullScreenSheet({
   title: React.ReactNode;
   subtitle?: React.ReactNode;
   closeHref: LinkHref;
+  onClose?: () => void;
   closeLabel: string;
   backLabel: string;
   children: React.ReactNode;
 }) {
   const titleId = React.useId();
+  const close = onClose
+    ? {
+        prefetch: false,
+        onClick: (e: React.MouseEvent) => {
+          if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey) return;
+          e.preventDefault();
+          onClose();
+        },
+      }
+    : {};
   return (
     <section
       aria-labelledby={titleId}
@@ -558,6 +572,7 @@ export function FullScreenSheet({
         </div>
         <Link
           href={closeHref}
+          {...close}
           aria-label={closeLabel}
           className="flex size-touch shrink-0 items-center justify-center rounded-xl focus-visible:outline-2 focus-visible:outline-brand"
         >
@@ -570,6 +585,7 @@ export function FullScreenSheet({
       <div className="shrink-0 border-t p-4">
         <Link
           href={closeHref}
+          {...close}
           className={buttonVariants({
             variant: "outline",
             size: "primary",

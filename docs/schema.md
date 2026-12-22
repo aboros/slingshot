@@ -98,6 +98,10 @@ Migration `…_player_search.sql`.
 - The Add user picker and the scoring list filter in the browser with the same rule (`matchesName`, `src/lib/name-search.ts`). `src/lib/name-search.cases.ts` is a table of cases (Hungarian, Romanian, Czech) run through both implementations. Known difference: `unaccent` also folds letters without a Unicode decomposition (for example `ł` to `l`), which the TypeScript side does not; none of the supported languages needs it.
 - No trigram index: the search scans `search_name`, which is fine for thousands of players. Add a `pg_trgm` index if the table grows into the hundreds of thousands.
 
+## Performance of the players policy (issue #42)
+
+Migration `…_players_select_initplan.sql`. `players_select` calls `private.is_admin()` and `private.is_organiser()` first; they are wrapped as `(select …)` so Postgres runs them once per statement instead of once per row. Same rule and result. Reading all 18,000 players as an organiser went from about 300 ms to about 7 ms per request. Other policies still call helpers per row (`entries_select`, `shots_select` and others use `private.can_view_tournament(tournament_id)`); they only touch the rows of one tournament, so they were not changed here.
+
 ## Tournament setup (M3)
 
 Migration `…_m3_tournament_setup.sql`. The functions run as the caller (security invoker), so RLS, the rules lock and the sanity caps from M1 apply unchanged.
