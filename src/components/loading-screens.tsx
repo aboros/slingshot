@@ -98,3 +98,31 @@ export function BoardLoading() {
     </Region>
   );
 }
+
+/** Statistics: header, tabs, view chips and table rows. */
+export function StatisticsLoading() {
+  return (
+    <Region>
+      <Title />
+      <Skeleton shape="block" grow height={48} className="mb-3" />
+      <div className="mb-3 flex gap-2">
+        {Array.from({ length: 4 }, (_, i) => (
+          <Skeleton key={i} width={72} height={48} className="rounded-pill" />
+        ))}
+      </div>
+      {Array.from({ length: 7 }, (_, i) => (
+        <div
+          key={i}
+          className="-mx-4 flex h-15 items-center gap-4 border-b px-4"
+        >
+          <Skeleton width={20} height={16} />
+          <Skeleton width={84} height={16} />
+          <Skeleton shape="block" width={34} height={32} />
+          <Skeleton shape="block" width={34} height={32} />
+          <Skeleton shape="block" width={34} height={32} />
+          <Skeleton shape="block" width={48} height={24} />
+        </div>
+      ))}
+    </Region>
+  );
+}

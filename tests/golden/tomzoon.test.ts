@@ -9,6 +9,7 @@ import {
   computeCategoryStats,
   computeEntryStats,
   rankEntries,
+  roundTable,
   wsaCounts,
   wsaRanking,
   type WsaEntry,
@@ -108,6 +109,22 @@ describe("Tomzoon kupa import", () => {
           g.roundPoints.slice(0, rounds.length),
         );
         seen.add(r.entryId);
+      }
+      // The statistics table shows the same numbers, round by round.
+      const table = roundTable([
+        {
+          categoryId: cat.kind,
+          entries: inputs.map((i) => ({ ...i, name: i.entryId })),
+          rounds,
+          points,
+          shootoffs: [],
+        },
+      ]);
+      for (const row of table.rows) {
+        expect(
+          row.cells.map((c) => (c.kind === "shot" ? c.points : 0)),
+          `table of legacy_id ${row.entryId}`,
+        ).toEqual(golden[row.entryId]!.roundPoints.slice(0, rounds.length));
       }
     }
     expect(seen.size).toBe(31);

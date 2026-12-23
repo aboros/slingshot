@@ -60,3 +60,6 @@ export const InfoIcon = (p: SVGProps<SVGSVGElement>) => (
 export const AlertIcon = (p: SVGProps<SVGSVGElement>) => (
   <Icon d="M12 4l9 16H3L12 4zM12 10v4M12 17v.01" {...p} />
 );
+export const ChartIcon = (p: SVGProps<SVGSVGElement>) => (
+  <Icon d="M4 16l6-6 4 4 6-7" {...p} />
+);

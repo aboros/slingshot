@@ -4,7 +4,7 @@ import "flag-icons/css/flag-icons.min.css";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import {
   Badge,
   CheckRow,
@@ -14,7 +14,7 @@ import {
   PageHeader,
   BottomSheet,
 } from "@/components/ds";
-import { FilterIcon } from "@/components/ds/icons";
+import { ChartIcon, FilterIcon } from "@/components/ds/icons";
 import { cn } from "@/lib/utils";
 import { Link } from "@/i18n/navigation";
 import {
@@ -51,6 +51,7 @@ type Row = RankedEntry & {
 
 export function Leaderboard({ tournament, config, initial, locale }: Props) {
   const t = useTranslations("Leaderboard");
+  const ts = useTranslations("Statistics");
   const tStatus = useTranslations("Status");
   const router = useRouter();
   const pathname = usePathname();
@@ -406,6 +407,17 @@ export function Leaderboard({ tournament, config, initial, locale }: Props) {
           ),
         )
       )}
+      <Link
+        href={`/tournaments/${tournament.id}/statistics`}
+        className={buttonVariants({
+          variant: "outline",
+          size: "primary",
+          className: "w-full",
+        })}
+      >
+        <ChartIcon className="size-5" />
+        {ts("title")}
+      </Link>
     </div>
   );
 }

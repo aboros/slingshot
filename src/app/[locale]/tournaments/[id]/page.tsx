@@ -29,6 +29,7 @@ export default async function TournamentPage({
   const t = await getTranslations("Tournaments");
   const tc = await getTranslations("Categories");
   const tl = await getTranslations("Common");
+  const ts = await getTranslations("Statistics");
   const sp = await searchParams;
   const result = typeof sp.result === "string" ? sp.result : null;
 
@@ -238,6 +239,18 @@ export default async function TournamentPage({
           })}
         >
           {t("leaderboard")}
+        </Link>
+      )}
+      {tournament.status !== "draft" && (
+        <Link
+          href={`/tournaments/${id}/statistics`}
+          className={buttonVariants({
+            variant: "outline",
+            size: "touch",
+            className: "w-full",
+          })}
+        >
+          {ts("title")}
         </Link>
       )}
       {canManage && (

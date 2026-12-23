@@ -7,3 +7,4 @@ export * from "./ranking";
 export * from "./shootoff";
 export * from "./wsa";
 export * from "./leaderboard";
+export * from "./statistics";
