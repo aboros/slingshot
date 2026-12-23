@@ -248,6 +248,12 @@ Source: issue #25. PR 1 of 2 covers the primitives; PR 2 (screens) is described 
 - New tokens `info`, `info-soft`, `info-text` (light and dark). A form that is only for read-only viewing still renders a hidden bar.
 - Not covered: a preview section on `/dev/components`.
 
+## Statistics (#9)
+
+- Public page `/tournaments/[id]/statistics` (not Draft; layout check and `loading.tsx` like the leaderboard), linked from the leaderboard and the tournament page. Tabs "Round by round" and "Ranking progression"; views are one category (default, the first) or combined. URL: `tab`, `cat`, `view=combined` (`src/lib/statistics-options.ts`), written with `history.replaceState`. Highlighted chart lines are not in the URL.
+- All numbers come from `roundTable` and `progression` (`src/rules/statistics.ts`). A round column ranks only entries that finished all rounds up to it; a category with fewer rounds keeps its total and is still ranked (dashed line); a valid shoot-off adds a last column. Ties: separate lines and rows by points, hits, name, with the shared rank as label.
+- The chart is plain SVG: five slots, each with its own colour and marker shape. A scrolling table needs `relative` on its scroller, or the absolute `sr-only` texts widen the whole page.
+
 ## Forms after a save (#40)
 
 - A `useActionState` form with uncontrolled fields (`defaultValue`) is reset by React after the action. The action must therefore call `revalidatePath("/", "layout")` on success, so the new server data arrives in the same response and becomes the new `defaultValue`. Forms that redirect (`?result=`) already get fresh data. Audit result: profile fixed; the rules editor keeps its own state (also revalidates now); the rest redirect or update client state.

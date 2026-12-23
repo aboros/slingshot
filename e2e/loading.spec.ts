@@ -14,6 +14,7 @@ test("unknown ids are real 404s on every public [id] route", async ({
     for (const path of [
       `/en/tournaments/${id}`,
       `/en/tournaments/${id}/leaderboard`,
+      `/en/tournaments/${id}/statistics`,
       `/en/tournaments/${id}/print/results`,
       `/en/tournaments/${id}/print/diplomas`,
       `/en/tournaments/${id}/print/shots`,
@@ -38,6 +39,7 @@ test("draft tournaments are 404 on the detail, leaderboard and print routes", as
   for (const path of [
     `/en/tournaments/${t!.id}`,
     `/en/tournaments/${t!.id}/leaderboard`,
+    `/en/tournaments/${t!.id}/statistics`,
     `/en/tournaments/${t!.id}/print/results`,
   ]) {
     expect((await page.goto(path))?.status(), path).toBe(404);
