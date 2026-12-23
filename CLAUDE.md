@@ -261,6 +261,10 @@ Source: issue #25. PR 1 of 2 covers the primitives; PR 2 (screens) is described 
 - A `useActionState` form with uncontrolled fields (`defaultValue`) is reset by React after the action. The action must therefore call `revalidatePath("/", "layout")` on success, so the new server data arrives in the same response and becomes the new `defaultValue`. Forms that redirect (`?result=`) already get fresh data. Audit result: profile fixed; the rules editor keeps its own state (also revalidates now); the rest redirect or update client state.
 - Test: `e2e/admin.spec.ts` ("keeps the saved values").
 
+## Number fields (#62)
+
+- Do not bind a `type="number"` input to a number in state: an emptied field turns back into 0 and a leading zero stays. Keep the typed text while the field has focus (`PointsInput` in `rules-editor.tsx`: `type="text"`, `inputMode="numeric"`, empty counts as 0 and shows 0 on blur).
+
 ## i18n
 
 - No hard-coded user-facing strings. Every new string is added to **all four locales** in the same PR.
