@@ -3,12 +3,15 @@
 import { useMemo, useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { AppBar, Badge, Chip } from "@/components/ds";
-import { ChevronLeftIcon } from "@/components/ds/icons";
-import { Link } from "@/i18n/navigation";
+import { Chip } from "@/components/ds";
+import {
+  TournamentBar,
+  useStatusBadge,
+  ViewChips,
+  WideView,
+} from "@/components/tournament-view";
 import {
   entryInputs,
-  loadLiveData,
   shootoffsOf,
   type LiveData,
 } from "@/lib/leaderboard-data";
@@ -18,7 +21,7 @@ import {
   toStatQuery,
   type StatOptions,
 } from "@/lib/statistics-options";
-import { useLiveData } from "@/lib/use-live-data";
+import { useTournamentData } from "@/lib/use-tournament-data";
 import { cn } from "@/lib/utils";
 import {
   progression,
@@ -46,17 +49,13 @@ export type EntryInfo = {
 
 export function Statistics({ tournament, config, initial }: Props) {
   const t = useTranslations("Statistics");
-  const tl = useTranslations("Leaderboard");
-  const tStatus = useTranslations("Status");
   const pathname = usePathname();
   const sp = useSearchParams();
   const options = useMemo(() => parseStatOptions(sp), [sp]);
-  const { data, connected } = useLiveData<LiveData>({
-    tournamentId: tournament.id,
+  const { data, connected } = useTournamentData({
+    tournament,
     channel: "statistics",
     initial,
-    load: loadLiveData,
-    keys: ["shots", "forfeits", "shootoffShots"],
   });
 
   const categories = useMemo(
@@ -126,16 +125,7 @@ export function Statistics({ tournament, config, initial }: Props) {
   };
 
   const finished = tournament.status === "finished";
-  const badge =
-    tournament.status === "live"
-      ? {
-          tone: connected ? ("live" as const) : ("warn" as const),
-          label: connected ? tl("live") : tl("reconnecting"),
-        }
-      : {
-          tone: finished ? ("finished" as const) : ("open" as const),
-          label: tStatus(finished ? "finished" : "open"),
-        };
+  const badge = useStatusBadge(tournament.status, connected);
   const empty = data.shots.length === 0 && data.forfeits.length === 0;
   const hasEntries = table.rows.length > 0;
 
@@ -156,26 +146,13 @@ export function Statistics({ tournament, config, initial }: Props) {
   );
 
   return (
-    // Wider than the page column on large screens: the table and chart use it.
-    <div className="-mx-4 -mt-4 flex flex-col lg:relative lg:left-1/2 lg:mx-0 lg:w-[min(100vw-4rem,1280px)] lg:-translate-x-1/2">
-      <AppBar
-        className="pt-2"
-        back={
-          <Link
-            href={`/tournaments/${tournament.id}/leaderboard`}
-            aria-label={t("back")}
-            className="flex size-touch shrink-0 items-center justify-center rounded-xl"
-          >
-            <ChevronLeftIcon strokeWidth={2.2} />
-          </Link>
-        }
-        title={<h1>{tournament.name}</h1>}
+    <WideView>
+      <TournamentBar
+        title={tournament.name}
         subtitle={t("title")}
-        trailing={
-          <Badge tone={badge.tone} role="status">
-            {badge.label}
-          </Badge>
-        }
+        backHref={`/tournaments/${tournament.id}/leaderboard`}
+        backLabel={t("back")}
+        badge={badge}
       />
       <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between lg:gap-4 lg:py-4">
         <div
@@ -187,11 +164,7 @@ export function Statistics({ tournament, config, initial }: Props) {
           {tab("progression", t("tabProgression"))}
         </div>
         {!empty && categories.length > 1 && (
-          <div
-            role="group"
-            aria-label={t("viewsLabel")}
-            className="flex gap-2 overflow-x-auto border-b px-4 py-3 lg:border-b-0 lg:p-0"
-          >
+          <ViewChips label={t("viewsLabel")}>
             {categories.map((c) => (
               <Chip
                 key={c.id}
@@ -204,7 +177,7 @@ export function Statistics({ tournament, config, initial }: Props) {
             <Chip selected={combined} onClick={() => set({ view: "combined" })}>
               {t("combined")}
             </Chip>
-          </div>
+          </ViewChips>
         )}
       </div>
 
@@ -227,6 +200,6 @@ export function Statistics({ tournament, config, initial }: Props) {
           onPick={(slots) => setPicked((p) => ({ ...p, [view]: slots }))}
         />
       )}
-    </div>
+    </WideView>
   );
 }

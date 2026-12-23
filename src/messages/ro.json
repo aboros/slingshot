@@ -572,7 +572,6 @@
     "modeLive": "Live",
     "modeAfter": "După runda",
     "afterRound": "Runda",
-    "combined": "Listă combinată",
     "displayMode": "Mod afișaj",
     "categories": "Categorii",
     "minRounds": "Minim runde terminate",
@@ -580,9 +579,12 @@
     "title": "Clasament",
     "afterRoundN": "după runda {n}",
     "filters": "Filtre",
-    "all": "Toate",
     "done": "Gata",
-    "roundsOf": "{n} din {total} runde"
+    "roundsOf": "{n} din {total} runde",
+    "back": "Înapoi la competiție",
+    "tabsLabel": "Vizualizare clasament",
+    "tabCombined": "Combinat",
+    "tabByCategory": "Pe categorii"
   },
   "Print": {
     "print": "Tipărește",

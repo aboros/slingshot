@@ -572,7 +572,6 @@
     "modeLive": "Élő",
     "modeAfter": "Kör után",
     "afterRound": "Kör",
-    "combined": "Összevont lista",
     "displayMode": "Kijelzőmód",
     "categories": "Kategóriák",
     "minRounds": "Legalább befejezett kör",
@@ -580,9 +579,12 @@
     "title": "Ranglista",
     "afterRoundN": "a(z) {n}. kör után",
     "filters": "Szűrők",
-    "all": "Mind",
     "done": "Kész",
-    "roundsOf": "{n} / {total} kör"
+    "roundsOf": "{n} / {total} kör",
+    "back": "Vissza a versenyhez",
+    "tabsLabel": "Eredménylista nézet",
+    "tabCombined": "Összevont",
+    "tabByCategory": "Kategóriánként"
   },
   "Print": {
     "print": "Nyomtatás",

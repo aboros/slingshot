@@ -28,6 +28,9 @@ const RESYNC_MS = 30_000;
  * `initial` may be null (nothing loaded yet); changes before the first load are
  * then ignored, the load contains them. `load` and `keys` are read once per
  * tournament. `update` changes the data in step with the reloads.
+ *
+ * With `live: false` there is no subscription and no polling: the data is
+ * `initial`, taken again whenever a server refresh delivers a new one.
  */
 export function useLiveData<D extends LiveRows | null>(options: {
   tournamentId: string;
@@ -35,14 +38,22 @@ export function useLiveData<D extends LiveRows | null>(options: {
   initial: D;
   load: (supabase: Db, tournamentId: string) => Promise<NonNullable<D>>;
   keys: readonly LiveKey[];
+  live?: boolean;
 }) {
-  const { tournamentId, channel: name, initial } = options;
+  const { tournamentId, channel: name, initial, live = true } = options;
   const [data, setData] = useState<D>(initial);
+  // State adjusted during render, the documented alternative to an effect.
+  const [seenInitial, setSeenInitial] = useState(initial);
+  if (!live && initial !== seenInitial) {
+    setSeenInitial(initial);
+    setData(initial);
+  }
   const [connected, setConnected] = useState(true);
   const once = useRef(options);
   const applyRef = useRef<(fn: (d: D) => D) => void>(() => {});
 
   useEffect(() => {
+    if (!live) return;
     const { load, keys } = once.current;
     const supabase = createClient();
     let loading = false;
@@ -128,7 +139,7 @@ export function useLiveData<D extends LiveRows | null>(options: {
       document.removeEventListener("visibilitychange", onVisible);
       void supabase.removeChannel(channel);
     };
-  }, [tournamentId, name]);
+  }, [tournamentId, name, live]);
 
   const update = useCallback((fn: (d: D) => D) => applyRef.current(fn), []);
   return { data, connected, update };
