@@ -35,6 +35,44 @@ export function maxPoints(
   return r.line.reduce((sum, t) => sum + (points[t] ?? 0), 0) * r.multiplier;
 }
 
+/**
+ * A text input, not `type="number"`: while it has focus it shows what was typed,
+ * so it can be empty (worth 0) and never keeps a leading zero (issue #62).
+ */
+function PointsInput({
+  value,
+  onChange,
+}: {
+  value: number;
+  onChange: (value: number) => void;
+}) {
+  const [draft, setDraft] = useState<string | null>(null);
+  return (
+    <input
+      type="text"
+      inputMode="numeric"
+      className={fieldControlClass}
+      value={draft ?? String(value)}
+      onChange={(e) => {
+        const typed = e.target.value;
+        // Anything but a whole number from 0 to 1000 is not accepted.
+        if (!/^\d*$/.test(typed) || Number(typed) > 1000) return;
+        setDraft(typed.replace(/^0+(?=\d)/, ""));
+        onChange(Number(typed));
+      }}
+      onBlur={() => setDraft(null)}
+    />
+  );
+}
+
+/** A target without stored points is worth 0, so both compare as equal. */
+function snapshot(points: Record<number, number>, rounds: RoundInput[]) {
+  return JSON.stringify({
+    points: ALL_TARGETS.map((target) => points[target] ?? 0),
+    rounds,
+  });
+}
+
 export function RulesEditor({
   categoryId,
   categoryLabel,
@@ -66,7 +104,8 @@ export function RulesEditor({
     setSeenState(state);
     if (state.status === "saved") setBaseline({ points, rounds });
   }
-  const dirty = JSON.stringify({ points, rounds }) !== JSON.stringify(baseline);
+  const dirty =
+    snapshot(points, rounds) !== snapshot(baseline.points, baseline.rounds);
   // The round editor works on a draft; Done applies it, Cancel drops it.
   const [editing, setEditing] = useState<{
     index: number;
@@ -354,22 +393,9 @@ export function RulesEditor({
               className="flex flex-col gap-1 text-label font-semibold"
             >
               {targetLabel(target)}
-              <input
-                type="number"
-                min={0}
-                max={1000}
-                inputMode="numeric"
-                className={fieldControlClass}
+              <PointsInput
                 value={points[target] ?? 0}
-                onChange={(e) =>
-                  setPoints({
-                    ...points,
-                    [target]: Math.max(
-                      0,
-                      Math.floor(Number(e.target.value) || 0),
-                    ),
-                  })
-                }
+                onChange={(n) => setPoints({ ...points, [target]: n })}
               />
             </label>
           ))}
