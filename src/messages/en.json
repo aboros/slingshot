@@ -572,7 +572,6 @@
     "modeLive": "Live",
     "modeAfter": "After round",
     "afterRound": "Round",
-    "combined": "Combined list",
     "displayMode": "Display mode",
     "categories": "Categories",
     "minRounds": "Minimum rounds finished",
@@ -580,9 +579,12 @@
     "title": "Leaderboard",
     "afterRoundN": "after round {n}",
     "filters": "Filters",
-    "all": "All",
     "done": "Done",
-    "roundsOf": "{n} of {total} rounds"
+    "roundsOf": "{n} of {total} rounds",
+    "back": "Back to the tournament",
+    "tabsLabel": "Leaderboard view",
+    "tabCombined": "Combined",
+    "tabByCategory": "By category"
   },
   "Print": {
     "print": "Print",

@@ -398,6 +398,7 @@ export function DisplayRow({
   rank,
   name,
   country,
+  category,
   round,
   points,
   rankTone = "default",
@@ -408,6 +409,8 @@ export function DisplayRow({
   rank: React.ReactNode;
   name: React.ReactNode;
   country?: React.ReactNode;
+  /** Named in a list that mixes categories */
+  category?: React.ReactNode;
   round?: React.ReactNode;
   points: React.ReactNode;
   rankTone?: "accent" | "default" | "muted";
@@ -437,6 +440,11 @@ export function DisplayRow({
       <div className="w-30 shrink-0 text-heading text-muted-foreground">
         {country}
       </div>
+      {category && (
+        <div className="w-55 shrink-0 truncate text-heading text-muted-foreground">
+          {category}
+        </div>
+      )}
       <div className="w-55 shrink-0 text-heading text-muted-foreground">
         {round}
       </div>

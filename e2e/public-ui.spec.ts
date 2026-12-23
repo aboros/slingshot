@@ -1,5 +1,10 @@
 import { expect, test } from "@playwright/test";
-import { createUser, seedLiveTournament, service } from "./helpers";
+import {
+  addWomenCategory,
+  createUser,
+  seedLiveTournament,
+  service,
+} from "./helpers";
 
 const baseURL = "http://localhost:3000";
 const mobile = { viewport: { width: 390, height: 844 }, baseURL };
@@ -28,6 +33,7 @@ test("leaderboard on a phone: category chips, filter sheet and big enough touch 
 }) => {
   const owner = await createUser("e2e-ui-lb", { organiser: true });
   const { id } = await seedLiveTournament(owner.id, [], 2);
+  await addWomenCategory(id);
   const page = await (await browser.newContext(mobile)).newPage();
   await page.goto(`/en/tournaments/${id}/leaderboard`);
 

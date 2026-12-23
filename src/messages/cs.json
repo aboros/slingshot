@@ -572,7 +572,6 @@
     "modeLive": "Živě",
     "modeAfter": "Po kole",
     "afterRound": "Kolo",
-    "combined": "Společný seznam",
     "displayMode": "Režim zobrazení",
     "categories": "Kategorie",
     "minRounds": "Minimum dokončených kol",
@@ -580,9 +579,12 @@
     "title": "Pořadí",
     "afterRoundN": "po {n}. kole",
     "filters": "Filtry",
-    "all": "Vše",
     "done": "Hotovo",
-    "roundsOf": "{n} z {total} kol"
+    "roundsOf": "{n} z {total} kol",
+    "back": "Zpět na turnaj",
+    "tabsLabel": "Zobrazení výsledků",
+    "tabCombined": "Společně",
+    "tabByCategory": "Podle kategorií"
   },
   "Print": {
     "print": "Tisk",

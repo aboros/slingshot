@@ -139,6 +139,51 @@ export async function seedLiveTournament(
   return { id: t.id, names, entries };
 }
 
+/** A second category (Women, one round) with one entry; needs an Open tournament or a Live one set back to Open. */
+export async function addWomenCategory(tournamentId: string) {
+  const name = `Carla ${crypto.randomUUID().slice(0, 8)}`;
+  const set = async (status: string) => {
+    const { error } = await service
+      .from("tournaments")
+      .update({ status })
+      .eq("id", tournamentId);
+    if (error) throw error;
+  };
+  await set("open");
+  const { data: cat, error } = await service
+    .from("categories")
+    .insert({ tournament_id: tournamentId, kind: "women", position: 1 })
+    .select("id")
+    .single();
+  if (error) throw error;
+  await service.from("rounds").insert({
+    category_id: cat.id,
+    round_number: 1,
+    target_line: [8, 7, 6],
+    multiplier: 1,
+  });
+  await service
+    .from("category_points")
+    .insert({ category_id: cat.id, target_type: 8, points: 2 });
+  const { data: p } = await service
+    .from("players")
+    .insert({ display_name: name })
+    .select("id")
+    .single();
+  const { data: e, error: entryError } = await service
+    .from("entries")
+    .insert({
+      tournament_id: tournamentId,
+      category_id: cat.id,
+      player_id: p!.id,
+    })
+    .select("id")
+    .single();
+  if (entryError) throw entryError;
+  await set("live");
+  return { categoryId: cat.id, name, entryId: e.id };
+}
+
 /** Organiser section tabs: pick an entry of the Edit drop button. */
 export async function openSection(page: Page, name: string) {
   const tabs = page.getByRole("navigation", { name: "Tournament sections" });

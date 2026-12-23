@@ -2,7 +2,7 @@
 
 import "flag-icons/css/flag-icons.min.css";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Button, buttonVariants } from "@/components/ui/button";
 import {
@@ -11,25 +11,31 @@ import {
   Chip,
   DisplayRow,
   ListRow,
-  PageHeader,
   BottomSheet,
 } from "@/components/ds";
 import { ChartIcon, FilterIcon } from "@/components/ds/icons";
+import {
+  TournamentBar,
+  useStatusBadge,
+  ViewChips,
+  WideView,
+} from "@/components/tournament-view";
 import { cn } from "@/lib/utils";
 import { Link } from "@/i18n/navigation";
 import {
   entryInputs,
-  loadLiveData,
   shootoffsOf,
   type LiveData,
 } from "@/lib/leaderboard-data";
 import {
+  BY_CATEGORY,
+  COMBINED,
   parseOptions,
   toQuery,
   type LbOptions,
 } from "@/lib/leaderboard-options";
 import type { BoardConfig } from "@/lib/scoring-data";
-import { useLiveData } from "@/lib/use-live-data";
+import { useTournamentData } from "@/lib/use-tournament-data";
 import { categoryLeaderboard, rankEntries, type RankedEntry } from "@/rules";
 
 type Props = {
@@ -52,17 +58,13 @@ type Row = RankedEntry & {
 export function Leaderboard({ tournament, config, initial, locale }: Props) {
   const t = useTranslations("Leaderboard");
   const ts = useTranslations("Statistics");
-  const tStatus = useTranslations("Status");
-  const router = useRouter();
   const pathname = usePathname();
   const sp = useSearchParams();
   const options = useMemo(() => parseOptions(sp), [sp]);
-  const { data, connected } = useLiveData<LiveData>({
-    tournamentId: tournament.id,
+  const { data, connected } = useTournamentData({
+    tournament,
     channel: "leaderboard",
     initial,
-    load: loadLiveData,
-    keys: ["shots", "forfeits", "shootoffShots"],
   });
 
   // --- Derived rows.
@@ -70,11 +72,22 @@ export function Leaderboard({ tournament, config, initial, locale }: Props) {
     1,
     ...config.categories.map((c) => c.rounds.length),
   );
+  // With one category there are no tabs; an unknown one falls back to Combined.
+  const tabbed = config.categories.length > 1;
+  const tab = !tabbed
+    ? COMBINED
+    : options.tab === BY_CATEGORY ||
+        config.categories.some((c) => c.id === options.tab)
+      ? options.tab
+      : COMBINED;
+  const oneCategory = tab !== COMBINED && tab !== BY_CATEGORY;
   const rows = useMemo(() => {
     const cats = config.categories.filter(
       (c) =>
         c.rounds.length > 0 &&
-        (options.cats.length === 0 || options.cats.includes(c.id)),
+        (oneCategory
+          ? c.id === tab
+          : options.cats.length === 0 || options.cats.includes(c.id)),
     );
     const perCategory = cats.map((c) => {
       const ids = config.entries
@@ -106,7 +119,7 @@ export function Leaderboard({ tournament, config, initial, locale }: Props) {
       };
       return { category: c, rows: lb.rows.map(decorate) };
     });
-    if (options.view === "combined") {
+    if (tab === COMBINED) {
       const all = perCategory.flatMap((p) => p.rows);
       const ranked = rankEntries(all);
       const byId = new Map(all.map((r) => [r.entryId, r]));
@@ -118,7 +131,7 @@ export function Leaderboard({ tournament, config, initial, locale }: Props) {
       ];
     }
     return perCategory;
-  }, [config, data, options]);
+  }, [config, data, options, tab, oneCategory]);
 
   // --- Highlight rows whose points just changed (state adjusted during render,
   // the documented alternative to an effect that sets state).
@@ -150,10 +163,14 @@ export function Leaderboard({ tournament, config, initial, locale }: Props) {
 
   const setOptions = useCallback(
     (patch: Partial<LbOptions>) => {
-      const q = toQuery({ ...options, ...patch });
-      router.replace(q ? `${pathname}?${q}` : pathname, { scroll: false });
+      // From the URL, not from `options`: a second change can come before the
+      // first one has rendered.
+      const current = parseOptions(new URLSearchParams(window.location.search));
+      const q = toQuery({ ...current, ...patch });
+      // The History API keeps the URL in step without asking the server again.
+      window.history.replaceState(null, "", q ? `${pathname}?${q}` : pathname);
     },
-    [options, pathname, router],
+    [pathname],
   );
 
   const flagNames = useMemo(
@@ -165,17 +182,13 @@ export function Leaderboard({ tournament, config, initial, locale }: Props) {
   useAutoScroll(big, scrollRef);
   const [sheetOpen, setSheetOpen] = useState(false);
   const allRows = rows.flatMap((g) => g.rows);
-  const finished = tournament.status === "finished";
-  // The chip reports the tournament status; only a live board reports the
-  // connection ("Reconnecting").
-  const live = finished
-    ? tStatus("finished")
-    : connected
-      ? t("live")
-      : t("reconnecting");
-  const chipTone = finished ? "finished" : connected ? "live" : "warn";
+  const badge = useStatusBadge(tournament.status, connected);
   const subtitle = [
     t("title"),
+    // On a projector nothing else says which category is shown.
+    options.display && oneCategory
+      ? config.categories.find((c) => c.id === tab)?.label
+      : null,
     options.afterRound !== null
       ? t("afterRoundN", { n: options.afterRound })
       : null,
@@ -192,8 +205,17 @@ export function Leaderboard({ tournament, config, initial, locale }: Props) {
         className={`fi fi-${r.country.toLowerCase()} mr-2`}
       />
     );
+  // No prefetch: switching views must not ask the server for anything.
   const nameOf = (r: Row) =>
-    r.isChild ? r.name : <Link href={`/players/${r.playerId}`}>{r.name}</Link>;
+    r.isChild ? (
+      r.name
+    ) : (
+      <Link href={`/players/${r.playerId}`} prefetch={false}>
+        {r.name}
+      </Link>
+    );
+  // Which sections get a category heading.
+  const heading = (label: string) => (tab === BY_CATEGORY ? label : undefined);
 
   if (big) {
     return (
@@ -210,8 +232,8 @@ export function Leaderboard({ tournament, config, initial, locale }: Props) {
               <p className="text-body text-muted-foreground">{subtitle}</p>
             </div>
             <div className="flex items-center gap-4">
-              <Badge tone={chipTone} role="status">
-                {live}
+              <Badge tone={badge.tone} role="status">
+                {badge.label}
               </Badge>
               <span className="text-body text-muted-foreground">
                 csuzli.com
@@ -234,7 +256,7 @@ export function Leaderboard({ tournament, config, initial, locale }: Props) {
                   key={g.category?.id ?? "all"}
                   className="flex flex-col"
                 >
-                  {g.category && rows.length > 1 && (
+                  {g.category && heading(g.category.label) && (
                     <h2 className="py-3 text-heading font-bold">
                       {g.category.label}
                     </h2>
@@ -257,6 +279,7 @@ export function Leaderboard({ tournament, config, initial, locale }: Props) {
                       leader={r.rank === 1}
                       name={r.name}
                       country={r.country ?? ""}
+                      category={tabbed && !g.category ? r.category : undefined}
                       round={`${r.roundsFinished}/${r.totalRounds}`}
                       points={r.points}
                     />
@@ -270,44 +293,45 @@ export function Leaderboard({ tournament, config, initial, locale }: Props) {
     );
   }
 
-  const selectedCat = options.cats.length === 1 ? options.cats[0] : null;
+  const chip = (key: string, label: string) => (
+    <Chip
+      key={key}
+      selected={tab === key}
+      onClick={() => setOptions({ tab: key })}
+    >
+      {label}
+    </Chip>
+  );
+  const filters = (
+    <Chip
+      className={tabbed ? "lg:ml-auto" : undefined}
+      onClick={() => setSheetOpen(true)}
+    >
+      <FilterIcon className="size-[18px]" />
+      {t("filters")}
+    </Chip>
+  );
   return (
-    <div className="flex flex-col gap-3">
-      <PageHeader
-        className="px-0"
+    <WideView>
+      <TournamentBar
         title={tournament.name}
         subtitle={subtitle}
-        trailing={
-          <Badge tone={chipTone} role="status">
-            {live}
-          </Badge>
-        }
+        backHref={`/tournaments/${tournament.id}`}
+        backLabel={t("back")}
+        badge={badge}
       />
-      <div className="-mx-4 flex gap-2 overflow-x-auto px-4">
-        {config.categories.length > 1 && (
-          <Chip
-            selected={options.cats.length === 0}
-            onClick={() => setOptions({ cats: [] })}
-          >
-            {t("all")}
-          </Chip>
-        )}
-        {config.categories.map((c) => (
-          <Chip
-            key={c.id}
-            selected={
-              config.categories.length === 1 ? true : selectedCat === c.id
-            }
-            onClick={() => setOptions({ cats: [c.id] })}
-          >
-            {c.label}
-          </Chip>
-        ))}
-        <Chip onClick={() => setSheetOpen(true)}>
-          <FilterIcon className="size-[18px]" />
-          {t("filters")}
-        </Chip>
-      </div>
+      {tabbed ? (
+        <div className="flex flex-col lg:flex-row lg:items-center lg:gap-4 lg:py-4">
+          <ViewChips label={t("tabsLabel")} className="lg:min-w-0">
+            {chip(COMBINED, t("tabCombined"))}
+            {chip(BY_CATEGORY, t("tabByCategory"))}
+            {config.categories.map((c) => chip(c.id, c.label))}
+          </ViewChips>
+          <div className="flex px-4 py-2 lg:ml-auto lg:p-0">{filters}</div>
+        </div>
+      ) : (
+        <div className="flex px-4 py-3 lg:px-0">{filters}</div>
+      )}
       <BottomSheet
         open={sheetOpen}
         onClose={() => setSheetOpen(false)}
@@ -317,6 +341,7 @@ export function Leaderboard({ tournament, config, initial, locale }: Props) {
           options={options}
           config={config}
           maxRounds={maxRounds}
+          categoryFilter={tabbed && !oneCategory}
           onChange={setOptions}
         />
         <Button size="primary" onClick={() => setSheetOpen(false)}>
@@ -325,17 +350,19 @@ export function Leaderboard({ tournament, config, initial, locale }: Props) {
       </BottomSheet>
 
       {allRows.length === 0 ? (
-        <p className="text-body text-muted-foreground">{t("empty")}</p>
+        <p className="px-4 py-4 text-body text-muted-foreground lg:px-0">
+          {t("empty")}
+        </p>
       ) : (
         rows.map((g) =>
           g.rows.length === 0 && g.category ? null : (
             <section key={g.category?.id ?? "all"} className="flex flex-col">
-              {g.category && rows.length > 1 && (
-                <h2 className="pt-2 pb-1 text-body font-bold">
+              {g.category && heading(g.category.label) && (
+                <h2 className="px-4 pt-3 pb-1 text-body font-bold lg:px-0">
                   {g.category.label}
                 </h2>
               )}
-              <ol className="-mx-4 flex flex-col">
+              <ol className="flex flex-col">
                 {g.rows.map((r) => (
                   <li key={r.entryId}>
                     <details
@@ -364,7 +391,7 @@ export function Leaderboard({ tournament, config, initial, locale }: Props) {
                             </>
                           }
                           meta={[
-                            !g.category ? r.category : null,
+                            tabbed && !g.category ? r.category : null,
                             t("roundsOf", {
                               n: r.roundsFinished,
                               total: r.totalRounds,
@@ -407,18 +434,20 @@ export function Leaderboard({ tournament, config, initial, locale }: Props) {
           ),
         )
       )}
-      <Link
-        href={`/tournaments/${tournament.id}/statistics`}
-        className={buttonVariants({
-          variant: "outline",
-          size: "primary",
-          className: "w-full",
-        })}
-      >
-        <ChartIcon className="size-5" />
-        {ts("title")}
-      </Link>
-    </div>
+      <div className="px-4 pt-3 lg:px-0">
+        <Link
+          href={`/tournaments/${tournament.id}/statistics`}
+          className={buttonVariants({
+            variant: "outline",
+            size: "primary",
+            className: "w-full",
+          })}
+        >
+          <ChartIcon className="size-5" />
+          {ts("title")}
+        </Link>
+      </div>
+    </WideView>
   );
 }
 
@@ -426,11 +455,14 @@ function Controls({
   options,
   config,
   maxRounds,
+  categoryFilter,
   onChange,
 }: {
   options: LbOptions;
   config: BoardConfig;
   maxRounds: number;
+  /** A single-category tab has nothing to filter. */
+  categoryFilter: boolean;
   onChange: (p: Partial<LbOptions>) => void;
 }) {
   const t = useTranslations("Leaderboard");
@@ -488,38 +520,31 @@ function Controls({
           ))}
         </select>
       </label>
-      <fieldset className="flex flex-col">
-        <legend className="sr-only">{t("categories")}</legend>
-        {config.categories.map((c) => (
-          <CheckRow
-            key={c.id}
-            label={c.label}
-            checked={options.cats.length === 0 || options.cats.includes(c.id)}
-            onChange={() => {
-              if (options.cats.length === 0)
-                onChange({
-                  cats: config.categories
-                    .map((x) => x.id)
-                    .filter((x) => x !== c.id),
-                });
-              else toggleCat(c.id);
-            }}
-          />
-        ))}
-      </fieldset>
+      {categoryFilter && (
+        <fieldset className="flex flex-col">
+          <legend className="sr-only">{t("categories")}</legend>
+          {config.categories.map((c) => (
+            <CheckRow
+              key={c.id}
+              label={c.label}
+              checked={options.cats.length === 0 || options.cats.includes(c.id)}
+              onChange={() => {
+                if (options.cats.length === 0)
+                  onChange({
+                    cats: config.categories
+                      .map((x) => x.id)
+                      .filter((x) => x !== c.id),
+                  });
+                else toggleCat(c.id);
+              }}
+            />
+          ))}
+        </fieldset>
+      )}
       <CheckRow
         label={t("wsaOnly")}
         checked={options.wsa}
         onChange={(e) => onChange({ wsa: e.target.checked })}
-      />
-      <CheckRow
-        label={t("combined")}
-        checked={options.view === "combined"}
-        onChange={() =>
-          onChange({
-            view: options.view === "combined" ? "tables" : "combined",
-          })
-        }
       />
       <Button
         size="touch"

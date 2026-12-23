@@ -248,14 +248,14 @@ Copy the old behaviour:
 
 **One leaderboard page, configurable by URL parameters.** It is public, requires no login, is read-only, and is designed to run on a separate "observer" device (a phone or a projector), not on any scorer's device.
 
-- Loads the tournament's shots once, subscribes to new ones with Supabase Realtime, and recomputes locally.
+- Loads the tournament's shots once, subscribes to new ones with Supabase Realtime, and recomputes locally. It is live only while the tournament is Live: a Finished one is loaded once, and an Open one checks whether it has started.
 - Rows are **entries**. A player with entries in two categories appears in each category's table.
 - **Columns:** rank, country flag (if known), display name, category, points, **rounds finished (for example 3/5)**, hits/shots and hit rate. Shoot-off points shown separately.
-- **Grouping:** one table per category by default. A toggle shows a combined view, which lists entries, so a player with two entries appears twice.
+- **Tabs** (issue #61): **Combined** (first and default) is one ranked list of all entries, so a player with two entries appears twice, and each row names its category. **By category** shows one table per category. Then one tab per category. A tournament with one category has no tabs.
 - **View modes:**
   - *Live:* all shots recorded so far.
   - *After round N:* counts only rounds 1..N and lists only entries that have finished N rounds. This is the fair mid-tournament comparison.
-- **Filters:** category (one or several), minimum rounds finished, WSA rounds only.
+- **Filters:** category (one or several, on the Combined and By category tabs), minimum rounds finished, WSA rounds only.
 - **Display mode:** large type, auto-scroll for long lists, a brief highlight on rows that just changed.
 - Filter state lives in the URL, so a projector can be set up with a bookmarked link.
 - **Should:** the per-round statistics and the "placings after each round" chart from the old app.
