@@ -16,6 +16,10 @@ test("assign scorers by name or email, and remove them", async ({
     .from("players")
     .insert({ display_name: name, user_id: named.id });
   const unnamed = await createUser("e2e-scorer-unnamed");
+  const ownName = `Olga Owner ${suffix}`;
+  await service
+    .from("players")
+    .insert({ display_name: ownName, user_id: org.id });
   const { data: t } = await service
     .from("tournaments")
     .insert({
@@ -41,6 +45,12 @@ test("assign scorers by name or email, and remove them", async ({
   await expect(page.getByText("Scorer assigned.")).toBeVisible();
   await expect(result).toContainText("Assigned");
 
+  // The owner can assign themselves too (issue #67).
+  await search.fill(ownName);
+  const own = page.getByRole("option", { name: ownName });
+  await own.getByRole("button", { name: "Add" }).click();
+  await expect(own).toContainText("Assigned");
+
   // By email, when the search finds nobody.
   await search.fill(unnamed.email);
   await expect(page.getByText("Nobody found.")).toBeVisible();
@@ -54,9 +64,9 @@ test("assign scorers by name or email, and remove them", async ({
   const rows = page.getByRole("listitem").filter({
     has: page.getByRole("button", { name: "Remove" }),
   });
-  await expect(rows).toHaveCount(2);
+  await expect(rows).toHaveCount(3);
   await page.reload();
-  await expect(rows).toHaveCount(2);
+  await expect(rows).toHaveCount(3);
   await expect(rows.filter({ hasText: name })).toBeVisible();
 
   await rows
@@ -64,12 +74,14 @@ test("assign scorers by name or email, and remove them", async ({
     .getByRole("button", { name: "Remove" })
     .click();
   await expect(page.getByText("Scorer removed.")).toBeVisible();
-  await expect(rows).toHaveCount(1);
+  await expect(rows).toHaveCount(2);
   const { data: left } = await service
     .from("tournament_scorers")
     .select("user_id")
     .eq("tournament_id", t!.id);
-  expect(left).toEqual([{ user_id: unnamed.id }]);
+  expect(left!.map((s) => s.user_id).sort()).toEqual(
+    [org.id, unnamed.id].sort(),
+  );
 
   // A deep link opens the sheet; an unknown address says so.
   await page.goto(`/en/organiser/${t!.id}/scorers?add=scorer`);

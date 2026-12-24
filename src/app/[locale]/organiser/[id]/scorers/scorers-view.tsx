@@ -35,13 +35,11 @@ const SUCCESS = new Set(["scorerAdded", "scorerRemoved"]);
 export function ScorersView({
   tournamentId,
   tournamentName,
-  ownerId,
   scorers: initialScorers,
   initialOpen,
 }: {
   tournamentId: string;
   tournamentName: string;
-  ownerId: string;
   scorers: ScorerRow[];
   initialOpen: boolean;
 }) {
@@ -296,7 +294,6 @@ export function ScorersView({
               candidates={candidates}
               loadFailed={loadFailed}
               assigned={assigned}
-              ownerId={ownerId}
               countryName={countryName}
               query={query}
               onQueryChange={setQuery}
