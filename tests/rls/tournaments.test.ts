@@ -384,6 +384,19 @@ describe("scorer assignment", () => {
       .select("user_id");
     expect(removed.data).toHaveLength(1);
   });
+
+  it("lets the owner and an admin assign anyone, including themselves", async () => {
+    const s = await scenario("open");
+    const boss = await createUser("boss", { admin: true });
+    const assign = (c: typeof boss.client, user_id: string) =>
+      c
+        .from("tournament_scorers")
+        .insert({ tournament_id: s.tournamentId, user_id });
+
+    expect((await assign(s.owner.client, s.owner.id)).error).toBeNull();
+    expect((await assign(boss.client, boss.id)).error).toBeNull();
+    expect((await assign(boss.client, s.outsider.id)).error).toBeNull();
+  });
 });
 
 describe("audit log", () => {

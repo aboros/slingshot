@@ -30,7 +30,6 @@ export function ScorerPicker({
   candidates,
   loadFailed,
   assigned,
-  ownerId,
   countryName,
   query,
   onQueryChange,
@@ -43,8 +42,6 @@ export function ScorerPicker({
   loadFailed: boolean;
   /** User ids already assigned */
   assigned: Set<string>;
-  /** The tournament's owner, who can always score */
-  ownerId: string;
   countryName: (code: string | null) => string | null;
   query: string;
   onQueryChange: (query: string) => void;
@@ -68,11 +65,7 @@ export function ScorerPicker({
   const shown = results.slice(0, MAX_RESULTS);
   const idsKey = shown.map((c) => c.playerId).join(",");
   const stateOf = (c: PreparedCandidate) =>
-    c.userId === ownerId
-      ? t("ownerCanScore")
-      : assigned.has(c.userId)
-        ? `✓ ${t("assigned")}`
-        : null;
+    assigned.has(c.userId) ? `✓ ${t("assigned")}` : null;
 
   useEffect(() => {
     const missing = shown

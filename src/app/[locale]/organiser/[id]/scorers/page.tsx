@@ -17,7 +17,7 @@ export default async function ScorersPage({
 
   const supabase = await createClient();
   const [{ data: tournament }, { data: scorers }] = await Promise.all([
-    supabase.from("tournaments").select("name, owner_id").eq("id", id).single(),
+    supabase.from("tournaments").select("name").eq("id", id).single(),
     supabase.rpc("tournament_scorer_names", { p_tournament: id }),
   ]);
 
@@ -25,7 +25,6 @@ export default async function ScorersPage({
     <ScorersView
       tournamentId={id}
       tournamentName={tournament!.name}
-      ownerId={tournament!.owner_id}
       scorers={(scorers ?? []).map((s) => ({
         userId: s.user_id,
         name: s.display_name,
